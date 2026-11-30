@@ -1908,9 +1908,10 @@ namespace MHServerEmu.Games.Entities.Items
             return true;
         }
 
-        private void OnBuiltInPropertySet(PropertySetEntryPrototype setProto)
+        private bool OnBuiltInPropertySet(PropertySetEntryPrototype setProto)
         {
             Properties[setProto.Prop] = setProto.GetValue(this);
+	    return true;
         }
 
         private bool OnAffixAdded(GRandom random, AffixPrototype affixProto, PrototypeId scopeProtoRef, PrototypeId avatarProtoRef, int levelRequirement)
