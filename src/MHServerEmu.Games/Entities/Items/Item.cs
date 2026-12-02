@@ -146,13 +146,37 @@ namespace MHServerEmu.Games.Entities.Items
             return success;
         }
 
+        /// <summary>
+        /// Crates, boxes, chests and caches that have no stack settings of their own stack to <see cref="CrateMaxStackSize"/>.
+        /// </summary>
+        public const int CrateMaxStackSize = 100;
+
+        public static bool IsStackableCrate(ItemPrototype itemProto)
+        {
+            if (itemProto == null || itemProto.StackSettings != null)
+                return false;
+
+            string name = GameDatabase.GetPrototypeName(itemProto.DataRef);
+            if (string.IsNullOrEmpty(name) || name.Contains("Entity/Items/Consumables/Prototypes/", StringComparison.OrdinalIgnoreCase) == false)
+                return false;
+
+            if (name.Contains("Deprecated", StringComparison.OrdinalIgnoreCase) || name.Contains("DangerRoom", StringComparison.OrdinalIgnoreCase) ||
+                name.Contains("CSGrant", StringComparison.OrdinalIgnoreCase) || name.Contains("Test", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            int slash = name.LastIndexOf('/');
+            string leaf = slash >= 0 ? name[(slash + 1)..] : name;
+            return leaf.Contains("Box", StringComparison.OrdinalIgnoreCase) || leaf.Contains("Chest", StringComparison.OrdinalIgnoreCase) ||
+                   leaf.Contains("Crate", StringComparison.OrdinalIgnoreCase) || leaf.Contains("Cache", StringComparison.OrdinalIgnoreCase);
+        }
+
         public override bool IsAutoStackedWhenAddedToInventory()
         {
             ItemPrototype itemProto = Prototype as ItemPrototype;
             if (!Verify.IsNotNull(itemProto)) return false;
 
             if (itemProto.StackSettings == null)
-                return false;
+                return Game.CustomGameOptions.EnableCrateStacking && IsStackableCrate(itemProto);
 
             return itemProto.StackSettings.AutoStackWhenAddedToInventory;
         }
@@ -1259,6 +1283,10 @@ namespace MHServerEmu.Games.Entities.Items
                 Properties[PropertyEnum.InventoryStackSizeMax] = stackSettings.MaxStacks;
                 Properties[PropertyEnum.ItemLevel] = stackSettings.ItemLevelOverride;
                 Properties[PropertyEnum.Requirement, PropertyEnum.CharacterLevel] = (float)stackSettings.RequiredCharLevelOverride;
+            }
+            else if (Game.CustomGameOptions.EnableCrateStacking && IsStackableCrate(itemProto))
+            {
+                Properties[PropertyEnum.InventoryStackSizeMax] = CrateMaxStackSize;
             }
 
             // Apply rarity bonus to item level

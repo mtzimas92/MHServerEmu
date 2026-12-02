@@ -23,6 +23,14 @@ namespace MHServerEmu.Games
         public bool EnableUltimatePrestige { get; private set; } = false;
         public bool ApplyHiddenPvPDamageModifiers { get; private set; } = false;
 
+        // Convenience options (all disabled by default)
+        public bool EnableCrateStacking { get; private set; } = false;
+        public bool EnableXPOrbVacuum { get; private set; } = false;
+
+        // Auto-loot
+        public bool EnableAutoLoot { get; private set; } = false;
+        public int AutoLootDelayMS { get; private set; } = 600;
+
 	// Dinos Invade Manhattan / PvEScaleGameMode
         public bool DinosWaveBattleLoggingEnable { get; private set; } = false;
     }

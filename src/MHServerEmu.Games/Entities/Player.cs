@@ -975,6 +975,87 @@ namespace MHServerEmu.Games.Entities
             }
         }
 
+        #region Auto-loot
+
+        /// <summary>
+        /// Schedules an automatic pickup of the provided dropped <see cref="Item"/> if auto-loot is enabled.
+        /// </summary>
+        public void ScheduleAutoPickUp(Item item)
+        {
+            if (item == null || Game.CustomGameOptions.EnableAutoLoot == false)
+                return;
+
+            TimeSpan delay = TimeSpan.FromMilliseconds(Math.Max(Game.CustomGameOptions.AutoLootDelayMS, 0));
+            EventPointer<AutoPickUpEvent> autoPickUpEvent = new();
+            Game.GameEventScheduler.ScheduleEvent(autoPickUpEvent, delay);
+            autoPickUpEvent.Get().Initialize(this, item.Id);
+        }
+
+        private void AutoPickUpItem(ulong itemId)
+        {
+            // Same steps as a manual pickup (see PlayerConnection.OnPickupInteraction), without the range check
+            Item item = Game.EntityManager.GetEntity<Item>(itemId);
+            if (item == null || item.IsInWorld == false || Owns(item))
+                return;
+
+            Avatar avatar = CurrentAvatar;
+            if (avatar == null || avatar.IsInWorld == false || avatar.IsDead)
+                return;
+
+            if (item.Region != avatar.Region || item.IsRootOwner == false || item.IsBoundToAccount)
+                return;
+
+            ulong restrictedToPlayerGuid = item.Properties[PropertyEnum.RestrictedToPlayerGuid];
+            if (restrictedToPlayerGuid != 0 && restrictedToPlayerGuid != DatabaseUniqueId)
+                return;
+
+            // Currency
+            if (AcquireCurrencyItem(item))
+            {
+                avatar.TryActivateOnLootPickupProcs(item);
+                item.Destroy();
+                return;
+            }
+
+            Region region = GetRegion();
+            region?.PlayerPreItemPickupEvent.Invoke(new(this, item));
+
+            if (item.Properties[PropertyEnum.PickupDestroyPending])
+            {
+                item.Destroy();
+                return;
+            }
+
+            Inventory inventory = GetInventory(InventoryConvenienceLabel.General);
+            if (inventory == null)
+                return;
+
+            // If the inventory is full the item just stays on the ground
+            if (item.ChangeInventoryLocation(inventory) != InventoryResult.Success)
+                return;
+
+            item.SetRecentlyAdded(true);
+
+            if (item.Properties.HasProperty(PropertyEnum.RestrictedToPlayerGuid))
+            {
+                PrototypeId rarityRef = item.Properties[PropertyEnum.ItemRarity];
+                Prototype rarityProto = GameDatabase.GetPrototype<Prototype>(rarityRef);
+                OnScoringEvent(new(ScoringEventType.ItemCollected, item.Prototype, rarityProto, item.CurrentStackSize));
+            }
+
+            item.CancelScheduledLifespanExpireEvent();
+            item.Properties.RemoveProperty(PropertyEnum.RestrictedToPlayerGuid);
+
+            avatar.TryActivateOnLootPickupProcs(item);
+        }
+
+        private class AutoPickUpEvent : CallMethodEventParam1<Entity, ulong>
+        {
+            protected override CallbackDelegate GetCallback() => (t, p1) => ((Player)t).AutoPickUpItem(p1);
+        }
+
+        #endregion
+
         public bool OnStashInventoryViewed(PrototypeId stashInventoryProtoRef)
         {
             if (!Verify.IsTrue(stashInventoryProtoRef != PrototypeId.Invalid)) return false;
