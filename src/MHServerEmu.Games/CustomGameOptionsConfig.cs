@@ -23,6 +23,9 @@ namespace MHServerEmu.Games
         public bool EnableUltimatePrestige { get; private set; } = false;
         public bool ApplyHiddenPvPDamageModifiers { get; private set; } = false;
 
+        // Damage scale for patched clients (ignored by unmodified clients)
+        public bool SendDamageScaleToClient { get; private set; } = false;
+
 	// Dinos Invade Manhattan / PvEScaleGameMode
         public bool DinosWaveBattleLoggingEnable { get; private set; } = false;
     }

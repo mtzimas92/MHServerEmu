@@ -1823,7 +1823,7 @@ namespace MHServerEmu.Games.Entities
             // Send power results to clients
             if (powerResults.ShouldSendToClient())
             {
-                NetMessagePowerResult powerResultMessage = ArchiveMessageBuilder.BuildPowerResultMessage(powerResults);
+                NetMessagePowerResult powerResultMessage = ArchiveMessageBuilder.BuildPowerResultMessage(powerResults, Game.CustomGameOptions.SendDamageScaleToClient);
                 Game.NetworkManager.SendMessageToInterested(powerResultMessage, this, AOINetworkPolicyValues.AOIChannelProximity);
             }
 
@@ -1867,7 +1867,7 @@ namespace MHServerEmu.Games.Entities
             // Send power results to clients
             if (powerResults.ShouldSendToClient())
             {
-                NetMessagePowerResult powerResultMessage = ArchiveMessageBuilder.BuildPowerResultMessage(powerResults);
+                NetMessagePowerResult powerResultMessage = ArchiveMessageBuilder.BuildPowerResultMessage(powerResults, Game.CustomGameOptions.SendDamageScaleToClient);
                 Game.NetworkManager.SendMessageToInterested(powerResultMessage, this, AOINetworkPolicyValues.AOIChannelProximity);
             }
 
