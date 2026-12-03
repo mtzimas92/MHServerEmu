@@ -643,6 +643,8 @@ namespace MHServerEmu.Games.Loot
 
             if (!Verify.IsNotNull(item)) return false;
 
+            player?.ScheduleAutoPickUp(item);
+
             return true;
         }
 

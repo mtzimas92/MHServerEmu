@@ -1192,7 +1192,16 @@ namespace MHServerEmu.Games.Entities
         {
             if (CanStack() == false || other.CanStack() == false) return false;
             if (PrototypeDataRef != other.PrototypeDataRef) return false;
+            if (IsStackCompatibleWith(other) == false) return false;
             if (isAdding && CurrentStackSize + other.CurrentStackSize > other.MaxStackSize) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Extra per-type stacking rule for two entities of the same prototype. Overridden in <see cref="Items.Item"/>.
+        /// </summary>
+        protected virtual bool IsStackCompatibleWith(Entity other)
+        {
             return true;
         }
 

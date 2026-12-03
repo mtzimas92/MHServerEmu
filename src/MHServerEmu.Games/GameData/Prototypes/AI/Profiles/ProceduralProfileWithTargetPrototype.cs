@@ -611,7 +611,12 @@ namespace MHServerEmu.Games.GameData.Prototypes
                 Vector3 agentPosition = agent.RegionLocation.Position;
                 Vector3 avatarPosition = avatar.RegionLocation.Position;
 
-                if (Vector3.DistanceSquared2D(agentPosition, avatarPosition) < _orbRadiusSquared && TryGetPickedUp(agent, avatar))
+                // XP orbs are vacuumed up from anywhere within the maximum orb aggro range
+                float pickupRadiusSquared = _orbRadiusSquared;
+                if (MoveToTarget == null && agent.Game.CustomGameOptions.EnableXPOrbVacuum && IsExperienceOrb(agent))
+                    pickupRadiusSquared = MathF.Max(pickupRadiusSquared, MathHelper.Square(GameDatabase.AIGlobalsPrototype.OrbAggroRangeMax));
+
+                if (Vector3.DistanceSquared2D(agentPosition, avatarPosition) < pickupRadiusSquared && TryGetPickedUp(agent, avatar))
                     return;
             }
 
@@ -805,6 +810,23 @@ namespace MHServerEmu.Games.GameData.Prototypes
             }
 
             return ValidateTargetResult.Success;
+        }
+
+        private static bool IsExperienceOrb(Agent agent)
+        {
+            if (agent.GetXPAwarded(out _, out _, false))
+                return true;
+
+            PropertyCollection properties = agent.Properties;
+#if !GAME_VERSION_1_53
+            if (properties.HasProperty(PropertyEnum.OmegaXP))
+                return true;
+#endif
+#if GAME_VERSION_1_52 || GAME_VERSION_1_53
+            if (properties.HasProperty(PropertyEnum.InfinityXP))
+                return true;
+#endif
+            return false;
         }
 
         private bool ShouldDestroyOrbOnUnSimOrTargetLoss(Agent agent)
