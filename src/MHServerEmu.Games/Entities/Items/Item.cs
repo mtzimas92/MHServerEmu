@@ -170,6 +170,27 @@ namespace MHServerEmu.Games.Entities.Items
                    leaf.Contains("Crate", StringComparison.OrdinalIgnoreCase) || leaf.Contains("Cache", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Crates made stackable by EnableCrateStacking only stack with crates of the same item level and rarity.
+        /// Some of them roll their loot from the crate's own item level, and a stack has a single level, so mixing
+        /// levels would change what the merged crates give.
+        /// </summary>
+        protected override bool IsStackCompatibleWith(Entity other)
+        {
+            if (other is not Item otherItem)
+                return true;
+
+            ItemPrototype itemProto = Prototype as ItemPrototype;
+            if (itemProto == null || itemProto.StackSettings != null)
+                return true;
+
+            if (Game.CustomGameOptions.EnableCrateStacking == false || IsStackableCrate(itemProto) == false)
+                return true;
+
+            return _itemSpec.ItemLevel == otherItem._itemSpec.ItemLevel &&
+                   _itemSpec.RarityProtoRef == otherItem._itemSpec.RarityProtoRef;
+        }
+
         public override bool IsAutoStackedWhenAddedToInventory()
         {
             ItemPrototype itemProto = Prototype as ItemPrototype;
