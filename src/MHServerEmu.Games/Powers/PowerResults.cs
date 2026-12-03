@@ -17,6 +17,12 @@ namespace MHServerEmu.Games.Powers
         private InlineArray3<float> _damageForClient;
 
         public float HealingForClient { get; set; }
+
+        /// <summary>
+        /// Damage before level scaling divided by the damage shown to the client (the hidden difficulty multiplier).
+        /// 0 when not calculated. Sent to patched clients when SendDamageScaleToClient is enabled.
+        /// </summary>
+        public float DamageScaleForClient { get; set; }
         public AssetId PowerAssetRefOverride { get; private set; }
         public PowerResultFlags Flags { get; set; }
         public ulong TransferToId { get; set; }
@@ -51,6 +57,7 @@ namespace MHServerEmu.Games.Powers
             base.Clear();
 
             ((Span<float>)_damageForClient).Clear();
+            DamageScaleForClient = 0f;
 
             ClearConditionInstances();
             _conditionRemoveList?.Clear();

@@ -425,7 +425,15 @@ namespace MHServerEmu.Games.Network
         /// <summary>
         /// Builds <see cref="NetMessagePowerResult"/> for the provided <see cref="PowerResults"/>.
         /// </summary>
-        public static NetMessagePowerResult BuildPowerResultMessage(PowerResults results)
+        /// <remarks>
+        /// When <paramref name="sendDamageScale"/> is set and the damage shown to the client differs from the damage
+        /// before level scaling (the hidden difficulty multiplier), that ratio is attached as an extra
+        /// protobuf field (<see cref="PowerResultDamageScaleFieldNumber"/>, fixed32 float). The stock client does not know
+        /// this field and skips it like any unknown protobuf field, so unmodified clients are not affected.
+        /// </remarks>
+        public const int PowerResultDamageScaleFieldNumber = 15;
+
+        public static NetMessagePowerResult BuildPowerResultMessage(PowerResults results, bool sendDamageScale = false)
         {
             // Get data from power results
             PrototypeId powerProtoRef = results.PowerPrototype != null ? results.PowerPrototype.DataRef : PrototypeId.Invalid;
@@ -527,7 +535,24 @@ namespace MHServerEmu.Games.Network
                 Serializer.Transfer(archive, ref transferToEntityId);
 
             using var builderHandle = ProtobufBuilderPool<NetMessagePowerResult.Builder>.Get(out var builder);
-            return builder.SetArchiveData(archive.ToByteString()).Build();
+            builder.SetArchiveData(archive.ToByteString());
+
+            if (sendDamageScale)
+            {
+                // Difficulty multiplier hidden from the client (damage before level scaling / damage shown).
+                // Level scaling is left out on purpose so the value is comparable between zones.
+                float damageScale = results.DamageScaleForClient;
+                if (damageScale > 0f && float.IsFinite(damageScale) && MathF.Abs(damageScale - 1f) > 0.0005f
+                    && (damagePhysical > 0 || damageEnergy > 0 || damageMental > 0))
+                {
+                    uint damageScaleBits = BitConverter.SingleToUInt32Bits(damageScale);
+                    builder.UnknownFields = UnknownFieldSet.CreateBuilder()
+                        .AddField(PowerResultDamageScaleFieldNumber, UnknownField.CreateBuilder().AddFixed32(damageScaleBits).Build())
+                        .Build();
+                }
+            }
+
+            return builder.Build();
         }
 
         /// <summary>
