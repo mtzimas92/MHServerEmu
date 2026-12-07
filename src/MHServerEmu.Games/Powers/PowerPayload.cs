@@ -1937,6 +1937,9 @@ namespace MHServerEmu.Games.Powers
             Span<float> damageValues = stackalloc float[(int)DamageType.NumDamageTypes];
             GetDamageValues(results.Properties, damageValues);
 
+            float damageBeforeLevelScaling = 0f;
+            float damageShownToClient = 0f;
+
             for (DamageType damageType = 0; damageType < DamageType.NumDamageTypes; damageType++)
             {
                 // NOTE: Damage numbers sent to the client are faked to make it seem like
@@ -1949,12 +1952,19 @@ namespace MHServerEmu.Games.Powers
                 if (levelScalingMult != 1f)
                     results.Properties[PropertyEnum.Damage, damageType] = damage * levelScalingMult;
 
+                damageBeforeLevelScaling += damage;
+
                 // Hide the difficulty multiplier
                 damage /= difficultyMult;
+
+                damageShownToClient += damage;
 
                 // Set fake client damage
                 results.SetDamageForClient(damageType, damage);
             }
+
+            // Zone-comparable scale for patched clients: leaves out level scaling, keeps the difficulty multiplier.
+            results.DamageScaleForClient = damageShownToClient > 0f ? damageBeforeLevelScaling / damageShownToClient : 0f;
         }
 
         private void CalculateResultDamageTransfer(PowerResults results, WorldEntity target)
