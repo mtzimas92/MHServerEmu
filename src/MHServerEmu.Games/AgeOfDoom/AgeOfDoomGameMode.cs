@@ -1,4 +1,5 @@
 using Gazillion;
+using System.Collections.Concurrent;
 using MHServerEmu.Core.Logging;
 using MHServerEmu.Core.Memory;
 using MHServerEmu.Core.VectorMath;
@@ -23,6 +24,8 @@ namespace MHServerEmu.Games.AgeOfDoom;
 
 public sealed class AgeOfDoomGameMode : MetaGameMode
 {
+    private const string FirstCompletionClaimId = "age-of-doom:first-completion";
+    private const long LifetimeClaimPeriod = 0;
     private static readonly PrototypeId FallbackObjectiveWidgetRef = (PrototypeId)1488507445230442250;
     private static readonly HashSet<PrototypeId> NativeLokiMissionRefs = new()
     {
@@ -41,6 +44,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
     private static readonly Logger Logger = LogManager.CreateLogger();
     private static readonly AgeOfDoomTuning Tuning = AgeOfDoomTuning.Load();
     private static readonly Dictionary<(ulong, ulong), RunState> Runs = new();
+    private static readonly ConcurrentDictionary<string, PrototypeId[]> CompletionItemPoolCache = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly Event<EntityDeadGameEvent>.Action _entityDeadAction;
     private readonly Event<EntityEnteredWorldGameEvent>.Action _entityEnteredWorldAction;
@@ -89,6 +93,35 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             IsPlayableRegion(metaGame.Region);
     }
 
+    public static bool TryHandleDeathRelease(Avatar avatar, DeathReleaseRequestType requestType)
+    {
+        if (avatar == null || requestType != DeathReleaseRequestType.Checkpoint)
+            return false;
+
+        Region region = avatar.Region;
+        Player player = avatar.GetOwnerOfType<Player>();
+        if (player == null || IsPlayableRegion(region) == false)
+            return false;
+
+        PrototypeId targetRef = GameDatabase.GetPrototypeRefByName(Tuning.RespawnTargetPrototype);
+        RegionConnectionTargetPrototype targetProto = targetRef.As<RegionConnectionTargetPrototype>();
+        if (targetProto == null)
+            return false;
+
+        Vector3 position = Vector3.Zero;
+        Orientation orientation = Orientation.Zero;
+        PrototypeId cellRef = GameDatabase.GetDataRefByAsset(targetProto.Cell);
+        if (region.FindTargetLocation(ref position, ref orientation, targetProto.Area, cellRef, targetProto.Entity) == false)
+            return false;
+
+        position = RegionLocation.ProjectToFloor(region, position);
+
+        using var teleporterHandle = TeleporterPool.Get(out Teleporter teleporter);
+        teleporter.Initialize(player, TeleportContextEnum.TeleportContext_Resurrect);
+        teleporter.DifficultyTierRef = region.DifficultyTierRef;
+        return teleporter.TeleportToRegionLocation(region.Id, position);
+    }
+
     private static bool IsPlayableRegion(Region region) =>
         Tuning.Enabled &&
         region != null &&
@@ -104,6 +137,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (IsPlayableInstance == false)
             return;
 
+        MetaGame.Properties[PropertyEnum.MetaGameIgnoreDeathLimits] = true;
         SuspendNativeLokiMissions();
         Region.EntityEnteredWorldEvent.RemoveAction(_entityEnteredWorldAction);
         Region.EntityEnteredWorldEvent.AddActionBack(_entityEnteredWorldAction);
@@ -737,10 +771,17 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (_run.RewardsGranted || avatar?.IsInWorld != true || avatar.Region != Region)
             return;
 
+        bool isFirstCompletion = player.OmegaContentRewardProgress.GetClaimedAmount(FirstCompletionClaimId, LifetimeClaimPeriod) == 0;
         int groundRecipientId = 1;
         foreach (AgeOfDoomCompletionRewardTuning reward in Tuning.CompletionRewards)
         {
-            if (reward?.Enabled != true || Game.Random.NextFloat() * 100f >= reward.ChancePercent)
+            if (reward?.Enabled != true)
+                continue;
+
+            float chancePercent = isFirstCompletion && reward.FirstCompletionChancePercent.HasValue
+                ? reward.FirstCompletionChancePercent.Value
+                : reward.ChancePercent;
+            if (Game.Random.NextFloat() * 100f >= chancePercent)
                 continue;
 
             if (string.IsNullOrWhiteSpace(reward.LootTablePrototype) == false)
@@ -749,9 +790,12 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
                 continue;
             }
 
-            if (string.IsNullOrWhiteSpace(reward.ItemPrototype) == false)
+            if (string.IsNullOrWhiteSpace(reward.ItemPrototype) == false || reward.ItemPrototypeDirectoryPrefixes.Count > 0)
                 GrantCompletionItem(player, avatar, reward, ref groundRecipientId);
         }
+
+        if (isFirstCompletion)
+            player.OmegaContentRewardProgress.AddClaimedAmount(FirstCompletionClaimId, LifetimeClaimPeriod, 1);
     }
 
     private void GrantCompletionLootTable(
@@ -785,11 +829,11 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         AgeOfDoomCompletionRewardTuning reward,
         ref int groundRecipientId)
     {
-        PrototypeId itemRef = GameDatabase.GetPrototypeRefByName(reward.ItemPrototype);
+        PrototypeId itemRef = ResolveCompletionItemPrototype(reward);
         ItemPrototype itemProto = itemRef.As<ItemPrototype>();
         if (itemProto == null)
         {
-            Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' has invalid item '{reward.ItemPrototype}'.");
+            Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' has no valid item candidates.");
             return;
         }
 
@@ -831,6 +875,46 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
         inputSettings.Initialize(LootContext.Drop, player, avatar, itemLevel);
         Game.LootManager.SpawnLootFromSummary(summary, inputSettings, groundRecipientId++);
+    }
+
+    private PrototypeId ResolveCompletionItemPrototype(AgeOfDoomCompletionRewardTuning reward)
+    {
+        if (string.IsNullOrWhiteSpace(reward.ItemPrototype) == false)
+            return GameDatabase.GetPrototypeRefByName(reward.ItemPrototype);
+
+        if (reward.ItemPrototypeDirectoryPrefixes.Count == 0)
+            return PrototypeId.Invalid;
+
+        string cacheKey = string.IsNullOrWhiteSpace(reward.Id)
+            ? string.Join('|', reward.ItemPrototypeDirectoryPrefixes)
+            : reward.Id;
+        PrototypeId[] candidates = CompletionItemPoolCache.GetOrAdd(cacheKey, _ => BuildCompletionItemPool(reward));
+        return candidates.Length == 0
+            ? PrototypeId.Invalid
+            : candidates[Game.Random.Next(0, candidates.Length)];
+    }
+
+    private static PrototypeId[] BuildCompletionItemPool(AgeOfDoomCompletionRewardTuning reward)
+    {
+        HashSet<string> excluded = new(reward.ExcludedItemPrototypes, StringComparer.OrdinalIgnoreCase);
+        List<PrototypeId> candidates = new();
+
+        foreach (PrototypeId costumeRef in GameDatabase.DataDirectory.IteratePrototypesInHierarchy<CostumePrototype>(PrototypeIterateFlags.NoAbstract))
+        {
+            string prototypeName = GameDatabase.GetPrototypeName(costumeRef);
+            if (string.IsNullOrWhiteSpace(prototypeName) || excluded.Contains(prototypeName))
+                continue;
+            if (reward.ItemPrototypeDirectoryPrefixes.Any(prefix => prototypeName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) == false)
+                continue;
+
+            CostumePrototype costume = costumeRef.As<CostumePrototype>();
+            if (costume == null || reward.RequireLiveDesignState && costume.DesignState != DesignWorkflowState.Live)
+                continue;
+
+            candidates.Add(costumeRef);
+        }
+
+        return candidates.ToArray();
     }
 
     private void FailRun()

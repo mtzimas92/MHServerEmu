@@ -17,6 +17,7 @@ public sealed class AgeOfDoomTuning
     public ulong MetaGamePrototypeId { get; set; } = 2140634644043404383;
     public ulong RegionPrototypeId { get; set; } = 9322383157057886124;
     public ulong DifficultyTierPrototypeId { get; set; } = 586640101754933627;
+    public string RespawnTargetPrototype { get; set; } = "Regions/StoryRevamp/CH09Asgard/Transitions/LokiBossPhaseTwoTarget.prototype";
     public ulong ModeNameLocaleStringId { get; set; } = 18000000000000080300;
     public int TimeLimitMinutes { get; set; } = 25;
     public int SpawnIntervalSeconds { get; set; } = 5;
@@ -43,6 +44,7 @@ public sealed class AgeOfDoomTuning
 
         AgeOfDoomTuning tuning = FileHelper.DeserializeJson<AgeOfDoomTuning>(ConfigPath, JsonOptions) ?? new() { Enabled = false };
         tuning.CinematicPrototypes ??= new();
+        tuning.RespawnTargetPrototype = tuning.RespawnTargetPrototype?.Trim();
         tuning.CompletionRewards ??= new();
         foreach (AgeOfDoomCompletionRewardTuning reward in tuning.CompletionRewards)
             reward?.Normalize();
@@ -57,10 +59,14 @@ public sealed class AgeOfDoomCompletionRewardTuning
     public string LootTablePrototype { get; set; }
     public int Rolls { get; set; } = 1;
     public string ItemPrototype { get; set; }
+    public List<string> ItemPrototypeDirectoryPrefixes { get; set; } = new();
+    public List<string> ExcludedItemPrototypes { get; set; } = new();
+    public bool RequireLiveDesignState { get; set; }
     public int Quantity { get; set; } = 1;
     public int ItemLevel { get; set; }
     public string RarityPrototype { get; set; }
     public float ChancePercent { get; set; } = 100f;
+    public float? FirstCompletionChancePercent { get; set; }
     public string Delivery { get; set; } = "ground";
 
     public void Normalize()
@@ -68,11 +74,25 @@ public sealed class AgeOfDoomCompletionRewardTuning
         Id = Id?.Trim();
         LootTablePrototype = LootTablePrototype?.Trim();
         ItemPrototype = ItemPrototype?.Trim();
+        ItemPrototypeDirectoryPrefixes ??= new();
+        ItemPrototypeDirectoryPrefixes = ItemPrototypeDirectoryPrefixes
+            .Where(prefix => string.IsNullOrWhiteSpace(prefix) == false)
+            .Select(prefix => prefix.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        ExcludedItemPrototypes ??= new();
+        ExcludedItemPrototypes = ExcludedItemPrototypes
+            .Where(prototype => string.IsNullOrWhiteSpace(prototype) == false)
+            .Select(prototype => prototype.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
         RarityPrototype = RarityPrototype?.Trim();
         Rolls = Math.Max(Rolls, 1);
         Quantity = Math.Max(Quantity, 1);
         ItemLevel = Math.Max(ItemLevel, 0);
         ChancePercent = Math.Clamp(ChancePercent, 0f, 100f);
+        if (FirstCompletionChancePercent.HasValue)
+            FirstCompletionChancePercent = Math.Clamp(FirstCompletionChancePercent.Value, 0f, 100f);
         Delivery = string.Equals(Delivery?.Trim(), "inventory", StringComparison.OrdinalIgnoreCase)
             ? "inventory"
             : "ground";

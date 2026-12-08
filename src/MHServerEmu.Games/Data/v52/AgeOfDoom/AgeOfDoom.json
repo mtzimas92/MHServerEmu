@@ -3,6 +3,7 @@
   "metaGamePrototypeId": 2140634644043404383,
   "regionPrototypeId": 9322383157057886124,
   "difficultyTierPrototypeId": 586640101754933627,
+  "respawnTargetPrototype": "Regions/StoryRevamp/CH09Asgard/Transitions/LokiBossPhaseTwoTarget.prototype",
   "modeNameLocaleStringId": 18000000000000080300,
   "timeLimitMinutes": 35,
   "spawnIntervalSeconds": 4,
@@ -35,5 +36,50 @@
     "Entity/Characters/Bosses/PVEDailies/Cosmic/EGD09CDrDoomPhase2.prototype",
     "Entity/Characters/Bosses/PVEDailies/Cosmic/EGD09CDrDoomPhase3.prototype"
   ],
-  "completionRewards": []
+  "completionRewards": [
+    {
+      "id": "classic-doctor-doom-team-up",
+      "enabled": true,
+      "itemPrototype": "Entity/Items/CharacterTokens/Prototypes/TeamUps/HolidayDoctorDoom.prototype",
+      "quantity": 1,
+      "chancePercent": 1.0,
+      "firstCompletionChancePercent": 100.0,
+      "delivery": "ground"
+    },
+    {
+      "id": "doctor-doom-hero-token",
+      "enabled": true,
+      "itemPrototype": "Entity/Items/CharacterTokens/Prototypes/Shipping/TokenDrDoom.prototype",
+      "quantity": 1,
+      "chancePercent": 2.0,
+      "delivery": "ground"
+    },
+    {
+      "id": "age-of-doom-costume",
+      "enabled": true,
+      "itemPrototypeDirectoryPrefixes": [
+        "Entity/Items/Costumes/Prototypes/DrDoom/",
+        "Entity/Items/Costumes/Prototypes/HumanTorch/",
+        "Entity/Items/Costumes/Prototypes/InvisibleWoman/",
+        "Entity/Items/Costumes/Prototypes/MrFantastic/",
+        "Entity/Items/Costumes/Prototypes/SilverSurfer/",
+        "Entity/Items/Costumes/Prototypes/Thing/"
+      ],
+      "excludedItemPrototypes": [
+        "Entity/Items/Costumes/Prototypes/Thing/RedSuit.prototype"
+      ],
+      "requireLiveDesignState": true,
+      "quantity": 1,
+      "chancePercent": 5.0,
+      "delivery": "ground"
+    },
+    {
+      "id": "ultimate-upgrade-token",
+      "enabled": true,
+      "itemPrototype": "Entity/Items/Consumables/Prototypes/UltimateUpgradeToken.prototype",
+      "quantity": 1,
+      "chancePercent": 20.0,
+      "delivery": "ground"
+    }
+  ]
 }

@@ -11,6 +11,7 @@ using MHServerEmu.Core.System.Random;
 using MHServerEmu.Core.System.Time;
 using MHServerEmu.Core.VectorMath;
 using MHServerEmu.Games.Common;
+using MHServerEmu.Games.AgeOfDoom;
 using MHServerEmu.Games.Dialog;
 using MHServerEmu.Games.Entities.Inventories;
 using MHServerEmu.Games.Entities.Items;
@@ -545,6 +546,9 @@ namespace MHServerEmu.Games.Entities.Avatars
 
             Player owner = GetOwnerOfType<Player>();
             if (!Verify.IsNotNull(owner)) return false;
+
+            if (AgeOfDoomGameMode.TryHandleDeathRelease(this, requestType))
+                return true;
 
             if (Game.MythicRiftManager?.TryHandleRiftDeathRelease(this, requestType) == true)
                 return true;
