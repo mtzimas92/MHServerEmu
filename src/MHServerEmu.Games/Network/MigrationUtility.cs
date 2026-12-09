@@ -66,6 +66,7 @@ namespace MHServerEmu.Games.Network
                 {
                     case AvatarPrototypeId.AntMan:
                     case AvatarPrototypeId.Blade:
+                    case AvatarPrototypeId.IronMan:
                         propertyToIgnore = PropertyEnum.SecondaryResource;
                         break;
 
