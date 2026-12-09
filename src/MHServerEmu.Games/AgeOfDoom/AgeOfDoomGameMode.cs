@@ -103,16 +103,27 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (player == null || IsPlayableRegion(region) == false)
             return false;
 
+        // A region transfer is already in flight (e.g. duplicate release request); don't start a
+        // second one and don't fall through to the native path, which would also teleport.
+        if (player.PlayerConnection == null || player.PlayerConnection.HasPendingRegionTransfer)
+            return true;
+
         PrototypeId targetRef = GameDatabase.GetPrototypeRefByName(Tuning.RespawnTargetPrototype);
         RegionConnectionTargetPrototype targetProto = targetRef.As<RegionConnectionTargetPrototype>();
         if (targetProto == null)
+        {
+            Logger.Warn($"[AgeOfDoom] respawn target '{Tuning.RespawnTargetPrototype}' is invalid; falling back to native death release for {player}.");
             return false;
+        }
 
         Vector3 position = Vector3.Zero;
         Orientation orientation = Orientation.Zero;
         PrototypeId cellRef = GameDatabase.GetDataRefByAsset(targetProto.Cell);
         if (region.FindTargetLocation(ref position, ref orientation, targetProto.Area, cellRef, targetProto.Entity) == false)
+        {
+            Logger.Warn($"[AgeOfDoom] respawn target location not found in region 0x{region.Id:X}; falling back to native death release for {player}.");
             return false;
+        }
 
         position = RegionLocation.ProjectToFloor(region, position);
 
@@ -154,7 +165,10 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             Region.CinematicFinishedEvent.RemoveAction(_cinematicFinishedAction);
             Region.CinematicFinishedEvent.AddActionBack(_cinematicFinishedAction);
             foreach (Player player in MetaGame.Players)
+            {
+                RegisterParticipant(player);
                 SuppressNativeLokiMissions(player);
+            }
             RefreshUI();
             if (_run.CurrentStage == Stage.Cinematic)
             {
@@ -172,7 +186,10 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         Region.EntityDeadEvent.AddActionBack(_entityDeadAction);
         Region.CinematicFinishedEvent.AddActionBack(_cinematicFinishedAction);
         foreach (Player player in MetaGame.Players)
+        {
+            RegisterParticipant(player);
             SuppressNativeLokiMissions(player);
+        }
         LocaleStringId modeName = Tuning.ModeNameLocaleStringId != 0
             ? (LocaleStringId)Tuning.ModeNameLocaleStringId
             : Prototype.Name;
@@ -239,6 +256,27 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
     {
         if (evt.Entity is Agent agent && NativeLokiBossRefs.Contains(agent.PrototypeDataRef))
             QueueNativeLokiBossCleanup(agent.Id);
+
+        if (_run == null || evt.Entity is not Avatar avatar)
+            return;
+
+        Player player = avatar.GetOwnerOfType<Player>();
+        if (player == null)
+            return;
+
+        // Anyone who enters while the run is live is part of it, including a player coming back
+        // from a respawn transfer. Entering after completion never makes a player a participant.
+        if (_run.IsFinished == false)
+        {
+            RegisterParticipant(player);
+            return;
+        }
+
+        // Late claim: a participant who was respawning (out of world) when the run completed is
+        // paid as soon as their avatar re-enters the region. GrantCompletionRewards enforces
+        // participation and RewardedPlayers prevents double payment.
+        if (_run.CurrentStage == Stage.Complete)
+            GrantCompletionRewards(player);
     }
 
     private void QueueNativeLokiBossCleanup(ulong entityId)
@@ -648,15 +686,23 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (pool?.Count > 0) SpawnAgent(pool[Game.Random.Next(0, pool.Count)]);
     }
 
+    private readonly HashSet<string> _spawnFailureWarned = new();
+
     private bool SpawnAgent(string name, int doomSlot = -1)
     {
         AgentPrototype proto = GameDatabase.GetPrototypeRefByName(name).As<AgentPrototype>();
-        Avatar anchor = GetRandomAvatar();
-        if (proto == null || anchor == null)
+        if (proto == null)
         {
-            Logger.Warn($"[AgeOfDoom] spawn-failed prototype={name}");
+            // Bad prototype name in the config: warn once per prototype instead of every tick.
+            if (_spawnFailureWarned.Add(name))
+                Logger.Warn($"[AgeOfDoom] spawn-failed prototype={name} reason=prototype-not-found");
             return false;
         }
+
+        // No avatar is in the world (everyone is loading, respawning or gone), so there is nothing to spawn around.
+        Avatar anchor = GetRandomAvatar();
+        if (anchor == null)
+            return false;
 
         Bounds spawnBounds = new();
         spawnBounds.InitializeFromPrototype(proto.Bounds);
@@ -759,16 +805,24 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         RefreshUI();
         foreach (Player player in MetaGame.Players)
         {
+            RegisterParticipant(player);
             player.OnScoringEvent(new(ScoringEventType.MetaGameModeComplete, Prototype));
             GrantCompletionRewards(player);
         }
-        _run.RewardsGranted = true;
+    }
+
+    private void RegisterParticipant(Player player)
+    {
+        if (player != null)
+            _run?.ParticipantIds.Add(player.DatabaseUniqueId);
     }
 
     private void GrantCompletionRewards(Player player)
     {
         Avatar avatar = player?.CurrentAvatar;
-        if (_run.RewardsGranted || avatar?.IsInWorld != true || avatar.Region != Region)
+        if (avatar?.IsInWorld != true || avatar.Region != Region ||
+            _run.ParticipantIds.Contains(player.DatabaseUniqueId) == false ||
+            _run.RewardedPlayers.Add(player.DatabaseUniqueId) == false)
             return;
 
         bool isFirstCompletion = player.OmegaContentRewardProgress.GetClaimedAmount(FirstCompletionClaimId, LifetimeClaimPeriod) == 0;
@@ -977,7 +1031,8 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         public readonly HashSet<ulong> Entities = new();
         public readonly Dictionary<ulong, int> DoomTargetSlots = new();
         public readonly HashSet<int> CompletedDoomSlots = new();
-        public bool RewardsGranted;
+        public readonly HashSet<ulong> ParticipantIds = new();
+        public readonly HashSet<ulong> RewardedPlayers = new();
         public bool IsFinished => CurrentStage is Stage.Complete or Stage.Failed;
     }
 
