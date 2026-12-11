@@ -1,0 +1,10 @@
+[
+  {
+    "Enabled": true,
+    "Prototype": "Powers/ItemPowers/LegendaryPowers/TridentTsunamiSummonUpgraded.prototype",
+    "Path": "ProcChanceMultiplierBehavior",
+    "Description": "TEST ONLY: prevent source powers from reducing Legendary026A's forced proc chance.",
+    "ValueType": "Enum",
+    "Value": "IgnoreProcChanceMultiplierUnlessZero"
+  }
+]
