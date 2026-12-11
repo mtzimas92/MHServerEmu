@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using MHServerEmu.Games.Loot;
 using MHServerEmu.Core.Helpers;
 
 namespace MHServerEmu.Games.AgeOfDoom;
@@ -69,6 +71,14 @@ public sealed class AgeOfDoomCompletionRewardTuning
     public float? FirstCompletionChancePercent { get; set; }
     public string Delivery { get; set; } = "ground";
 
+    // Loot context used to create the item spec. Store and promotional costumes only allow contexts such as
+    // CashShop or Initialization, so a "Drop" context makes MakeRestrictionsDroppable fail for them.
+    [JsonPropertyName("lootContext")]
+    public string LootContextName { get; set; } = "Drop";
+
+    [JsonIgnore]
+    public LootContext ResolvedLootContext { get; private set; } = LootContext.Drop;
+
     public void Normalize()
     {
         Id = Id?.Trim();
@@ -96,5 +106,8 @@ public sealed class AgeOfDoomCompletionRewardTuning
         Delivery = string.Equals(Delivery?.Trim(), "inventory", StringComparison.OrdinalIgnoreCase)
             ? "inventory"
             : "ground";
+        ResolvedLootContext = Enum.TryParse(LootContextName?.Trim(), true, out LootContext lootContext) && lootContext != LootContext.None
+            ? lootContext
+            : LootContext.Drop;
     }
 }

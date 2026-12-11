@@ -1,11 +1,11 @@
 {
-  "enabled": false,
+  "enabled": true,
   "metaGamePrototypeId": 2140634644043404383,
   "regionPrototypeId": 9322383157057886124,
   "difficultyTierPrototypeId": 586640101754933627,
   "respawnTargetPrototype": "Regions/StoryRevamp/CH09Asgard/Transitions/LokiBossPhaseTwoTarget.prototype",
   "modeNameLocaleStringId": 18000000000000080300,
-  "timeLimitMinutes": 35,
+  "timeLimitMinutes": 50,
   "spawnIntervalSeconds": 4,
   "maximumLivingEnemiesPerPlayer": 12,
   "spawnRadius": 700.0,
@@ -69,6 +69,7 @@
         "Entity/Items/Costumes/Prototypes/Thing/RedSuit.prototype"
       ],
       "requireLiveDesignState": true,
+      "lootContext": "CashShop",
       "quantity": 1,
       "chancePercent": 5.0,
       "delivery": "ground"

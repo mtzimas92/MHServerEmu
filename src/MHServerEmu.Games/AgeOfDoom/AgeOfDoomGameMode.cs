@@ -160,6 +160,14 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         var key = (Game.Id, MetaGame.Id);
         if (Runs.TryGetValue(key, out _run) && _run.Started)
         {
+            // The mode was recreated for a run that is already going: reschedule its timeout.
+            if (_run.TimerRunning)
+            {
+                _run.TimeRemaining -= Game.CurrentTime - _run.TimerResumedAt;
+                _run.TimerRunning = false;
+                ResumeRunTimer();
+            }
+
             Region.EntityDeadEvent.RemoveAction(_entityDeadAction);
             Region.EntityDeadEvent.AddActionBack(_entityDeadAction);
             Region.CinematicFinishedEvent.RemoveAction(_cinematicFinishedAction);
@@ -181,7 +189,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             return;
         }
 
-        _run = new() { Started = true, CurrentStage = Stage.Cinematic };
+        _run = new() { Started = true, CurrentStage = Stage.Cinematic, StartedAt = Game.CurrentTime };
         Runs[key] = _run;
         Region.EntityDeadEvent.AddActionBack(_entityDeadAction);
         Region.CinematicFinishedEvent.AddActionBack(_cinematicFinishedAction);
@@ -194,6 +202,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             ? (LocaleStringId)Tuning.ModeNameLocaleStringId
             : Prototype.Name;
         SetModeText(modeName);
+        LogRun("start", $"timeLimitMinutes={Tuning.TimeLimitMinutes}");
         BeginCinematicTransition(0, CinematicTransition.BeginIncursion);
         ScheduleTick();
     }
@@ -447,11 +456,13 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             case Stage.Council:
                 _run.CurrentStage = Stage.Council;
                 _run.Required = Math.Max(1, Tuning.CouncilBosses);
+                LogRun("stage", "stage=Council");
                 SpawnCouncil();
                 break;
             case Stage.MidtownDooms:
                 _run.CurrentStage = Stage.MidtownDooms;
                 _run.Required = Math.Max(1, Tuning.MidtownDoomBosses);
+                LogRun("stage", "stage=MidtownDooms");
                 SpawnMidtownDooms();
                 break;
             case Stage.Complete:
@@ -471,6 +482,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         _run.Entities.Clear();
         _run.DoomTargetSlots.Clear();
         _run.CompletedDoomSlots.Clear();
+        LogRun("stage", $"stage=DoomAssault assault={assault} next={stageAfterDoom}");
         SpawnCurrentDoomPhase();
     }
 
@@ -478,6 +490,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
     {
         _run.CurrentStage = Stage.Incursion;
         _run.Required = Math.Max(1, killsPerPlayer * CountPlayers());
+        LogRun("stage", $"stage=Incursion required={_run.Required}");
         SpawnWave();
         RefreshUI();
     }
@@ -491,6 +504,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         _run.CinematicStarted = false;
         _run.Progress = 0;
         _run.Required = 1;
+        LogRun("stage", $"stage=Cinematic index={cinematicIndex} next={transition}");
 
         if (cinematicIndex < 0 || cinematicIndex >= Tuning.CinematicPrototypes.Count)
         {
@@ -580,9 +594,58 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             return;
 
         _run.TimerStarted = true;
-        TimeSpan duration = TimeSpan.FromMinutes(Tuning.TimeLimitMinutes);
-        SendStartPvPTimer(duration, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero);
-        Schedule(_timeoutEvent, duration);
+        _run.TimeRemaining = TimeSpan.FromMinutes(Tuning.TimeLimitMinutes);
+        ResumeRunTimer();
+    }
+
+    private void ResumeRunTimer()
+    {
+        if (_run == null || _run.TimerStarted == false || _run.TimerRunning || _run.IsFinished)
+            return;
+
+        if (_run.TimeRemaining < TimeSpan.FromSeconds(1))
+            _run.TimeRemaining = TimeSpan.FromSeconds(1);
+
+        _run.TimerRunning = true;
+        _run.TimerResumedAt = Game.CurrentTime;
+        SendStartPvPTimer(_run.TimeRemaining, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero);
+        Schedule(_timeoutEvent, _run.TimeRemaining);
+    }
+
+    private void PauseRunTimer()
+    {
+        if (_run == null || _run.TimerRunning == false)
+            return;
+
+        _run.TimeRemaining -= Game.CurrentTime - _run.TimerResumedAt;
+        _run.TimerRunning = false;
+        if (_timeoutEvent.IsValid)
+            Game?.GameEventScheduler?.CancelEvent(_timeoutEvent);
+        SendStopPvPTimer();
+    }
+
+    private void OnRunTimeout()
+    {
+        _timeoutEvent.Set(null);
+        if (_run == null || _run.IsFinished)
+            return;
+
+        // A run whose final cutscene has started is not failed; it completes when the cutscene ends.
+        if (_run.CurrentStage == Stage.Cinematic && _run.PendingTransition == CinematicTransition.Complete)
+        {
+            _run.TimerRunning = false;
+            _run.TimeRemaining = TimeSpan.Zero;
+            LogRun("timeout-ignored", "reason=final-cutscene");
+            return;
+        }
+
+        _run.TimerRunning = false;
+        _run.TimeRemaining = TimeSpan.Zero;
+        LogRun("timeout", $"stage={_run.CurrentStage} progress={_run.Progress}/{_run.Required}");
+        foreach (Player player in MetaGame.Players)
+            Game.ChatManager?.SendChatFromCustomSystem(player,
+                $"[Age of Doom] Time is up ({Tuning.TimeLimitMinutes} minutes). The run has failed and no rewards will be granted.", showSender: false);
+        FailRun();
     }
 
     private void ScheduleCinematicTimeout() =>
@@ -802,6 +865,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             return;
 
         _run.CurrentStage = Stage.Complete;
+        LogRun("complete", "");
         RefreshUI();
         foreach (Player player in MetaGame.Players)
         {
@@ -827,6 +891,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
 
         bool isFirstCompletion = player.OmegaContentRewardProgress.GetClaimedAmount(FirstCompletionClaimId, LifetimeClaimPeriod) == 0;
         int groundRecipientId = 1;
+        List<string> granted = new();
         foreach (AgeOfDoomCompletionRewardTuning reward in Tuning.CompletionRewards)
         {
             if (reward?.Enabled != true)
@@ -841,12 +906,15 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             if (string.IsNullOrWhiteSpace(reward.LootTablePrototype) == false)
             {
                 GrantCompletionLootTable(player, avatar, reward, ref groundRecipientId);
+                granted.Add(reward.Id);
                 continue;
             }
 
             if (string.IsNullOrWhiteSpace(reward.ItemPrototype) == false || reward.ItemPrototypeDirectoryPrefixes.Count > 0)
-                GrantCompletionItem(player, avatar, reward, ref groundRecipientId);
+                granted.Add(GrantCompletionItem(player, avatar, reward, ref groundRecipientId) ? reward.Id : $"{reward.Id}:FAILED");
         }
+
+        LogRun("reward", $"player={player.GetName()} firstCompletion={isFirstCompletion} granted=[{string.Join(",", granted)}]");
 
         if (isFirstCompletion)
             player.OmegaContentRewardProgress.AddClaimedAmount(FirstCompletionClaimId, LifetimeClaimPeriod, 1);
@@ -877,7 +945,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         }
     }
 
-    private void GrantCompletionItem(
+    private bool GrantCompletionItem(
         Player player,
         Avatar avatar,
         AgeOfDoomCompletionRewardTuning reward,
@@ -888,7 +956,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (itemProto == null)
         {
             Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' has no valid item candidates.");
-            return;
+            return false;
         }
 
         PrototypeId rarityRef = string.IsNullOrWhiteSpace(reward.RarityPrototype)
@@ -897,7 +965,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (string.IsNullOrWhiteSpace(reward.RarityPrototype) == false && rarityRef == PrototypeId.Invalid)
         {
             Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' has invalid rarity '{reward.RarityPrototype}'.");
-            return;
+            return false;
         }
 
         int itemLevel = reward.ItemLevel > 0 ? reward.ItemLevel : avatar.CharacterLevel;
@@ -907,12 +975,12 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         while (remaining > 0)
         {
             ItemSpec itemSpec = rarityRef != PrototypeId.Invalid
-                ? OmegaTierItemFactory.CreateItemSpec(Game, itemRef, rarityRef, LootContext.Drop, player, itemLevel)
-                : Game.LootManager.CreateItemSpec(itemRef, LootContext.Drop, player, itemLevel);
+                ? OmegaTierItemFactory.CreateItemSpec(Game, itemRef, rarityRef, reward.ResolvedLootContext, player, itemLevel)
+                : Game.LootManager.CreateItemSpec(itemRef, reward.ResolvedLootContext, player, itemLevel);
             if (itemSpec == null)
             {
-                Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' failed to create item '{reward.ItemPrototype}'.");
-                return;
+                Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' failed to create item '{itemRef.GetName()}' (lootContext={reward.ResolvedLootContext}).");
+                return false;
             }
 
             itemSpec.StackCount = Math.Min(remaining, maximumStack);
@@ -923,12 +991,14 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (reward.Delivery == "inventory")
         {
             Game.LootManager.GiveLootFromSummary(summary, player, PrototypeId.Invalid);
-            return;
+            return true;
         }
 
         using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
         inputSettings.Initialize(LootContext.Drop, player, avatar, itemLevel);
         Game.LootManager.SpawnLootFromSummary(summary, inputSettings, groundRecipientId++);
+    
+        return true;
     }
 
     private PrototypeId ResolveCompletionItemPrototype(AgeOfDoomCompletionRewardTuning reward)
@@ -975,9 +1045,25 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
     {
         if (_run == null || _run.IsFinished) return;
         _run.CurrentStage = Stage.Failed;
+        PauseRunTimer();
         foreach (ulong id in _run.Entities) Game.EntityManager.GetEntity<WorldEntity>(id)?.Destroy();
         _run.Entities.Clear();
         RefreshUI();
+    }
+
+    private void LogRun(string runEvent, string details)
+    {
+        if (_run == null)
+            return;
+
+        List<string> names = new();
+        foreach (Player player in MetaGame.Players)
+            if (player != null) names.Add(player.GetName());
+
+        TimeSpan elapsed = Game.CurrentTime - _run.StartedAt;
+        TimeSpan timeLeft = _run.TimerRunning ? _run.TimeRemaining - (Game.CurrentTime - _run.TimerResumedAt) : _run.TimeRemaining;
+        Logger.Info($"[AgeOfDoom] run=0x{Region?.Id:X} event={runEvent} players=[{string.Join(",", names)}] " +
+            $"elapsed={(int)elapsed.TotalMinutes}m{elapsed.Seconds:D2}s timeLeft={(int)timeLeft.TotalMinutes}m{timeLeft.Seconds:D2}s {details}".TrimEnd());
     }
 
     private Avatar GetRandomAvatar()
@@ -1018,6 +1104,10 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
     {
         public bool Started;
         public bool TimerStarted;
+        public bool TimerRunning;
+        public TimeSpan TimeRemaining;
+        public TimeSpan TimerResumedAt;
+        public TimeSpan StartedAt;
         public Stage CurrentStage;
         public int Progress;
         public int Required;
@@ -1043,7 +1133,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
 
     public sealed class TimeoutEvent : CallMethodEvent<AgeOfDoomGameMode>
     {
-        protected override CallbackDelegate GetCallback() => mode => mode.FailRun();
+        protected override CallbackDelegate GetCallback() => mode => mode.OnRunTimeout();
     }
 
     public sealed class CinematicTimeoutEvent : CallMethodEvent<AgeOfDoomGameMode>
