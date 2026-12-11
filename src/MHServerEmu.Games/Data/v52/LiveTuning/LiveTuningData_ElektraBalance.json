@@ -118,6 +118,15 @@
     "Prototype": "Powers/Player/Elektra/KillCommandMasterSlash.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/Elektra/SpinningStrikeBleedUnmarked.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/Elektra/ThrowShurikenExtraShuriken.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
   }
 ]
-

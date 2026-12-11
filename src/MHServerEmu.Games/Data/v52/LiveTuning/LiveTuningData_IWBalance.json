@@ -78,6 +78,15 @@
     "Prototype": "Powers/Player/InvisibleWoman/BouncingBubbleTalentChainEffect.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.65
+  },
+  {
+    "Prototype": "Powers/Player/InvisibleWoman/BubbleSprayHotspotEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.65
+  },
+  {
+    "Prototype": "Powers/Player/InvisibleWoman/PancakeRingDamageCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.65
   }
 ]
-

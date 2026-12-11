@@ -143,6 +143,10 @@
     "Prototype": "Powers/Player/Gambit/Talents/RaginCajunProcEffect.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.6
+  },
+  {
+    "Prototype": "Powers/Player/Gambit/RoyalFlushMissileExpireEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.6
   }
 ]
-

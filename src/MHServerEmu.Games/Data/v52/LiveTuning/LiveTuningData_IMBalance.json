@@ -143,5 +143,10 @@
     "Prototype": "Powers/Player/IronMan/SpeedRushProcEffect.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.6
+  },
+  {
+    "Prototype": "Powers/Player/IronMan/BoltSprayHotspotEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.6
   }
 ]

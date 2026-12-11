@@ -73,6 +73,10 @@
     "Prototype": "Powers/Player/Magneto/Implosion.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.5
+  },
+  {
+    "Prototype": "Powers/Player/Magneto/AutoDebrisCrushProcEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.5
   }
 ]
-

@@ -108,6 +108,16 @@
     "Prototype": "Powers/Player/AntMan/BioElectricBlastHit3.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 2.0
+  },
+  {
+    "Prototype": "Powers/Player/AntMan/GiantManFootDamageCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 2.0
+  },
+  {
+    "Prototype": "Powers/Player/AntMan/RedHotsPassiveAttackProc.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 2.0
   }
 ]
 

@@ -40,6 +40,11 @@
     "Value": 1.8
   },
   {
+    "Prototype": "Powers/Player/Cyclops/ChanneledEnergyBeamEffectUpgraded.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
     "Prototype": "Powers/Player/Cyclops/FocusBeamNew.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.8
@@ -127,6 +132,21 @@
   {
     "Prototype": "Powers/Player/Cyclops/Rework/CallMagnetoHotspotDamageEffect.prototype",
     "Setting": "ePTV_PowerDamagePVE",
-    "Value": 1.5
+    "Value": 2.3
+  },
+  {
+    "Prototype": "Powers/Player/Cyclops/CallEmmaKneelBeforeMeComboExplosion.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/Cyclops/BeamBleed.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/Cyclops/CallEmmaDiamondHeelDropKnockdown.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
   }
 ]

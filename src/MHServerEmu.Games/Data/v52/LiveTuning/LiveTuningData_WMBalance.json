@@ -93,5 +93,25 @@
     "Prototype": "Powers/Player/WarMachine/ThermalShot.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.3
+  },
+  {
+    "Prototype": "Powers/Player/WarMachine/ChainsawsBleedCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.4
+  },
+  {
+    "Prototype": "Powers/Player/WarMachine/TeslaFieldPBAOEEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.4
+  },
+  {
+    "Prototype": "Powers/Player/WarMachine/TeslaFieldEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.4
+  },
+  {
+    "Prototype": "Powers/Player/WarMachine/MissilePodsMissileEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.4
   }
 ]

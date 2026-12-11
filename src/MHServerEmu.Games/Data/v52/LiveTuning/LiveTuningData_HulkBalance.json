@@ -113,5 +113,10 @@
 		"Prototype": "Powers/Player/Hulk/Rework/ShockwaveMissileEffectSmall.prototype",
 		"Setting": "ePTV_PowerDamagePVE",
 		"Value": 1.8
-	}
+	},
+	{
+	    	"Prototype": "Powers/Player/Hulk/Rework/DashCrashEndCombo.prototype",
+	    	"Setting": "ePTV_PowerDamagePVE",
+	    	"Value": 1.8
+      	}
 ]

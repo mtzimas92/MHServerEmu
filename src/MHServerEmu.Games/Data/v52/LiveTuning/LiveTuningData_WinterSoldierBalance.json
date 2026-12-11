@@ -1,0 +1,112 @@
+[
+  {
+    "Prototype": "Powers/Player/WinterSoldier/SpinningMineExplosion.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/RapidFireMissileEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/AssassinateExecuteCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/Haymaker.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/ArmBlast.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/StealthMineToss.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/SniperShot.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/ArmSmashEnd.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/GrenadeLauncher.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/KnifeThrowMissileEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/BulletSprayHotspotEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/TripleShotMissileEffect3.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/TripleShotMissileEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/TripleShotMissileEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/TripleShotMissileEffect2.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/FuriousLungeEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/PistolShotMissileEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/KnifeThrowDoT.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/ArmBlastCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/GrenadeLauncherDoT.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/ArmBlastOuterDamageCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  },
+  {
+    "Prototype": "Powers/Player/WinterSoldier/StealthMineTossComboGrenade1.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.55
+  }
+]

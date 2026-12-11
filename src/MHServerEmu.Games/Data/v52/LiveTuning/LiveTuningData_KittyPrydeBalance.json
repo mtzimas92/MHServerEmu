@@ -83,6 +83,25 @@
     "Prototype": "Powers/Player/KittyPryde/LockheedFireball.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.3
+  },
+  {
+    "Prototype": "Powers/Player/KittyPryde/STSSSlash.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.3
+  },
+  {
+    "Prototype": "Powers/Player/KittyPryde/PhaseDashBleed.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.3
+  },
+  {
+    "Prototype": "Powers/Player/KittyPryde/SwordPBAoE.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.3
+  },
+  {
+    "Prototype": "Powers/Player/KittyPryde/LockheedAutoAttackAoE.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.3
   }
 ]
-

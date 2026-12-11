@@ -113,5 +113,10 @@
     "Prototype": "Powers/Player/Beast/HulkingSlamJubileeHotspotEffect.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.3
+  },
+  {
+    "Prototype": "Powers/Player/Beast/CloseGapBleedCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.3
   }
 ]

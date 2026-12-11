@@ -63,5 +63,45 @@
     "Prototype": "Powers/Player/NickFury/DriveByMissileEffect.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/MicroDronesRandomPositionQuickerHit.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/MicroDronesRandomPosition.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/CallRedwingHotspotEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/HeadsDown.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/MicroDronesRandomPositionLongerHit.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/RocketLauncherRingDamageCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/WarMachinePlasmaCannonHotspotEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/NickFury/MolecularGrenadeRingDamageCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
   }
 ]

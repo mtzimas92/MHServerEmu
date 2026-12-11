@@ -83,5 +83,25 @@
     "Prototype": "Powers/Player/Venom/FuriousLungeKnockdownEffect.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/Venom/SigFreakoutDoTCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 2.0
+  },
+  {
+    "Prototype": "Powers/Player/Venom/SymbioteSummonAttack1.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/Venom/SymbioteSummonAttack2.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/Venom/PBAoEBlobOnDeathBurst.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
   }
 ]

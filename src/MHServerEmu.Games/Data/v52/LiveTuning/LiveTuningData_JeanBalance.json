@@ -118,6 +118,20 @@
     "Prototype": "Powers/Player/JeanGrey/Rework/PsychicHammerJeanEffectJean.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/JeanGrey/CarThrow.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/JeanGrey/Rework/NeuralNetworkJean2ndTargetCombo.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
+  },
+  {
+    "Prototype": "Powers/Player/JeanGrey/Rework/TelepathicIllusionJeanSummonHotspotEffect.prototype",
+    "Setting": "ePTV_PowerDamagePVE",
+    "Value": 1.8
   }
 ]
-
