@@ -46,5 +46,34 @@
     "Description": "OpenCalligraphy export: EvalOnCreate[4].Eval.Value",
     "ValueType": "Float",
     "Value": 3
+  },
+{
+    "Enabled": true,
+    "Prototype": "Powers/Player/Magik/SoulConeMissileEffect.prototype",
+    "Path": "Keywords[]",
+    "Description": "Spirit Fangs: restore its native tooltip behavior by classifying the baseline damage effect as a Summon Power, allowing summon damage rating such as Neptune's Trident to apply.",
+    "ValueType": "PrototypeId",
+    "Value": 8532311075272659357
+  },
+  {
+    "Enabled": true,
+    "Prototype": "Powers/Player/Magik/Talents/Talent1SoulConeLayer.prototype",
+    "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=0].EvalOnCreate[]",
+    "Description": "Deadly Fangs: remove Spirit Fangs' Summon classification while this transforming talent is selected, matching the native conditional tooltip.",
+    "ValueType": "Prototype",
+    "Value": {
+      "ParentDataRef": "Eval/Properties/AssignProp.defaults",
+      "Op": "AssignProp",
+      "Prop": {
+        "ParentDataRef": "Property/Mixin/PowerKeywordChangeProp.defaults",
+        "Param0": "Powers/Player/Magik/SoulConeMissileEffect.prototype",
+        "Param1": "Powers/Blueprints/Keywords/Summon.defaults"
+      },
+      "Eval": {
+        "ParentDataRef": "Eval/Constants/LoadInt.defaults",
+        "Op": "LoadInt",
+        "Value": 0
+      }
+    }
   }
 ]

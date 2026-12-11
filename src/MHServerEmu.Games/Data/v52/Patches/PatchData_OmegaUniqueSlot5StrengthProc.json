@@ -70,6 +70,22 @@
   {
     "Enabled": true,
     "Prototype": "Powers/ItemPowers/UniquesPowers/Unique306BleedProc.prototype",
+    "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=0].ApplyInitialTickImmediately",
+    "Description": "Omega slot 5 Strength proc: do not run the native over-time payload when the buff is first applied.",
+    "ValueType": "Boolean",
+    "Value": false
+  },
+  {
+    "Enabled": true,
+    "Prototype": "Powers/ItemPowers/UniquesPowers/Unique306BleedProc.prototype",
+    "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=0].UpdateIntervalMS",
+    "Description": "Omega slot 5 Strength proc: defer any remaining over-time evaluation until after the buff expires.",
+    "ValueType": "Integer",
+    "Value": 7000
+  },
+  {
+    "Enabled": true,
+    "Prototype": "Powers/ItemPowers/UniquesPowers/Unique306BleedProc.prototype",
     "Path": "CooldownTimeMS.Value",
     "Description": "Omega slot 5 Strength proc: keep the proc cooldown at 1 second.",
     "ValueType": "Integer",

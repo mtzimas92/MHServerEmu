@@ -41,6 +41,30 @@
   },
   {
     "Enabled": true,
+    "Prototype": "Powers/Player/Gambit/Traits/KineticEnergyRegen.prototype",
+    "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=0].EvalOnCreate[1].Eval.Scope[0].EvalIf.Value",
+    "Description": "Increase Kinetic Energy regeneration with Less Downtime from 0.20 to 0.35.",
+    "ValueType": "Float",
+    "Value": 0.35
+  },
+  {
+    "Enabled": true,
+    "Prototype": "Powers/Player/Gambit/Talents/Talent1LessDowntime.prototype",
+    "Path": "EvalOnCreate[0].Scope[0].Eval.Value",
+    "Description": "Update Less Downtime's displayed base regeneration value from 0.15 to 0.30.",
+    "ValueType": "Float",
+    "Value": 0.30
+  },
+  {
+    "Enabled": true,
+    "Prototype": "Powers/Player/Gambit/Talents/Talent1LessDowntime.prototype",
+    "Path": "EvalOnCreate[1].Scope[0].Eval.Value",
+    "Description": "Update Less Downtime's displayed talented regeneration value from 0.20 to 0.35.",
+    "ValueType": "Float",
+    "Value": 0.35
+  },
+  {
+    "Enabled": true,
     "Prototype": "Powers/Player/Gambit/StreetSweepMissileEffect.prototype",
     "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=0].EvalOnCreate[]",
     "Description": "Append a local 20% Street Sweep vulnerability eval to the actual target condition.",
