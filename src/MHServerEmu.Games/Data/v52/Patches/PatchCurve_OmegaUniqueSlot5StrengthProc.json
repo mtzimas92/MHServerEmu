@@ -1,0 +1,8 @@
+[
+  {
+    "Enabled": true,
+    "Curve": "Property/Curves/PowerRankDamageZero/Unique306BleedCurve.curve",
+    "Description": "Omega slot 5 Strength proc: zero Unique306BleedProc's native curve-backed bleed damage while it is repurposed as a Strength buff.",
+    "Scale": 0.0
+  }
+]
