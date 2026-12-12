@@ -1498,7 +1498,7 @@
       "enabled": true,
       "sigilCost": 500,
       "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot2/Unique294.prototype"
+        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot2/OmegaFireGiantAegis.prototype"
       ],
       "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
       "itemRolls": 1,
@@ -1513,7 +1513,7 @@
       "enabled": true,
       "sigilCost": 500,
       "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot4/Unique298.prototype"
+        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot4/OmegaFireGiantGreaves.prototype"
       ],
       "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
       "itemRolls": 1,
@@ -1528,7 +1528,7 @@
       "enabled": true,
       "sigilCost": 500,
       "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot5/Unique238.prototype"
+        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot5/OmegaMonumentOfEll.prototype"
       ],
       "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
       "itemRolls": 1,
@@ -1543,7 +1543,7 @@
       "enabled": true,
       "sigilCost": 500,
       "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot5/Unique304.prototype"
+        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot5/OmegaFireGiantHorns.prototype"
       ],
       "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
       "itemRolls": 1,
@@ -1558,7 +1558,7 @@
       "enabled": true,
       "sigilCost": 500,
       "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot3/Unique400.prototype"
+        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot3/OmegaNansCane.prototype"
       ],
       "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
       "itemRolls": 1,

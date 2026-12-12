@@ -36,6 +36,8 @@ namespace MHServerEmu.Games.GameData.Prototypes
         Green,
         Red,
         Cosmic,
+        CosmicTier, // value 3: Tier4Cosmic; only present in the data when the five-tier patch.sip is loaded
+        OmegaTier,  // value 4: Tier5Omega1
         NumTiers,
     }
 #endif
@@ -60,8 +62,10 @@ namespace MHServerEmu.Games.GameData.Prototypes
         Green           = 1 << 0,
         Red             = 1 << 1,
         Cosmic          = 1 << 2,
+        CosmicTier      = 1 << 3,
+        OmegaTier       = 1 << 4,
 
-        All = Green | Red | Cosmic,
+        All = Green | Red | Cosmic | CosmicTier | OmegaTier,
     }
 #endif
 

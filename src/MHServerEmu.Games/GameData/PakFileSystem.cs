@@ -23,7 +23,12 @@ namespace MHServerEmu.Games.GameData
 
         private static readonly Logger Logger = LogManager.CreateLogger();
 
+        // Optional override pak, same name as the Jarvis -patchpak default. Entries in it take priority over
+        // entries with the same path in the paks above, so the same file can be shipped to the client and the server.
+        private static readonly string PatchPakFilePath = Path.Combine(PakDirectory, "patch.sip");
+
         private readonly PakFile[] _paks = new PakFile[PakFilePaths.Length];
+        private PakFile _patchPak;
 
         public static PakFileSystem Instance { get; } = new();
 
@@ -48,6 +53,12 @@ namespace MHServerEmu.Games.GameData
                 Logger.Info($"Loaded {_paks[i].Count} entries from {Path.GetFileName(filePath)}");
             }
 
+            if (File.Exists(PatchPakFilePath))
+            {
+                _patchPak = new PakFile(PatchPakFilePath);
+                Logger.Info($"Loaded {_patchPak.Count} override entries from {Path.GetFileName(PatchPakFilePath)}");
+            }
+
             return true;
         }
 
@@ -59,6 +70,9 @@ namespace MHServerEmu.Games.GameData
             int diskDbCount = _paks.Length;
             if (!Verify.IsTrue(pakId >= 0 && pakId < diskDbCount, $"pak id {pakId} not in bounds [0, {diskDbCount})"))
                 return null;
+
+            if (_patchPak != null && _patchPak.Contains(filePath))
+                return _patchPak.LoadFileDataInPak(filePath);
 
             return _paks[pakId].LoadFileDataInPak(filePath);
         }

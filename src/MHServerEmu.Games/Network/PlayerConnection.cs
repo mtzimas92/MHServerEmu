@@ -1333,6 +1333,9 @@ namespace MHServerEmu.Games.Network
             PrototypeId difficultyProtoRef = (PrototypeId)useWaypoint.DifficultyProtoId;
 #endif
 
+            if (MythicRifts.RiftAccessTeleportService.TryHandleAgeOfDoomWaypoint(Player, waypointProtoRef))
+                return;
+
             using var teleporterHandle = TeleporterPool.Get(out Teleporter teleporter);
             teleporter.Initialize(Player, TeleportContextEnum.TeleportContext_Waypoint);
             teleporter.TransitionEntity = waypoint;

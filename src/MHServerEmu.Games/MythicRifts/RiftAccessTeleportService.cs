@@ -312,6 +312,26 @@ namespace MHServerEmu.Games.MythicRifts
             }
         }
 
+        private const string AgeOfDoomWaypointPrototypeName = "Waypoints/Endgame/Challenges/AgeOfDoom/AgeOfDoomWP.prototype";
+
+        /// <summary>
+        /// Handles the Age of Doom entry in the waypoint (Challenges) list. Returns true when the waypoint was ours, so the caller skips the native warp.
+        /// </summary>
+        public static bool TryHandleAgeOfDoomWaypoint(Player player, PrototypeId waypointProtoRef)
+        {
+            if (player == null || waypointProtoRef == PrototypeId.Invalid)
+                return false;
+
+            if (waypointProtoRef != GameDatabase.GetPrototypeRefByName(AgeOfDoomWaypointPrototypeName))
+                return false;
+
+            if (AgeOfDoomGameMode.IsEnabled == false)
+                return true;
+
+            TeleportDialogPlayerToDedicatedAgeOfDoom(player.Game, player.DatabaseUniqueId);
+            return true;
+        }
+
         private static void TeleportDialogPlayerToDedicatedAgeOfDoom(Game game, ulong playerGuid)
         {
             Player player = game.EntityManager.GetEntityByDbGuid<Player>(playerGuid);

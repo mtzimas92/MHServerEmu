@@ -76,6 +76,14 @@ namespace MHServerEmu.Games.GameData
         }
 
         /// <summary>
+        /// Returns <see langword="true"/> if this <see cref="PakFile"/> contains a file at the specified path.
+        /// </summary>
+        public bool Contains(string filePath)
+        {
+            return _entries.ContainsKey(filePath);
+        }
+
+        /// <summary>
         /// Returns a <see cref="Stream"/> of decompressed data for the file stored at the specified path in this <see cref="PakFile"/>.
         /// </summary>
         public Stream LoadFileDataInPak(string filePath)
