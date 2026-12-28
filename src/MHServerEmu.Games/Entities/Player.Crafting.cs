@@ -61,8 +61,13 @@ namespace MHServerEmu.Games.Entities
             Avatar avatar = CurrentAvatar;
             if (!Verify.IsNotNull(avatar)) return CraftingResult.CraftingFailed;
 
-            if (TryHandleMythicRiftCompletionCraft(recipeProto, recipeItem, ingredientIds, vendor, resultsInv, isRecraft, out CraftingResult mythicRiftCraftingResult))
-                return mythicRiftCraftingResult;
+            // The Rift upgrade crafter works once per player per run
+            bool isRiftCrafter = Game.MythicRiftManager.IsCompletionCrafter(vendor);
+            if (isRiftCrafter && Game.MythicRiftManager.CanUseCompletionCrafter(this, vendor, out string riftCrafterFailure) == false)
+            {
+                Game.ChatManager?.SendChatFromCustomSystem(this, $"[Mythic Rift] {riftCrafterFailure}", showSender: false);
+                return CraftingResult.CraftingFailed;
+            }
 
             // Validate craftability
             CraftingResult canCraftRecipeResult = recipeItem.CanCraftRecipe(this, ingredientIds, vendor, isRecraft);
@@ -152,6 +157,9 @@ namespace MHServerEmu.Games.Entities
 
             CraftPayCost(creditsCost, legendaryMarksCost, currencyCost);
 
+            if (isRiftCrafter)
+                Game.MythicRiftManager.SpendCompletionCrafterUse(this);
+
             CraftProcessVendorLoot(summary, vendor);
 
             return CraftingResult.Success;
@@ -179,9 +187,6 @@ namespace MHServerEmu.Games.Entities
 
             Avatar avatar = GetActiveAvatarByIndex(avatarIndex);
             if (!Verify.IsNotNull(avatar)) return CraftingResult.CraftingFailed;
-
-            if (CanCraftMythicRiftCompletionRecipe(recipeItem, vendor))
-                return CraftingResult.Success;
 
             int vendorLevel = Properties[PropertyEnum.VendorLevel, vendorTypeProtoRef];
             if (recipeProto.UnlockAtCrafterRank > vendorLevel)

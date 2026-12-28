@@ -45,18 +45,8 @@ namespace MHServerEmu.Games.MetaGames.GameModes
         private const float WaveClustersPerPlayerEnd = 2.5f;
         private const int InitialBurstClustersPerPlayer = 3;
 
-        // Generic "counter bar" widget shared by all Danger Room region-score tracking - reused here
-        // rather than authoring a new one, since GetWidget<T> lazily creates/registers it on first use.
-        // Tried switching to the unused UI/MetaGame/ObjectiveCountRight.prototype (2026-07-25) to get a
-        // Dinos-specific label without touching this shared widget's text (it's referenced by 113 real
-        // native Danger Room mission-activate states) - confirmed via testing that ObjectiveCountRight's
-        // MissionObjectiveCount lineage renders a client-side-baked "$MissionObjectiveName$" placeholder
-        // and a plain counter instead of a bar, REGARDLESS of server-side Descriptor/WidgetMovieClipOverride/
-        // DisplayMissionName patches (same "client resolves from its own local copy" class of dead end as
-        // the AreaName fix). Reverted back to this shared widget until a genuinely safe replacement with
-        // matching native (unpatched) client-side behavior is found - see the disabled patch entries in
-        // PatchDataMod_Event_DinosInvadeManhattan.json for what was tried.
-        private static readonly PrototypeId ThreatMeterWidgetRef = (PrototypeId)1488507445230442250;
+        // Own copy of the Danger Room counter bar with its own label. GetWidget<T> creates it on first use.
+        private static readonly PrototypeId ThreatMeterWidgetRef = GameDatabase.GetPrototypeRefByName("UI/MetaGame/Custom/Dinos/ThreatBar.prototype");
 
         // No BossMedium marker exists anywhere in this region's actual generated cellset (confirmed via
         // a full cell sweep - every BossMedium marker in the game lives in unrelated story-instance
@@ -490,17 +480,8 @@ namespace MHServerEmu.Games.MetaGames.GameModes
             return true;
         }
 
-        // WavePopulation isn't a spawnable PopulationObjectPrototype directly - it's a
-        // PvEScaleWavePopulationPrototype wrapping Choices[] of PopulationRequiredObjectListPrototype,
-        // each holding several PopulationRequiredObjectPrototype entries (the actual cluster templates).
-        // MainSequence.prototype bundles 15 unrelated enemy-faction choices (AIM, Doombots, HYDRA,
-        // Purifiers, street thugs, etc.) alongside the one Dinosaur/Beetle/Cliffwalker choice - for a
-        // region literally called "Dinos Invade Manhattan", only the dino-themed choice(s) should spawn,
-        // not a uniform pick across all of them.
-        // King Lizard is being promoted to the wave's own final boss (see ScheduledBossSpawn /
-        // BossPopulationObjects) - no longer a trash-tier wave spawn alongside its own boss form.
-        private static readonly PrototypeId DinosaurEliteKingLizardClusterRef = (PrototypeId)12057864840882822400;
-
+        // WavePopulation is a list of choices, each with several enemy groups (ObjectTemplate). One group is picked at random.
+        // Which groups an event uses is data: see Metagame/Custom/Dinos/Waves.prototype.
         private PopulationObjectPrototype ResolveWavePopulationObject()
         {
             if (_proto.WavePopulation == PrototypeId.Invalid) return null;
@@ -508,48 +489,10 @@ namespace MHServerEmu.Games.MetaGames.GameModes
             var wavePopProto = GameDatabase.GetPrototype<PvEScaleWavePopulationPrototype>(_proto.WavePopulation);
             if (wavePopProto == null || wavePopProto.Choices.IsNullOrEmpty()) return null;
 
-            var choices = GetThemedChoices(wavePopProto.Choices);
-            var choice = choices[Game.Random.Next(0, choices.Count)];
+            var choice = wavePopProto.Choices[Game.Random.Next(0, wavePopProto.Choices.Length)];
             if (choice == null || choice.RequiredObjects.IsNullOrEmpty()) return null;
 
-            var requiredObject = PickRequiredObject(choice.RequiredObjects);
-            return requiredObject?.GetPopObject();
-        }
-
-        private PopulationRequiredObjectPrototype PickRequiredObject(PopulationRequiredObjectPrototype[] requiredObjects)
-        {
-            List<PopulationRequiredObjectPrototype> candidates = new();
-            foreach (var obj in requiredObjects)
-                if (obj != null && obj.ObjectTemplate != DinosaurEliteKingLizardClusterRef)
-                    candidates.Add(obj);
-
-            if (candidates.Count == 0)
-                return requiredObjects[Game.Random.Next(0, requiredObjects.Length)];
-
-            return candidates[Game.Random.Next(0, candidates.Count)];
-        }
-
-        private static List<PopulationRequiredObjectListPrototype> GetThemedChoices(PopulationRequiredObjectListPrototype[] choices)
-        {
-            List<PopulationRequiredObjectListPrototype> themed = new();
-            foreach (var choice in choices)
-            {
-                if (choice?.RequiredObjects.IsNullOrEmpty() != false) continue;
-
-                foreach (var requiredObject in choice.RequiredObjects)
-                {
-                    if (requiredObject == null || requiredObject.ObjectTemplate == PrototypeId.Invalid) continue;
-                    string name = GameDatabase.GetFormattedPrototypeName(requiredObject.ObjectTemplate);
-                    if (name.Contains("Dinosaur", StringComparison.OrdinalIgnoreCase))
-                    {
-                        themed.Add(choice);
-                        break;
-                    }
-                }
-            }
-
-            // Fall back to the full pool if nothing matched, rather than spawning nothing.
-            return themed.Count > 0 ? themed : new List<PopulationRequiredObjectListPrototype>(choices);
+            return choice.RequiredObjects[Game.Random.Next(0, choice.RequiredObjects.Length)]?.GetPopObject();
         }
 
         #endregion

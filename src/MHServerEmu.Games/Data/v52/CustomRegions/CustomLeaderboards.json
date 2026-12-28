@@ -1,5 +1,9 @@
 {
   "leaderboards": [
-    "Leaderboards/Prototypes/Leaderboards/Custom/FimbulwinterHunt.prototype"
+    "Leaderboards/Prototypes/Leaderboards/Custom/FimbulwinterHunt.prototype",
+    "Leaderboards/Prototypes/Leaderboards/Custom/InfiniteRiftProgress.prototype",
+    "Leaderboards/Prototypes/Leaderboards/Custom/AIMChallengeEpic.prototype",
+    "Leaderboards/Prototypes/Leaderboards/Custom/AIMChallengeCosmic.prototype",
+    "Leaderboards/Prototypes/Leaderboards/Custom/DinosInvadeManhattan.prototype"
   ]
 }

@@ -119,21 +119,14 @@ namespace MHServerEmu.Games.MythicRifts
         private static readonly PrototypeId RiftDangerRoomTimerWidgetPrototypeRef = (PrototypeId)15369535438503023451UL;
         private const string RiftExitPortalPrototypeName = "Entity/Transitions/ReturnToLastBaseDR.prototype";
         private const string RiftRewardChestPrototypeName = "Entity/Props/Chests/DangerRoomChestTutorialRewardEntity.prototype";
-        private const string RiftCompletionVendorPrototypeName = "Entity/Characters/Vendors/Prototypes/Endgame/DangerRoomRewardsVendor.prototype";
         private const string RiftCompletionArtifactVendorTypePrototypeName = "Entity/Characters/Vendors/VendorTypes/VendorDangerRoomRewards.prototype";
-        private const string RiftCompletionCrafterTypePrototypeName = "Entity/Characters/Vendors/VendorTypes/TestVendorCrafter.prototype";
-        private static readonly PrototypeId RiftCompletionCrafterRecipePrototypeRef = (PrototypeId)9691334961261451315UL;
-        private static readonly PrototypeId CosmicRiftProgressionLeaderboardRef = (PrototypeId)8025666577633582290UL;
-        // One place to switch the post-run artifact vendor economy if we later decide to split it
-        // from the completion crafter. Currently both use Genosha/Champion's Commendations.
+        private const string RiftCrafterPrototypeName = "Entity/Characters/Vendors/Prototypes/Endgame/RiftUpgradeCrafter.prototype";
+        private const string RiftCrafterTypePrototypeName = "Entity/Characters/Vendors/VendorTypes/VendorRiftCrafter.prototype";
+        private const string CosmicRiftProgressionLeaderboardName = "Leaderboards/Prototypes/Leaderboards/Custom/InfiniteRiftProgress.prototype";
+        // Currency of the post-run artifact vendor (the crafter's price is in its recipe, in patch.sip).
         private static readonly PrototypeId RiftArtifactVendorCurrencyItemPrototypeRef = (PrototypeId)2852929430040615658UL;
         private const string RiftArtifactVendorCurrencyPrototypeName = "Entity/Items/CurrencyItems/CurrencyPrototypes/GenoshaRaidCurrency.prototype";
         private const string RiftArtifactVendorCurrencyDisplayName = "Champion's Commendations";
-        private const int RiftCompletionCrafterAttemptsPerRun = 1;
-        private const int RiftCompletionCrafterMinimumItemLevel = 69;
-        private const int RiftCompletionCrafterMaximumItemLevel = 72;
-        private const int RiftCompletionCrafterItemLevelIncrease = 3;
-        private const string RiftCompletionCrafterCurrencyPrototypeName = "Entity/Items/CurrencyItems/CurrencyPrototypes/GenoshaRaidCurrency.prototype";
         private const string OmegaRewardRarityPrototypeName = "Entity/Items/Rarity/R6Omega.prototype";
         private const string RiftEternitySplinterLootTablePrototypeName = "Loot/Tables/SplinterBoostTable.prototype";
         private static readonly PrototypeId EternitySplinterItemPrototypeRef = (PrototypeId)11087194553833821680UL;
@@ -220,7 +213,7 @@ namespace MHServerEmu.Games.MythicRifts
         private readonly HashSet<(ulong RunId, ulong SpawnerEntityId)> _nativeBossGauntletSpawnersDisabled = new();
         private readonly Dictionary<string, IReadOnlyList<PrototypeId>> _rewardItemPoolsByDirectory = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<ulong, CachedRunHazards> _filteredHazardsByRun = new();
-        private readonly Dictionary<ulong, CompletionCrafterOpportunity> _completionCrafterOpportunitiesByPlayer = new();
+        private readonly Dictionary<ulong, ulong> _unusedCrafterRunByPlayer = new();
         private readonly Dictionary<ulong, PendingRewardChest> _pendingRewardChestsByEntityId = new();
         private readonly Dictionary<ulong, HashSet<ulong>> _rewardChestEntityIdsByRun = new();
         private readonly Dictionary<ulong, int> _rewardChestCountByRegion = new();
@@ -245,13 +238,6 @@ namespace MHServerEmu.Games.MythicRifts
         private string _affixTuningLastLoadMessage = "Using built-in default Mythic Rift affix tuning.";
         private string _contentPoolLastLoadMessage = "Mythic Rift content pool has not been loaded.";
         private ulong _nextRunId = 1;
-
-        private sealed class CompletionCrafterOpportunity
-        {
-            public ulong RunId { get; init; }
-            public int AttemptsRemaining { get; set; }
-            public bool LockedOut { get; set; }
-        }
 
         public Game Game { get; }
 
@@ -420,7 +406,7 @@ namespace MHServerEmu.Games.MythicRifts
             _lastCompletedMapContentIdByPlayer.Remove(playerDbId);
             _recentRandomMapContentIdsByPlayer.Remove(playerDbId);
             _recentRandomBossFamiliesByPlayer.Remove(playerDbId);
-            _completionCrafterOpportunitiesByPlayer.Remove(playerDbId);
+            _unusedCrafterRunByPlayer.Remove(playerDbId);
         }
 
         public bool TrySetPreferredLaunchRiftLevel(
@@ -587,7 +573,7 @@ namespace MHServerEmu.Games.MythicRifts
             int leaderboardProgress = normalizedUnlockedLevel - accountBestLevel;
             onlinePlayer.MythicRiftHighestUnlockedLevel = normalizedUnlockedLevel;
 
-            LeaderboardPrototype leaderboardProto = GameDatabase.GetPrototype<LeaderboardPrototype>(CosmicRiftProgressionLeaderboardRef);
+            LeaderboardPrototype leaderboardProto = GameDatabase.GetPrototype<LeaderboardPrototype>(GameDatabase.GetPrototypeRefByName(CosmicRiftProgressionLeaderboardName));
             if (leaderboardProto?.ScoringRules.HasValue() != true)
                 return;
 
@@ -595,7 +581,7 @@ namespace MHServerEmu.Games.MythicRifts
             if (scoringEvent == null)
                 return;
 
-            // Submit directly to the repurposed rule. Its native Civil War context remains in place
+            // Submit directly to the rule. Its Civil War team context can never match,
             // so ordinary entity deaths cannot accidentally enroll players in the Rift leaderboard.
             onlinePlayer.LeaderboardManager.UpdateEvent(
                 leaderboardProto.ScoringRules[0],
@@ -766,7 +752,7 @@ namespace MHServerEmu.Games.MythicRifts
         {
             instanceId = 0;
 
-            PrototypeGuid leaderboardGuid = GameDatabase.GetPrototypeGuid(CosmicRiftProgressionLeaderboardRef);
+            PrototypeGuid leaderboardGuid = GameDatabase.GetPrototypeGuid(GameDatabase.GetPrototypeRefByName(CosmicRiftProgressionLeaderboardName));
             if (leaderboardGuid == PrototypeGuid.Invalid)
                 return false;
 
@@ -1081,7 +1067,7 @@ namespace MHServerEmu.Games.MythicRifts
             }
 
             runState.SnapshotRewardEligiblePlayers(new[] { player.DatabaseUniqueId });
-            GrantCompletionCrafterAttempts(runState);
+            GrantCompletionCrafterUses(runState);
             if (mode == MythicRiftMode.BossGauntlet && runState.RewardsGranted == false)
                 TryAutoGrantCompletionRewards(runState);
             return true;
@@ -1223,37 +1209,45 @@ namespace MHServerEmu.Games.MythicRifts
                 ClearRiftModifierButtonCallbacks(runId);
                 CleanupRunHazards(runState);
                 CleanupRewardChests(runId);
-                CleanupCompletionCrafterOpportunities(runId);
+                CleanupCompletionCrafterUses(runId);
             }
 
             return removed;
         }
 
-        public int CompletionCrafterMinimumItemLevel => RiftCompletionCrafterMinimumItemLevel;
-        public int CompletionCrafterMaximumItemLevel => RiftCompletionCrafterMaximumItemLevel;
-        public int CompletionCrafterItemLevelIncrease => RiftCompletionCrafterItemLevelIncrease;
-
-        // The recipes' own native CraftingCost fields (CostEvalCredits/CostEvalCurrencies) are never read for
-        // this flow - TryHandleMythicRiftCompletionCraft() in Player.Crafting.cs bypasses the whole native
-        // GetCraftingCost()/CraftPayCost() pipeline entirely, so this cost has to be checked/charged directly
-        // in that custom handler instead of via a data patch to the recipe prototypes.
-        public PrototypeId CompletionCrafterCurrencyProtoRef => ResolvePrototype(RiftCompletionCrafterCurrencyPrototypeName);
-
-        // The cost is editable in CosmicRiftRewards.json so it can be retuned without a rebuild.
-        public uint GetCompletionCrafterCurrencyCost()
-        {
-            MythicRiftRewardTuning tuning = _rewardTuning ?? MythicRiftRewardTuning.CreateDefault();
-            return (uint)tuning.CompletionCrafterUniqueRecipeCost;
-        }
-        public IReadOnlyList<PrototypeId> CompletionCrafterRecipePrototypeRefs => new[] { RiftCompletionCrafterRecipePrototypeRef };
-
         public bool IsCompletionCrafter(WorldEntity vendor)
         {
-            if (vendor == null)
-                return false;
+            return vendor != null && vendor.Properties[PropertyEnum.VendorType] == ResolvePrototype(RiftCrafterTypePrototypeName);
+        }
 
-            return _runByCompletionCrafterEntityId.TryGetValue(vendor.Id, out MythicRiftRunState run) &&
-                IsCompletionServiceAvailable(run);
+        /// <summary>
+        /// The crafter belongs to one finished run and works once for each player who earned that run's reward.
+        /// What it takes, makes and costs is in its recipe.
+        /// </summary>
+        public bool CanUseCompletionCrafter(Player player, WorldEntity crafter, out string failureReason)
+        {
+            failureReason = null;
+            ulong playerDbId = player.DatabaseUniqueId;
+
+            if (_runByCompletionCrafterEntityId.TryGetValue(crafter.Id, out MythicRiftRunState run) == false ||
+                IsCompletionServiceAvailable(run) == false || run.IsRewardEligible(playerDbId) == false)
+            {
+                failureReason = "This crafter is not available for your current Rift.";
+                return false;
+            }
+
+            if (_unusedCrafterRunByPlayer.TryGetValue(playerDbId, out ulong runId) == false || runId != run.Config.RunId)
+            {
+                failureReason = "You already used this Rift's upgrade. Clear another Rift for a new one.";
+                return false;
+            }
+
+            return true;
+        }
+
+        public void SpendCompletionCrafterUse(Player player)
+        {
+            _unusedCrafterRunByPlayer.Remove(player.DatabaseUniqueId);
         }
 
         public bool IsCompletionArtifactVendor(WorldEntity vendor)
@@ -1271,15 +1265,6 @@ namespace MHServerEmu.Games.MythicRifts
                    (runState?.Status == MythicRiftRunStatus.Failed && runState.Config?.UseBossGauntletMode == true);
         }
 
-        public bool IsCompletionCrafterType(PrototypeId vendorTypeProtoRef)
-        {
-            if (vendorTypeProtoRef == PrototypeId.Invalid)
-                return false;
-
-            PrototypeId completionCrafterTypeProtoRef = ResolvePrototype(RiftCompletionCrafterTypePrototypeName);
-            return completionCrafterTypeProtoRef != PrototypeId.Invalid && vendorTypeProtoRef == completionCrafterTypeProtoRef;
-        }
-
         public bool IsCompletionArtifactVendorType(PrototypeId vendorTypeProtoRef)
         {
             if (vendorTypeProtoRef == PrototypeId.Invalid)
@@ -1287,26 +1272,6 @@ namespace MHServerEmu.Games.MythicRifts
 
             PrototypeId completionVendorTypeProtoRef = ResolveVendorTypePrototype(RiftCompletionArtifactVendorTypePrototypeName, "VendorDangerRoomRewards");
             return completionVendorTypeProtoRef != PrototypeId.Invalid && vendorTypeProtoRef == completionVendorTypeProtoRef;
-        }
-
-        public bool IsCompletionCrafterRecipe(PrototypeId recipeProtoRef)
-        {
-            return recipeProtoRef != PrototypeId.Invalid && recipeProtoRef == RiftCompletionCrafterRecipePrototypeRef;
-        }
-
-        public bool TryResolveCompletionCrafterRun(WorldEntity crafter, ulong playerDbId, out MythicRiftRunState runState)
-        {
-            runState = null;
-            if (crafter == null || playerDbId == 0 || IsCompletionCrafter(crafter) == false)
-                return false;
-
-            if (_runByCompletionCrafterEntityId.TryGetValue(crafter.Id, out MythicRiftRunState candidate) == false ||
-                IsCompletionServiceAvailable(candidate) == false ||
-                candidate.IsRewardEligible(playerDbId) == false)
-                return false;
-
-            runState = candidate;
-            return true;
         }
 
         public bool TryPurchaseCompletionArtifactVendorItem(
@@ -1577,88 +1542,17 @@ namespace MHServerEmu.Games.MythicRifts
             return true;
         }
 
-        public int GetCompletionCrafterAttemptsRemaining(ulong playerDbId)
+        private void CleanupCompletionCrafterUses(ulong runId)
         {
-            return TryGetCompletionCrafterOpportunity(playerDbId, out CompletionCrafterOpportunity opportunity)
-                ? Math.Max(opportunity.AttemptsRemaining, 0)
-                : 0;
-        }
-
-        public bool TrySpendCompletionCrafterAttempt(
-            Player player,
-            out bool upgraded,
-            out int attemptsRemaining,
-            out string failureReason)
-        {
-            upgraded = false;
-            attemptsRemaining = 0;
-            failureReason = null;
-
-            if (player == null || player.DatabaseUniqueId == 0)
-            {
-                failureReason = "No eligible player was found for the completion crafter.";
-                return false;
-            }
-
-            if (TryGetCompletionCrafterOpportunity(player.DatabaseUniqueId, out CompletionCrafterOpportunity opportunity) == false)
-            {
-                failureReason = "No active Rift completion crafter upgrade is available. Clear a Rift to unlock one upgrade.";
-                return false;
-            }
-
-            if (opportunity.LockedOut)
-            {
-                failureReason = "This Rift completion crafter upgrade has already been used. Clear another Rift for a new upgrade.";
-                return false;
-            }
-
-            if (opportunity.AttemptsRemaining <= 0)
-            {
-                failureReason = "No Rift completion crafter attempts remain from this run.";
-                return false;
-            }
-
-            opportunity.AttemptsRemaining--;
-            upgraded = true;
-            opportunity.LockedOut = true;
-            opportunity.AttemptsRemaining = 0;
-
-            attemptsRemaining = Math.Max(opportunity.AttemptsRemaining, 0);
-            return true;
-        }
-
-        private bool TryGetCompletionCrafterOpportunity(ulong playerDbId, out CompletionCrafterOpportunity opportunity)
-        {
-            opportunity = null;
-            if (playerDbId == 0 ||
-                _completionCrafterOpportunitiesByPlayer.TryGetValue(playerDbId, out opportunity) == false ||
-                opportunity == null)
-            {
-                return false;
-            }
-
-            MythicRiftRunState runState = GetRun(opportunity.RunId);
-            if (IsCompletionServiceAvailable(runState) == false || runState.IsRewardEligible(playerDbId) == false)
-            {
-                _completionCrafterOpportunitiesByPlayer.Remove(playerDbId);
-                opportunity = null;
-                return false;
-            }
-
-            return true;
-        }
-
-        private void CleanupCompletionCrafterOpportunities(ulong runId)
-        {
-            if (runId == 0 || _completionCrafterOpportunitiesByPlayer.Count == 0)
+            if (runId == 0 || _unusedCrafterRunByPlayer.Count == 0)
                 return;
 
-            foreach (ulong playerDbId in _completionCrafterOpportunitiesByPlayer
-                         .Where(kvp => kvp.Value?.RunId == runId)
+            foreach (ulong playerDbId in _unusedCrafterRunByPlayer
+                         .Where(kvp => kvp.Value == runId)
                          .Select(kvp => kvp.Key)
                          .ToList())
             {
-                _completionCrafterOpportunitiesByPlayer.Remove(playerDbId);
+                _unusedCrafterRunByPlayer.Remove(playerDbId);
             }
         }
 
@@ -8289,7 +8183,7 @@ namespace MHServerEmu.Games.MythicRifts
             int grantedCount = GrantRewardsToRunPlayers(runState.Config.RunId);
         }
 
-        private void GrantCompletionCrafterAttempts(MythicRiftRunState runState)
+        private void GrantCompletionCrafterUses(MythicRiftRunState runState)
         {
             if (runState == null ||
                 runState.Config?.UseBossGauntletMode == true ||
@@ -8301,12 +8195,7 @@ namespace MHServerEmu.Games.MythicRifts
                 if (playerDbId == 0)
                     continue;
 
-                _completionCrafterOpportunitiesByPlayer[playerDbId] = new()
-                {
-                    RunId = runState.Config.RunId,
-                    AttemptsRemaining = RiftCompletionCrafterAttemptsPerRun
-                };
-
+                _unusedCrafterRunByPlayer[playerDbId] = runState.Config.RunId;
             }
         }
 
@@ -8328,7 +8217,7 @@ namespace MHServerEmu.Games.MythicRifts
             bool usesRewardRoom = UsesSeparateRewardRoom(runState);
             if (usesRewardRoom == false)
                 TryAutoGrantCompletionRewards(runState);
-            GrantCompletionCrafterAttempts(runState);
+            GrantCompletionCrafterUses(runState);
             CleanupRunHazards(runState);
             ClearNativeRegionPopulationOnSuccess(runState);
             TryRestoreRegionDifficultyScaling(runState);
@@ -8868,16 +8757,9 @@ namespace MHServerEmu.Games.MythicRifts
             if (runState.CompletionCrafterEntityId != 0 && Game.EntityManager.GetEntity<WorldEntity>(runState.CompletionCrafterEntityId) != null)
                 return true;
 
-            PrototypeId vendorProtoRef = ResolvePrototype(RiftCompletionVendorPrototypeName);
+            PrototypeId vendorProtoRef = ResolvePrototype(RiftCrafterPrototypeName);
             WorldEntityPrototype vendorProto = vendorProtoRef.As<WorldEntityPrototype>();
             if (vendorProtoRef == PrototypeId.Invalid || vendorProto == null)
-                {
-                    return false;
-                }
-
-            PrototypeId vendorTypeProtoRef = ResolvePrototype(RiftCompletionCrafterTypePrototypeName);
-            VendorTypePrototype vendorTypeProto = vendorTypeProtoRef.As<VendorTypePrototype>();
-            if (vendorTypeProtoRef == PrototypeId.Invalid || vendorTypeProto == null || vendorTypeProto.IsCrafter == false)
                 {
                     return false;
                 }
@@ -8902,7 +8784,6 @@ namespace MHServerEmu.Games.MythicRifts
             settingsProperties[PropertyEnum.Interactable] = (int)TriBool.True;
             settingsProperties[PropertyEnum.InteractableUsesLeft] = -1;
             settingsProperties[PropertyEnum.Visible] = true;
-            settingsProperties[PropertyEnum.VendorType] = vendorTypeProtoRef;
             settings.Properties = settingsProperties;
 
             WorldEntity crafter = Game.EntityManager.CreateEntity(settings) as WorldEntity;
@@ -8911,11 +8792,9 @@ namespace MHServerEmu.Games.MythicRifts
                     return false;
                 }
 
-            crafter.Properties[PropertyEnum.VendorType] = vendorTypeProtoRef;
             runState.AttachCompletionCrafter(crafter.Id);
             _runByCompletionCrafterEntityId[crafter.Id] = runState;
-            MythicRiftRewardTuning spawnTuning = _rewardTuning ?? MythicRiftRewardTuning.CreateDefault();
-            NotifyRunPlayers(runState, $"[Mythic Rift] Completion crafter spawned. Each eligible player may upgrade one item level 69 Unique in slots 1-5 to item level 72 for {spawnTuning.CompletionCrafterUniqueRecipeCost} Champion's Commendations.");
+            NotifyRunPlayers(runState, "[Mythic Rift] The upgrade crafter is here. You can upgrade one item level 69 Unique in slots 1-5 to item level 72. The price is in Champion's Commendations.");
             return true;
         }
 

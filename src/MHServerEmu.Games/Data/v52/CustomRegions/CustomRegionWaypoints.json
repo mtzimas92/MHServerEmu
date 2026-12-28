@@ -74,6 +74,11 @@
       "waypoint": "Waypoints/Endgame/Challenges/Custom/PvP1v1WP.prototype",
       "target": "Metagame/Custom/PvP1v1/LeftBaseTarget.prototype",
       "difficulty": "Difficulty/Tiers/Tier1Normal.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/DinosWP.prototype",
+      "target": "Regions/Custom/Dinos/DinosInvadeManhattanTarget.prototype",
+      "difficulty": "Difficulty/Tiers/Tier2Heroic.prototype"
     }
   ]
 }

@@ -1,0 +1,427 @@
+[
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL01.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL05.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL10.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL15.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL20.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL25.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL30.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL35.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL40.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL45.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL50.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL55.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/Story/CH10SecretInvasion/UpperMadripoor/UpperMadripoorRegionL60.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Regions/EndGame/TierX/PatrolHightown/AltRegions/UpperMadripoorRegionL60Cosmic.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 1.5
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/CivilWar/CrossbonesPatrolBossHightown.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/CivilWar/CrossbonesPatrolBossHightown.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/CivilWar/CrossbonesPatrolBossHightown.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventAvengersWarskrull.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventAvengersWarskrull.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventAvengersWarskrull.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventCosmicWarskrull.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventCosmicWarskrull.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventCosmicWarskrull.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionInfernalWarskrull.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionInfernalWarskrull.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionInfernalWarskrull.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionMindlessTitan.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionMindlessTitan.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionMindlessTitan.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionSkrullElektra.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionSkrullElektra.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionSkrullElektra.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionSkrullKingpin.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionSkrullKingpin.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventIncursionSkrullKingpin.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventKingpin.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventKingpin.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventKingpin.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullCaptainAmerica.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullCaptainAmerica.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullCaptainAmerica.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullCyclops.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullCyclops.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullCyclops.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullElektra.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullElektra.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullElektra.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullIronFist.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullIronFist.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullIronFist.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullLukeCage.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullLukeCage.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullLukeCage.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullMsMarvel.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullMsMarvel.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullMsMarvel.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullNickFury.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullNickFury.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullNickFury.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullPsylocke.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullPsylocke.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullPsylocke.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullPunisher.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullPunisher.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullPunisher.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullThor.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullThor.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullThor.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullX23.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullX23.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventSkrullX23.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventXWarskrull.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventXWarskrull.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/HightownEventXWarskrull.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/SideBosses/HightownEventGorgon.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/SideBosses/HightownEventGorgon.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/SideBosses/HightownEventGorgon.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/SideBosses/HightownEventKirigi.prototype",
+    "Setting": "eWETV_MobDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/SideBosses/HightownEventKirigi.prototype",
+    "Setting": "eWETV_MobSpecialDropRate",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Entity/Characters/Bosses/PatrolHightown/SideBosses/HightownEventKirigi.prototype",
+    "Setting": "eWETV_MobDropRarity",
+    "Value": 2.25
+  },
+  {
+    "Prototype": "Loot/Tables/Mob/Bosses/PatrolHightown/Subtable/SharedPatrolHightownBossesAll.prototype",
+    "Setting": "eLTTV_GroupNum",
+    "Value": 100.0
+  },
+  {
+    "Prototype": "Entity/Items/MissionItems/SpecialRewards/RandomCostumeBox.prototype",
+    "Setting": "eWETV_LootGroupNum",
+    "Value": 100.0
+  },
+  {
+    "Prototype": "Entity/Items/MissionItems/SpecialRewards/RandomCostumeBox.prototype",
+    "Setting": "eWETV_LootNoDropPercent",
+    "Value": 0.995
+  },
+  {
+    "Prototype": "Entity/Items/Consumables/Prototypes/GShop/SHIELDSupplyBoost/BonusItemFindBox.prototype",
+    "Setting": "eWETV_LootGroupNum",
+    "Value": 100.0
+  },
+  {
+    "Prototype": "Entity/Items/Consumables/Prototypes/GShop/SHIELDSupplyBoost/BonusItemFindBox.prototype",
+    "Setting": "eWETV_LootNoDropPercent",
+    "Value": 0.95
+  }
+]

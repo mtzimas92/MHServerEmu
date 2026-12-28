@@ -1047,6 +1047,12 @@ namespace MHServerEmu.Games.Entities
                     CurrentAvatar = avatar;
             }
 
+#if GAME_VERSION_1_52
+            // Vendor stock also sits in the player's inventories, but the player does not own it yet
+            if (entity is Item costumeItem && invLoc.InventoryCategory != InventoryCategory.PlayerVendor)
+                UnlockOwnedCostume(costumeItem);
+#endif
+
             if (IsInGame == false || entity is not Item item)
                 return;
 
@@ -4297,6 +4303,20 @@ namespace MHServerEmu.Games.Entities
             if (!Verify.IsNotNull(costumeProto)) return;
 
             Properties[PropertyEnum.CostumeUnlock, costumeProtoRef] = true;
+        }
+#endif
+
+#if GAME_VERSION_1_52
+        /// <summary>
+        /// Unlocks the costume in the costume closet if the provided <see cref="Item"/> is a costume.
+        /// </summary>
+        public void UnlockOwnedCostume(Item item)
+        {
+            if (item.Prototype is not CostumePrototype)
+                return;
+
+            if (HasCostumeUnlocked(item.PrototypeDataRef) == false)
+                UnlockCostume(item.PrototypeDataRef);
         }
 #endif
 

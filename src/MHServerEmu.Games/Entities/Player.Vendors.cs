@@ -79,9 +79,6 @@ namespace MHServerEmu.Games.Entities
             if (TryInitializeMythicRiftCompletionVendorInventory(inventoryProtoRef))
                 return;
 
-            if (TryInitializeMythicRiftCompletionCrafterInventory(inventoryProtoRef))
-                return;
-
             foreach (PrototypeId vendorTypeProtoRef in DataDirectory.Instance.IteratePrototypesInHierarchy<VendorTypePrototype>(PrototypeIterateFlags.NoAbstract))
             {
                 VendorTypePrototype vendorTypeProto = vendorTypeProtoRef.As<VendorTypePrototype>();
@@ -242,9 +239,6 @@ namespace MHServerEmu.Games.Entities
                 return;
 
             if (EnsureMythicRiftCompletionVendorStock(vendor))
-                return;
-
-            if (EnsureMythicRiftCompletionCrafterStock(vendor))
                 return;
 
             if (ShouldInjectMythicRiftVendorStock(vendor) == false)
@@ -774,9 +768,6 @@ namespace MHServerEmu.Games.Entities
 
             // Early return if there are no inventories to roll
             if (vendorTypeProto.GetInventories(inventoryList) == false)
-                return true;
-
-            if (TryBlockMythicRiftCompletionCrafterReroll(vendorTypeProtoRef, isInitializing))
                 return true;
 
             if (TryBlockMythicRiftCompletionVendorReroll(vendorTypeProtoRef, isInitializing))

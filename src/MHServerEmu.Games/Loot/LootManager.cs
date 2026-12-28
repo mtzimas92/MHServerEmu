@@ -72,13 +72,11 @@ namespace MHServerEmu.Games.Loot
             GiveLootFromSummary(lootResultSummary, inputSettings.Player, inventoryProtoRef);
         }
 
-        // Dinos Invade Manhattan's final boss is a random toss-up between these two repurposed EG02
-        // mobs (see ItemResolverContext's DinosSharedBossCooldownRefs for the same normalization
-        // rationale) - either one dying can trigger the roll we want to log.
+        // Dinos Invade Manhattan's final boss is one of these two at random.
         private static readonly HashSet<PrototypeId> DinosBossPrototypeRefs = new()
         {
-            (PrototypeId)9671380227843956965,   // KingLizardBossEG02.prototype
-            (PrototypeId)12761272367405933307,  // KingLizardRiderBossEG02.prototype
+            GameDatabase.GetPrototypeRefByName("Entity/Characters/Mobs/Custom/Dinos/KingLizard.prototype"),
+            GameDatabase.GetPrototypeRefByName("Entity/Characters/Mobs/Custom/Dinos/KingLizardRider.prototype"),
         };
 
         /// <summary>

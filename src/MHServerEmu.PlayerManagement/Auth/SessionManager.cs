@@ -1,7 +1,10 @@
-﻿using Google.ProtocolBuffers;
+﻿using System.Globalization;
+using Google.ProtocolBuffers;
 using Gazillion;
 using MHServerEmu.Core.Helpers;
+using MHServerEmu.Core.IO;
 using MHServerEmu.Core.Logging;
+using MHServerEmu.Core.Memory;
 using MHServerEmu.Core.Network;
 using MHServerEmu.Core.System;
 using MHServerEmu.Core.System.Time;
@@ -36,6 +39,11 @@ namespace MHServerEmu.PlayerManagement.Auth
         private readonly TokenManager<ulong> _platformTicketManager = new();
         // "Platform Tickets" are tokens used to access the Add G page from the MTX store.
 
+        private readonly List<uint> _pakFileHashes = new();
+        private readonly HashSet<string> _allowedJarvisVersions = new();
+        private readonly HashSet<string> _allowedPluginVersions = new();
+        private readonly HashSet<string> _bannedClientFiles = new(StringComparer.OrdinalIgnoreCase);
+
         private readonly Dictionary<ulong, ClientSession> _pendingSessions = new();
         private readonly Dictionary<ulong, IFrontendClient> _activeSessions = new();
 
@@ -53,6 +61,33 @@ namespace MHServerEmu.PlayerManagement.Auth
         {
             _playerManager = playerManager;
             WhitelistEnabled = playerManager.Config.UseWhitelist;
+
+            if (playerManager.Config.ValidateClientPakFiles)
+                PakFileSystem.Instance.GetPakHashes(_pakFileHashes);
+
+            string jarvisVersions = playerManager.Config.AllowedJarvisVersions;
+            if (string.IsNullOrWhiteSpace(jarvisVersions) == false)
+            {
+                string[] splitVersions = jarvisVersions.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                foreach (string jarvisVersion in splitVersions)
+                {
+                    _allowedJarvisVersions.Add(jarvisVersion);
+                    Logger.Info($"Allowed Jarvis version: {jarvisVersion}");
+                }
+            }
+
+            foreach (string pluginVersion in (playerManager.Config.AllowedPluginVersions ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                _allowedPluginVersions.Add(pluginVersion);
+                Logger.Info($"Allowed plugin version: {pluginVersion}");
+            }
+
+            foreach (string fingerprint in (playerManager.Config.BannedClientFiles ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                // The plugin sends the first 16 characters of the SHA-256
+                _bannedClientFiles.Add(fingerprint.Length > 16 ? fingerprint[..16] : fingerprint);
+                Logger.Info($"Banned client file: {fingerprint}");
+            }
         }
 
         public void SetWhitelistEnabled(bool enable)
@@ -96,23 +131,13 @@ namespace MHServerEmu.PlayerManagement.Auth
 #endif
 
             // Check client version
-            if (!Verify.IsTrue(loginDataPB.HasVersion, $"LoginDataPB for {loginDataPB.EmailAddress} contains no version information"))
+            if (ValidateClientVersion(loginDataPB) == false)
                 return AuthStatusCode.PatchRequired;
 
-            if (loginDataPB.Version != Game.Version)
-            {
-                Logger.Warn($"TryCreateSessionFromLoginDataPB(): Client version mismatch ({loginDataPB.Version} instead of {Game.Version})");
-
-                // Fail auth if version mismatch is not allowed
-                if (_playerManager.Config.AllowClientVersionMismatch == false)
-                    return AuthStatusCode.PatchRequired;
-            }
-
             // Verify credentials
-            AuthStatusCode statusCode = AccountManager.TryGetAccountByLoginDataPB(loginDataPB, WhitelistEnabled, out DBAccount account);
-
-            if (statusCode != AuthStatusCode.Success)
-                return statusCode;
+            AuthStatusCode accountManagerStatusCode = AccountManager.TryGetAccountByLoginDataPB(loginDataPB, WhitelistEnabled, out DBAccount account);
+            if (accountManagerStatusCode != AuthStatusCode.Success)
+                return accountManagerStatusCode;
 
             // Validate client downloader
             ClientDownloader downloaderEnum = ClientDownloader.None;
@@ -147,7 +172,7 @@ namespace MHServerEmu.PlayerManagement.Auth
                 .SetSuccess(true)
                 .Build();
 
-            return statusCode;
+            return AuthStatusCode.Success;
         }
 
         /// <summary>
@@ -279,6 +304,132 @@ namespace MHServerEmu.PlayerManagement.Auth
                 _pendingSessions.Remove(kvp.Key);
                 _platformTicketManager.RemoveToken(session.PlatformTicket);
             }
+        }
+
+        private bool ValidateClientVersion(LoginDataPB loginDataPB)
+        {
+            if (!Verify.IsTrue(loginDataPB.HasVersion, $"LoginDataPB for {loginDataPB.EmailAddress} contains no version information"))
+                return false;
+
+            if (loginDataPB.Version != Game.Version)
+            {
+                Logger.Warn($"TryCreateSessionFromLoginDataPB(): Client version mismatch ({loginDataPB.Version} instead of {Game.Version})");
+
+                // Fail auth if version mismatch is not allowed
+                if (_playerManager.Config.AllowClientVersionMismatch == false)
+                    return false;
+            }
+
+            // Check custom data validation
+            if (_pakFileHashes.Count > 0 || _allowedJarvisVersions.Count > 0)
+            {
+                // We use TwoFactorAuthName because it's an unused string field
+                // that's included in LoginDataPB and doesn't get reset after login.
+                if (loginDataPB.HasTwofactorname == false)
+                    return RefuseClient(loginDataPB, "Jarvis is not installed");
+
+                using var clientPakFileHashesHandle = ListPool<uint>.Get(out List<uint> clientPakFileHashes);
+                if (ParseDataValidationString(loginDataPB.Twofactorname, out string jarvisVersion, clientPakFileHashes) == false)
+                    return RefuseClient(loginDataPB, "Jarvis is not installed or sent no valid data");
+
+                if (_pakFileHashes.Count > 0)
+                {
+                    if (clientPakFileHashes.Count != _pakFileHashes.Count)
+                        return RefuseClient(loginDataPB, $"{clientPakFileHashes.Count} pak files loaded instead of {_pakFileHashes.Count} (patch.sip missing or -patchpak not used)");
+
+                    for (int i = 0; i < _pakFileHashes.Count; i++)
+                    {
+                        if (clientPakFileHashes[i] != _pakFileHashes[i])
+                            return RefuseClient(loginDataPB, $"{(PakFileId)i} pak is 0x{clientPakFileHashes[i]:X8} instead of 0x{_pakFileHashes[i]:X8}");
+                    }
+                }
+
+                if (_allowedJarvisVersions.Count > 0)
+                {
+                    if (_allowedJarvisVersions.Contains(jarvisVersion) == false)
+                        return RefuseClient(loginDataPB, $"Jarvis version {jarvisVersion} is not allowed");
+                }
+            }
+
+            if (_allowedPluginVersions.Count > 0)
+            {
+                // TwoFactorTrustMachine is another unused string field. The Tbue plugin fills it in before each login.
+                if (ParsePluginReport(loginDataPB.Twofactortrustmachine, out string pluginVersion, out string unapprovedDlls, out string mods) == false)
+                    return RefuseClient(loginDataPB, "the Tbue plugin is not installed or its DLL guard is off");
+
+                if (_allowedPluginVersions.Contains(pluginVersion) == false)
+                    return RefuseClient(loginDataPB, $"Tbue plugin version {pluginVersion} is not allowed");
+
+                if (unapprovedDlls.Length > 0)
+                    return RefuseClient(loginDataPB, $"unapproved DLLs in the game: {unapprovedDlls}");
+
+                if (mods.Length > 0)
+                {
+                    foreach (string mod in mods.Split(','))
+                    {
+                        if (_bannedClientFiles.Contains(mod[(mod.LastIndexOf(':') + 1)..]))
+                            return RefuseClient(loginDataPB, $"banned file in the game: {mod}");
+                    }
+
+                    Logger.Info($"Client mods for {loginDataPB.EmailAddress}: {mods}");
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Parses "tbue|version|dll,dll|name:fingerprint,name:fingerprint": the plugin version, the DLLs it does not allow,
+        /// and the mods loaded from the client's own folder.
+        /// </summary>
+        private static bool ParsePluginReport(string report, out string version, out string unapprovedDlls, out string mods)
+        {
+            version = string.Empty;
+            unapprovedDlls = string.Empty;
+            mods = string.Empty;
+
+            // The report ends up in the log, so it must stay on one line and have a sensible length
+            if (report.Length > 8192 || report.Any(char.IsControl))
+                return false;
+
+            string[] entries = report.Split('|');
+            if (entries.Length != 4 || entries[0] != "tbue")
+                return false;
+
+            version = entries[1];
+            unapprovedDlls = entries[2];
+            mods = entries[3];
+            return true;
+        }
+
+        private static bool RefuseClient(LoginDataPB loginDataPB, string reason)
+        {
+            Logger.Warn($"Login refused for {loginDataPB.EmailAddress}: {reason}");
+            return false;
+        }
+
+        private static bool ParseDataValidationString(string dataValidationString, out string jarvisVersion, List<uint> pakFileHashes)
+        {
+            jarvisVersion = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(dataValidationString))
+                return false;
+
+            string[] entries = dataValidationString.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (entries.Length < 2)
+                return false;
+
+            jarvisVersion = entries[0];
+
+            for (int i = 1; i < entries.Length; i++)
+            {
+                if (uint.TryParse(entries[i], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint hash) == false)
+                    return false;
+
+                pakFileHashes.Add(hash);
+            }
+
+            return true;
         }
     }
 }

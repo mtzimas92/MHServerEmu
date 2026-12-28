@@ -1,0 +1,52 @@
+[
+  {
+    "Prototype": "Loot/Tables/Mob/Bosses/CivilWarCurrencyTable.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  },
+  {
+    "Prototype": "Loot/Tables/Mob/Bosses/CivilWarEventPowerUpTableTeamCap.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  },
+  {
+    "Prototype": "Loot/Tables/Mob/Bosses/CivilWarEventPowerUpTableTeamIM.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamCapTokenDropTableLT.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamIronManTokenDropTableLT.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamCapTokenDropTable.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamIronManTokenDropTable.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  },
+  {
+    "Prototype": "Events/PublicEvents/Events/CivilWar.prototype",
+    "Setting": "ePETV_Enabled",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/Endgame/CivilWarInfluenceVendorCap.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/Endgame/CivilWarInfluenceVendorIronMan.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  }
+]

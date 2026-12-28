@@ -2733,9 +2733,25 @@ namespace MHServerEmu.Games.Network
             if (!Verify.IsNotNull(costumeChange)) return;
 
             Avatar avatar = Player.GetActiveAvatarById(costumeChange.AvatarId);
+#if GAME_VERSION_1_52
+            // For a hero that is not in play the costume closet sends the hero's prototype instead of an entity id
+            if (avatar == null && costumeChange.AvatarId != 0)
+                avatar = Player.GetAvatar((PrototypeId)costumeChange.AvatarId);
+#endif
             if (!Verify.IsNotNull(avatar)) return;
 
-            avatar.ChangeCostume((PrototypeId)costumeChange.CostumePrototypeId, true);
+            PrototypeId costumeProtoRef = (PrototypeId)costumeChange.CostumePrototypeId;
+
+#if GAME_VERSION_1_52
+            // Sent by the costume closet in the client plugin: no costume means the equipped costume item
+            if (costumeProtoRef == PrototypeId.Invalid)
+            {
+                avatar.ResetCostumeToEquippedItem();
+                return;
+            }
+#endif
+
+            avatar.ChangeCostume(costumeProtoRef, true);
         }
 #endif
 

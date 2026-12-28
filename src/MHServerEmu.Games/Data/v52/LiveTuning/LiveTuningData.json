@@ -445,6 +445,16 @@
     "Value": 0.0
   },
   {
+    "Prototype": "Missions/Prototypes/PVEEndgame/Controllers/DailyDoomFightPhase1to2Hide.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/Controllers/DailyDoomFightPhase2to3Hide.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
     "Prototype": "Events/PublicEvents/Events/CivilWar.prototype",
     "Setting": "ePETV_Enabled",
     "Value": 0.0

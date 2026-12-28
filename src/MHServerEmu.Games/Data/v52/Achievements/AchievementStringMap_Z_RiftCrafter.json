@@ -1,0 +1,22 @@
+{
+  "18000000000000080500": {
+    "en_us": "Omega Upgrade Crafter",
+    "ru_ru": "Мастер Омега улучшений"
+  },
+  "18000000000000080501": {
+    "en_us": "Place an item level 69 Unique gear piece here to upgrade it to item level 72.",
+    "ru_ru": "Поместите Уникальный предмет 69 Ранга, чтобы улучшить его до 72 Ранга."
+  },
+  "18000000000000080502": {
+    "en_us": "Rift Unique Gear Upgrade",
+    "ru_ru": "Уникальный предмет разлома: Улучшение"
+  },
+  "18000000000000080503": {
+    "en_us": "Requires: Unique armor or weapon (item level 69)",
+    "ru_ru": "Требуется: Уникальная броня или оружие (69 Ранга)"
+  },
+  "18000000000000080504": {
+    "en_us": "Upgrade one item level 69 Unique gear piece in slots 1-5 by +3 item levels to item level 72. The upgrade is guaranteed and costs 100 Champion's Commendations. One upgrade is available per completed Rift.",
+    "ru_ru": "Улучшает один Уникальный предмет 69 Ранга для 1–5 ячеек на +3 Ранга (до 72 Ранга). Улучшение гарантировано и стоит 100 Наград Чемпиона. За каждый пройденный разлом доступно одно улучшение."
+  }
+}
