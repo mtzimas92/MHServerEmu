@@ -3,20 +3,284 @@
     "en_us": "Age of Doom",
     "ru_ru": "Эра Дума"
   },
-  "18000000000000080301": {
-    "en_us": "Enter the Age of Doom?",
-    "ru_ru": "Войти в Эру Дума?"
-  },
-  "18000000000000080302": {
-    "en_us": "Hero, something is coming for us and we must prepare.",
-    "ru_ru": "Герой, нечто надвигается, и мы должны подготовиться."
-  },
-  "18000000000000080303": {
-    "en_us": "Understood.",
-    "ru_ru": "Понятно."
-  },
   "18000000000000080304": {
     "en_us": "Face the Age of Doom in a private Asgard instance: fight through waves, the Council and Doctor Doom's forces. Solo or with a party.",
     "ru_ru": "Эра Дума"
+  },
+  "18000000000000080305": {
+    "en_us": "Asgard",
+    "ru_ru": "Асгард"
+  },
+  "18000000000000090000": {
+    "en_us": "Grid Test (Custom)",
+    "ru_ru": "Grid Test (Custom)"
+  },
+  "18000000000000090001": {
+    "en_us": "A 3 by 3 block of city streets.",
+    "ru_ru": "A 3 by 3 block of city streets."
+  },
+  "18000000000000090002": {
+    "en_us": "Asgard",
+    "ru_ru": "Asgard"
+  },
+  "18000000000000090003": {
+    "en_us": "Grid Main",
+    "ru_ru": "Grid Main"
+  },
+  "18000000000000090004": {
+    "en_us": "Savage Jungle Patrol",
+    "ru_ru": "Savage Jungle Patrol"
+  },
+  "18000000000000090005": {
+    "en_us": "Open dinosaur jungle in the Savage Land.",
+    "ru_ru": "Open dinosaur jungle in the Savage Land."
+  },
+  "18000000000000090006": {
+    "en_us": "Savage Land",
+    "ru_ru": "Savage Land"
+  },
+  "18000000000000090007": {
+    "en_us": "New Cell Test",
+    "ru_ru": "New Cell Test"
+  },
+  "18000000000000090008": {
+    "en_us": "Our first own cell: a Limbo rock with giant skulls.",
+    "ru_ru": "Our first own cell: a Limbo rock with giant skulls."
+  },
+  "18000000000000090009": {
+    "en_us": "Throne of Embers",
+    "ru_ru": "Throne of Embers"
+  },
+  "18000000000000090010": {
+    "en_us": "Floating rock arena over a lava sea, with a throne at the far end.",
+    "ru_ru": "Floating rock arena over a lava sea, with a throne at the far end."
+  },
+  "18000000000000090011": {
+    "en_us": "Battleworld",
+    "ru_ru": "Battleworld"
+  },
+  "18000000000000090012": {
+    "en_us": "Floating territories joined by bridges: Asgard, the Madripoor coast, Wakanda, the city, a military base and Latveria.",
+    "ru_ru": "Floating territories joined by bridges: Asgard, the Madripoor coast, Wakanda, the city, a military base and Latveria."
+  },
+  "18000000000000090013": {
+    "en_us": "Garden City",
+    "ru_ru": "Garden City"
+  },
+  "18000000000000090014": {
+    "en_us": "A formal garden: fountain basin, bridged water channels, knot gardens and a gilded monument.",
+    "ru_ru": "A formal garden: fountain basin, bridged water channels, knot gardens and a gilded monument."
+  },
+  "18000000000000090015": {
+    "en_us": "Fallen City Patrol",
+    "ru_ru": "Fallen City Patrol"
+  },
+  "18000000000000090016": {
+    "en_us": "Patrol the streets and park ruined in Ultron's attack.",
+    "ru_ru": "Patrol the streets and park ruined in Ultron's attack."
+  },
+  "18000000000000090017": {
+    "en_us": "Midtown",
+    "ru_ru": "Midtown"
+  },
+  "18000000000000091000": {
+    "en_us": "Fimbulwinter",
+    "ru_ru": "Fimbulwinter"
+  },
+  "18000000000000091001": {
+    "en_us": "The Winter Hunt",
+    "ru_ru": "The Winter Hunt"
+  },
+  "18000000000000091002": {
+    "en_us": "Hunt in Fimbulwinter: bosses 25, mini-bosses 10, champions 3, elites 2.",
+    "ru_ru": "Hunt in Fimbulwinter: bosses 25, mini-bosses 10, champions 3, elites 2."
+  },
+  "18000000000000091003": {
+    "en_us": "Hunt in Fimbulwinter: bosses 25, mini-bosses 10, champions 3, elites 2. Resets weekly.",
+    "ru_ru": "Hunt in Fimbulwinter: bosses 25, mini-bosses 10, champions 3, elites 2. Resets weekly."
+  },
+  "18000000000000090018": {
+    "en_us": "The long winter has swallowed Norway. Roaming warlords, a new incursion every two minutes, and a weekly hunt leaderboard.",
+    "ru_ru": "The long winter has swallowed Norway. Roaming warlords, a new incursion every two minutes, and a weekly hunt leaderboard."
+  },
+  "18000000000000090019": {
+    "en_us": "Norway",
+    "ru_ru": "Norway"
+  },
+  "18000000000000090020": {
+    "en_us": "The Frozen Wastes",
+    "ru_ru": "The Frozen Wastes"
+  },
+  "18000000000000092000": {
+    "en_us": "Rifts",
+    "ru_ru": "Rifts"
+  },
+  "18000000000000092001": {
+    "en_us": "Infinite Rift, Omega Rift and Boss Gauntlet. Free entry.",
+    "ru_ru": "Infinite Rift, Omega Rift and Boss Gauntlet. Free entry."
+  },
+  "18000000000000092002": {
+    "en_us": "Infinite Rift",
+    "ru_ru": "Infinite Rift"
+  },
+  "18000000000000092003": {
+    "en_us": "An endless climb. Difficulty and rewards rise with your Rift level.",
+    "ru_ru": "An endless climb. Difficulty and rewards rise with your Rift level."
+  },
+  "18000000000000092004": {
+    "en_us": "Omega Rift",
+    "ru_ru": "Omega Rift"
+  },
+  "18000000000000092005": {
+    "en_us": "Omega Training: thirty waves of bosses.",
+    "ru_ru": "Omega Training: thirty waves of bosses."
+  },
+  "18000000000000092006": {
+    "en_us": "Boss Gauntlet",
+    "ru_ru": "Boss Gauntlet"
+  },
+  "18000000000000092007": {
+    "en_us": "Boss after boss. Rewards drop when the gauntlet ends.",
+    "ru_ru": "Boss after boss. Rewards drop when the gauntlet ends."
+  },
+  "18000000000000092100": {
+    "en_us": "Tahiti Specials",
+    "ru_ru": "Tahiti Specials"
+  },
+  "18000000000000092101": {
+    "en_us": "Rifts, events and test regions.",
+    "ru_ru": "Rifts, events and test regions."
+  },
+  "18000000000000092201": {
+    "en_us": "Tahiti Vendor 1",
+    "ru_ru": "Tahiti Vendor 1"
+  },
+  "18000000000000092202": {
+    "en_us": "Tahiti Vendor 2",
+    "ru_ru": "Tahiti Vendor 2"
+  },
+  "18000000000000092203": {
+    "en_us": "Tahiti Vendor 3",
+    "ru_ru": "Tahiti Vendor 3"
+  },
+  "18000000000000092204": {
+    "en_us": "Tahiti Vendor 4",
+    "ru_ru": "Tahiti Vendor 4"
+  },
+  "18000000000000092300": {
+    "en_us": "Frostbite Circuit",
+    "ru_ru": "Frostbite Circuit"
+  },
+  "18000000000000092301": {
+    "en_us": "Kree Blood Serum",
+    "ru_ru": "Kree Blood Serum"
+  },
+  "18000000000000092302": {
+    "en_us": "Coulson's Lucky Card",
+    "ru_ru": "Coulson's Lucky Card"
+  },
+  "18000000000000092102": {
+    "en_us": "Rifts",
+    "ru_ru": "Rifts"
+  },
+  "18000000000000092103": {
+    "en_us": "Infinite Rift, Omega Rift and Boss Gauntlet.",
+    "ru_ru": "Infinite Rift, Omega Rift and Boss Gauntlet."
+  },
+  "18000000000000092104": {
+    "en_us": "Patrols",
+    "ru_ru": "Patrols"
+  },
+  "18000000000000092105": {
+    "en_us": "Open zones to patrol.",
+    "ru_ru": "Open zones to patrol."
+  },
+  "18000000000000092108": {
+    "en_us": "Events",
+    "ru_ru": "Events"
+  },
+  "18000000000000092109": {
+    "en_us": "Special events.",
+    "ru_ru": "Special events."
+  },
+  "18000000000000092106": {
+    "en_us": "Test Areas",
+    "ru_ru": "Test Areas"
+  },
+  "18000000000000092107": {
+    "en_us": "New maps being tried out.",
+    "ru_ru": "New maps being tried out."
+  },
+  "18000000000000092400": {
+    "en_us": "Patrols",
+    "ru_ru": "Patrols"
+  },
+  "18000000000000092401": {
+    "en_us": "Every patrol, at every difficulty.",
+    "ru_ru": "Every patrol, at every difficulty."
+  },
+  "18000000000000092410": {
+    "en_us": "Midtown Patrol (Omega)",
+    "ru_ru": "Midtown Patrol (Omega)"
+  },
+  "18000000000000092411": {
+    "en_us": "Industry City Patrol (Omega)",
+    "ru_ru": "Industry City Patrol (Omega)"
+  },
+  "18000000000000092412": {
+    "en_us": "Hightown Patrol (Omega)",
+    "ru_ru": "Hightown Patrol (Omega)"
+  },
+  "18000000000000092420": {
+    "en_us": "Fimbulwinter (Cosmic)",
+    "ru_ru": "Fimbulwinter (Cosmic)"
+  },
+  "18000000000000092421": {
+    "en_us": "Fimbulwinter (Omega)",
+    "ru_ru": "Fimbulwinter (Omega)"
+  },
+  "18000000000000092422": {
+    "en_us": "Norway",
+    "ru_ru": "Norway"
+  },
+  "18000000000000092430": {
+    "en_us": "Industry City Patrol",
+    "ru_ru": "Industry City Patrol"
+  },
+  "18000000000000092431": {
+    "en_us": "Hightown Patrol",
+    "ru_ru": "Hightown Patrol"
+  },
+  "18000000000000092432": {
+    "en_us": "Test C: Omega-only region",
+    "ru_ru": "Test C: Omega-only region"
+  },
+  "18000000000000092440": {
+    "en_us": "Omega Trial",
+    "ru_ru": "Omega Trial"
+  },
+  "18000000000000092441": {
+    "en_us": "Face Loki and Surtur alone to unlock Omega Patrols.",
+    "ru_ru": "Face Loki and Surtur alone to unlock Omega Patrols."
+  },
+  "18000000000000092442": {
+    "en_us": "Muspelheim",
+    "ru_ru": "Muspelheim"
+  },
+  "18000000000000080306": {
+    "en_us": "Defeat Doom's army",
+    "ru_ru": "Defeat Doom's army"
+  },
+  "18000000000000080307": {
+    "en_us": "Defeat Doctor Doom",
+    "ru_ru": "Defeat Doctor Doom"
+  },
+  "18000000000000080308": {
+    "en_us": "Defeat the Council",
+    "ru_ru": "Defeat the Council"
+  },
+  "18000000000000080309": {
+    "en_us": "Defeat the Dooms",
+    "ru_ru": "Defeat the Dooms"
   }
 }

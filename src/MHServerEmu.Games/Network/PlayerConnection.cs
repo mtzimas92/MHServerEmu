@@ -1328,13 +1328,28 @@ namespace MHServerEmu.Games.Network
                 return;
 
             PrototypeId waypointProtoRef = (PrototypeId)useWaypoint.WaypointDataRef;
+            Logger.Trace($"[WaypointTrace] OnUseWaypoint: waypoint={GameDatabase.GetPrototypeName(waypointProtoRef)} entity={useWaypoint.IdTransitionEntity}");
             PrototypeId regionProtoRefOverride = (PrototypeId)useWaypoint.RegionProtoId;
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53
             PrototypeId difficultyProtoRef = (PrototypeId)useWaypoint.DifficultyProtoId;
 #endif
 
+            if (MythicRifts.RiftAccessTeleportService.TryHandleRiftWaypoint(Player, waypointProtoRef))
+                return;
+
             if (MythicRifts.RiftAccessTeleportService.TryHandleAgeOfDoomWaypoint(Player, waypointProtoRef))
                 return;
+
+            if (MythicRifts.OmegaTrialService.TryHandleOmegaTrialWaypoint(Player, waypointProtoRef))
+                return;
+
+#if GAME_VERSION_1_52 || GAME_VERSION_1_53
+            if (Regions.CustomRegionWaypoints.TryHandle(Player, waypointProtoRef, difficultyProtoRef, regionProtoRefOverride))
+                return;
+#else
+            if (Regions.CustomRegionWaypoints.TryHandle(Player, waypointProtoRef, PrototypeId.Invalid, regionProtoRefOverride))
+                return;
+#endif
 
             using var teleporterHandle = TeleporterPool.Get(out Teleporter teleporter);
             teleporter.Initialize(Player, TeleportContextEnum.TeleportContext_Waypoint);

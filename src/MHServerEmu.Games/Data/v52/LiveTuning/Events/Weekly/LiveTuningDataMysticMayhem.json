@@ -5,6 +5,11 @@
     "Value": 1.0
   },
   {
+    "Prototype": "Regions/Custom/Panel/LimboOmegaRegion.prototype",
+    "Setting": "eRTV_Enabled",
+    "Value": 1.0
+  },
+  {
     "Prototype": "Regions/EndGame/TierX/Limbo/AltRegions/LimboRegionL60.prototype",
     "Setting": "eRT_BonusItemFindMultiplier",
     "Value": 10.0

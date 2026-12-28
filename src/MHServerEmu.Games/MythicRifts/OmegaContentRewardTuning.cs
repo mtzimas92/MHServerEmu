@@ -84,35 +84,20 @@ namespace MHServerEmu.Games.MythicRifts
     {
         public string Id { get; set; }
         public bool Enabled { get; set; } = true;
-        public string ItemPrototype { get; set; }
-        public ulong ItemPrototypeRuntimeId { get; set; }
-        public string ItemRarityPrototype { get; set; }
-        public int Quantity { get; set; } = 1;
-        public float ChancePercent { get; set; } = 100f;
+        public string LootTablePrototype { get; set; }
         public string Period { get; set; }
-        public int PeriodLimit { get; set; }
-        public int ItemLevel { get; set; } = 1;
-        [JsonIgnore] public PrototypeId ItemPrototypeRef { get; private set; }
-        [JsonIgnore] public PrototypeId ItemRarityPrototypeRef { get; private set; }
+        /// <summary>Drops at the player instead of at the boss.</summary>
+        public bool DropAtPlayer { get; set; }
+        [JsonIgnore] public PrototypeId LootTablePrototypeRef { get; private set; }
 
         public void Normalize(string activityId)
         {
-            ItemPrototype = ItemPrototype?.Trim();
-            ItemPrototypeRef = ItemPrototypeRuntimeId != 0
-                ? (PrototypeId)ItemPrototypeRuntimeId
-                : string.IsNullOrWhiteSpace(ItemPrototype)
-                    ? PrototypeId.Invalid
-                    : GameDatabase.GetPrototypeRefByName(ItemPrototype);
-            ItemRarityPrototype = ItemRarityPrototype?.Trim();
-            ItemRarityPrototypeRef = string.IsNullOrWhiteSpace(ItemRarityPrototype)
+            LootTablePrototype = LootTablePrototype?.Trim();
+            LootTablePrototypeRef = string.IsNullOrWhiteSpace(LootTablePrototype)
                 ? PrototypeId.Invalid
-                : GameDatabase.GetPrototypeRefByName(ItemRarityPrototype);
-            Id = string.IsNullOrWhiteSpace(Id) ? $"{activityId}:{ItemPrototypeRuntimeId}:{ItemPrototype}" : Id.Trim();
-            Quantity = Math.Max(Quantity, 0);
-            ChancePercent = Math.Clamp(ChancePercent, 0f, 100f);
+                : GameDatabase.GetPrototypeRefByName(LootTablePrototype);
+            Id = string.IsNullOrWhiteSpace(Id) ? $"{activityId}:{LootTablePrototype}" : Id.Trim();
             Period = string.Equals(Period?.Trim(), "weekly", StringComparison.OrdinalIgnoreCase) ? "weekly" : string.Empty;
-            PeriodLimit = Math.Max(PeriodLimit, 0);
-            ItemLevel = Math.Max(ItemLevel, 1);
         }
     }
 }

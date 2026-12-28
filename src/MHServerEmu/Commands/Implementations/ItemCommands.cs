@@ -24,7 +24,7 @@ namespace MHServerEmu.Commands.Implementations
 
         [Command("drop")]
         [CommandDescription("Creates and drops the specified item from the current avatar.")]
-        [CommandUsage("item drop [pattern] [level] [count]")]
+        [CommandUsage("item drop [pattern] [level] [count] [rarity]")]
         [CommandUserLevel(AccountUserLevel.Admin)]
         [CommandInvokerType(CommandInvokerType.Client)]
         [CommandParamCount(1)]
@@ -41,6 +41,25 @@ namespace MHServerEmu.Commands.Implementations
             if (@params.Length < 3 || int.TryParse(@params[2], out int count) == false)
                 count = 1;
 
+            // Optional rarity, e.g. cosmic. The item's own drop restrictions can still change it.
+            PrototypeId rarityProtoRef = PrototypeId.Invalid;
+            if (@params.Length >= 4)
+            {
+                rarityProtoRef = @params[3].ToLowerInvariant() switch
+                {
+                    "common"   => GameDatabase.GetPrototypeRefByName("Entity/Items/Rarity/R1Common.prototype"),
+                    "uncommon" => GameDatabase.GetPrototypeRefByName("Entity/Items/Rarity/R2Uncommon.prototype"),
+                    "rare"     => GameDatabase.GetPrototypeRefByName("Entity/Items/Rarity/R3Rare.prototype"),
+                    "epic"     => GameDatabase.GetPrototypeRefByName("Entity/Items/Rarity/R4Epic.prototype"),
+                    "cosmic"   => GameDatabase.GetPrototypeRefByName("Entity/Items/Rarity/R5Cosmic.prototype"),
+                    "unique"   => GameDatabase.GetPrototypeRefByName("Entity/Items/Rarity/R6Unique.prototype"),
+                    _          => PrototypeId.Invalid,
+                };
+
+                if (rarityProtoRef == PrototypeId.Invalid)
+                    return "Unknown rarity. Use common, uncommon, rare, epic, cosmic or unique.";
+            }
+
             PlayerConnection playerConnection = (PlayerConnection)client;
             Player player = playerConnection.Player;
             Avatar avatar = player.CurrentAvatar;
@@ -49,7 +68,7 @@ namespace MHServerEmu.Commands.Implementations
             
             for (int i = 0; i < count; i++)
             {
-                lootManager.SpawnItem(itemProtoRef, LootContext.Drop, player, avatar, level);
+                lootManager.SpawnItem(itemProtoRef, LootContext.Drop, player, avatar, level, rarityProtoRef);
                 Logger.Debug($"DropItem(): {itemProtoRef.GetName()} from {avatar}");
             }
 

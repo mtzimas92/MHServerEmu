@@ -95,6 +95,11 @@
     "Value": 0.0
   },
   {
+    "Prototype": "Regions/Custom/Panel/LimboOmegaRegion.prototype",
+    "Setting": "eRTV_Enabled",
+    "Value": 0.0
+  },
+  {
     "Prototype": "Regions/EndGame/StaticScenarios/CivilWar/Airport/AltRegions/AirportCap/CivilWarAirportCaptainAmericaRegion60Cosmic.prototype",
     "Setting": "eRTV_Enabled",
     "Value": 0.0

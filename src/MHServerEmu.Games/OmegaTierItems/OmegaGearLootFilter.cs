@@ -68,7 +68,7 @@ namespace MHServerEmu.Games.OmegaTierItems
             if (slot == EquipmentInvUISlot.Invalid && itemProto is ArmorPrototype)
                 slot = itemProto.GetInventorySlotForAgent(avatarProto);
 
-            bool isOmegaArmor = itemSpec.RarityProtoRef == GetOmegaRarity() || OmegaTierAffixLimits.HasArmorOmegaAffix(itemSpec);
+            bool isOmegaArmor = itemSpec.RarityProtoRef == GetOmegaRarity();
             if (isOmegaArmor && slot >= EquipmentInvUISlot.Gear01 && slot <= EquipmentInvUISlot.Gear05)
             {
                 string slotKey = slot.ToString().ToLowerInvariant();

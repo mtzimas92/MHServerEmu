@@ -26,6 +26,8 @@ namespace MHServerEmu.Games.Regions
     /// </summary>
     public class Teleporter : IPoolable
     {
+        private static readonly Logger Logger = LogManager.CreateLogger();
+
         public Player Player { get; private set; }
         public TeleportContextEnum Context { get; private set; }
 
@@ -50,6 +52,7 @@ namespace MHServerEmu.Games.Regions
         public PropertyCollection Properties { get; private set; }
         public PrototypeId DangerRoomScenarioRef { get; set; }
         public bool BypassRegionDifficultyConstraint { get; set; }
+        public bool KeepRequestedDifficulty { get; set; }
         public bool BypassQueueRegionForRift { get; set; }
         public bool ForcePrivateRegion { get; set; }
 
@@ -92,6 +95,7 @@ namespace MHServerEmu.Games.Regions
 
             DangerRoomScenarioRef = default;
             BypassRegionDifficultyConstraint = default;
+            KeepRequestedDifficulty = default;
             BypassQueueRegionForRift = default;
             ForcePrivateRegion = default;
         }
@@ -217,6 +221,11 @@ namespace MHServerEmu.Games.Regions
                     case TeleportContextEnum.TeleportContext_Resurrect:
                     case TeleportContextEnum.TeleportContext_MetaGame:
                         DifficultyTierRef = region.DifficultyTierRef;
+
+                        // The region may run at a tier its data does not list (Omega Limbo). Constraining it here would
+                        // turn a respawn into a transfer to another instance of the same region.
+                        if (RegionPrototype.Equivalent(destinationRegionProto, region.Prototype))
+                            KeepRequestedDifficulty = true;
                         break;
                 }
             }
@@ -233,6 +242,7 @@ namespace MHServerEmu.Games.Regions
                 }
             }
             else if ((BypassQueueRegionForRift ||
+                 KeepRequestedDifficulty ||
                  Context == TeleportContextEnum.TeleportContext_Debug ||
                  Context == TeleportContextEnum.TeleportContext_Transition) &&
                 DifficultyTierRef != PrototypeId.Invalid)
@@ -314,6 +324,8 @@ namespace MHServerEmu.Games.Regions
             PrototypeId areaProtoRef = targetProto.Area;
             PrototypeId cellProtoRef = GameDatabase.GetDataRefByAsset(targetProto.Cell);
             PrototypeId entityProtoRef = targetProto.Entity;
+
+            Logger.Trace($"[WaypointTrace] waypoint={GameDatabase.GetPrototypeName(waypointProtoRef)} region={GameDatabase.GetPrototypeName(regionProtoRef)} area={GameDatabase.GetPrototypeName(areaProtoRef)} cell={cellProtoRef} (asset {targetProto.Cell}) entity={GameDatabase.GetPrototypeName(entityProtoRef)} difficulty={GameDatabase.GetPrototypeName(difficultyProtoRef)}");
 
             return TeleportToTarget(regionProtoRef, areaProtoRef, cellProtoRef, entityProtoRef);
         }

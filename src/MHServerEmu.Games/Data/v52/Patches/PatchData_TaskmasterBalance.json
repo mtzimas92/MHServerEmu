@@ -3,7 +3,7 @@
     "Enabled": true,
     "Prototype": "Powers/Player/Taskmaster/Tumble.prototype",
     "Path": "Keywords[]",
-    "Description": "Allow Silent Killer to trigger Daredevil's Mastery Tornado Kick unlock as a non-signature cooldown movement power.",
+    "Description": "[Moved to patch.sip: Taskmaster OffensiveTrait Fighting 0.04] Allow Silent Killer to trigger Daredevil's Mastery Tornado Kick unlock as a non-signature cooldown movement power.",
     "ValueType": "PrototypeId",
     "Value": 7418492937796981347
   },
@@ -16,7 +16,7 @@
     "Value": 0
   },
   {
-    "Enabled": true,
+    "Enabled": false,
     "Prototype": "Entity/Characters/Avatars/Shipping/Taskmaster.prototype",
     "Path": "Properties",
     "Description": "Offensive Trait: add +4% damage per Fighting on top of the existing +1.5% all-stat damage scaling.",

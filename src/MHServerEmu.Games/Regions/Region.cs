@@ -25,7 +25,6 @@ using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot;
 using MHServerEmu.Games.MetaGames;
 using MHServerEmu.Games.Missions;
-using MHServerEmu.Games.MythicRifts;
 using MHServerEmu.Games.Navi;
 using MHServerEmu.Games.Network;
 using MHServerEmu.Games.Populations;
@@ -305,7 +304,7 @@ namespace MHServerEmu.Games.Regions
             RegionDifficultySettingsPrototype difficultySettings = regionProto.GetDifficultySettings();
             if (difficultySettings != null)
             {
-                TuningTable.SetTuningTable(difficultySettings.TuningTable);
+                TuningTable.SetTuningTable(difficultySettings.GetTuningTable(settings.DifficultyTierRef));
 
                 if (Properties.HasProperty(PropertyEnum.DifficultyIndex))
                     TuningTable.SetDifficultyIndex(Properties[PropertyEnum.DifficultyIndex], false);
@@ -466,10 +465,6 @@ namespace MHServerEmu.Games.Regions
                 }
             }
 
-            // Age of Doom uses a dedicated Loki throne-room instance without changing the
-            // region prototype or replacing the native Age of Ultron event.
-            MHServerEmu.Games.AgeOfDoom.AgeOfDoomGameMode.TryAttachToRegion(this);
-
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53
             ApplyDifficultyTierProperties(settings.DifficultyTierRef);
 #endif
@@ -481,11 +476,6 @@ namespace MHServerEmu.Games.Regions
             {
                 SpawnShannaPortalGuide();
             }
-
-            if (regionProto.DataRef == (PrototypeId)13296910602616641976UL)
-                MythicRiftScenarioVendorSpawner.SpawnDangerRoomScenarioVendor(this);
-
-            OmegaRaidVendorService.SpawnInHelicarrier(this);
 
             return true;
         }

@@ -1992,6 +1992,7 @@ namespace MHServerEmu.Games.Entities
             if (!Verify.IsNotNull(region)) return false;
 
             Logger.Trace($"EnableCurrentAvatar(): [{CurrentAvatar}] entering world in region [{region}]");
+            RiftAccessTeleportService.UnlockOmegaPatrolWaypoints(this);
 
             // Disable initial visibility and schedule swap-in power if requested
             using var settingsHandle = EntitySettingsPool.Get(out EntitySettings settings);

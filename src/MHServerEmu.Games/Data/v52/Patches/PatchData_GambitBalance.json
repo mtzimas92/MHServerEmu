@@ -13,7 +13,7 @@
     "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=0].EvalOnCreate[0].Scope[0].Eval.Value",
     "Description": "OpenCalligraphy export: EvalOnCreate[0].Scope[0].Eval.Value",
     "ValueType": "Float",
-    "Value": 0.10
+    "Value": 0.1
   },
   {
     "Enabled": true,
@@ -53,7 +53,7 @@
     "Path": "EvalOnCreate[0].Scope[0].Eval.Value",
     "Description": "Update Less Downtime's displayed base regeneration value from 0.15 to 0.30.",
     "ValueType": "Float",
-    "Value": 0.30
+    "Value": 0.3
   },
   {
     "Enabled": true,
@@ -68,6 +68,31 @@
     "Prototype": "Powers/Player/Gambit/StreetSweepMissileEffect.prototype",
     "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=0].EvalOnCreate[]",
     "Description": "Append a local 20% Street Sweep vulnerability eval to the actual target condition.",
+    "ValueType": "Prototype",
+    "Value": {
+      "ParentDataRef": 12394606670048857323,
+      "Op": "Scope",
+      "Scope": [
+        {
+          "ParentDataRef": 1429542141982412459,
+          "Op": "AssignProp",
+          "Prop": {
+            "Property": "DamagePctVulnerability"
+          },
+          "Eval": {
+            "ParentDataRef": 5074715296837012907,
+            "Op": "LoadFloat",
+            "Value": 0.2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "Enabled": true,
+    "Prototype": "Powers/Player/Gambit/StreetSweepMissileEffect.prototype",
+    "Path": "AppliesConditions[BlueprintId=2892105955435876127,Copy=1].EvalOnCreate[0]",
+    "Description": "Replace Street Sweep's Vulnerable condition (Copy=1) eval with a local 20% clone, same as Orb Storm; Copy=0 is the 1.5s condition.",
     "ValueType": "Prototype",
     "Value": {
       "ParentDataRef": 12394606670048857323,

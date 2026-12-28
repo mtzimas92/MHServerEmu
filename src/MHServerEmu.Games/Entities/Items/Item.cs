@@ -17,7 +17,6 @@ using MHServerEmu.Games.GameData.LiveTuning;
 using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot;
 using MHServerEmu.Games.Network;
-using MHServerEmu.Games.OmegaTierItems;
 using MHServerEmu.Games.Powers;
 using MHServerEmu.Games.Properties;
 using MHServerEmu.Games.Properties.Evals;
@@ -61,6 +60,8 @@ namespace MHServerEmu.Games.Entities.Items
 
         private ulong _tickerId;
 
+        private static readonly PrototypeId OmegaRarityRef = GameDatabase.GetPrototypeRefByName("Entity/Items/Rarity/R6Omega.prototype");
+
         public ItemPrototype ItemPrototype { get => Prototype as ItemPrototype; }
         public RarityPrototype RarityPrototype { get => GameDatabase.GetPrototype<RarityPrototype>(Properties[PropertyEnum.ItemRarity]); }
 
@@ -79,7 +80,7 @@ namespace MHServerEmu.Games.Entities.Items
         public PrototypeId BoundAgentProtoRef { get => _itemSpec.GetBindingState(out PrototypeId agentProtoRef) ? agentProtoRef : PrototypeId.Invalid; }
         public bool WouldBeDestroyedOnDrop =>
             IsBoundToAccount ||
-            OmegaTierItemFactory.IsOmegaRarity(_itemSpec.RarityProtoRef) ||
+            _itemSpec.RarityProtoRef == OmegaRarityRef ||
             GameDatabase.DebugGlobalsPrototype.TrashedItemsDropInWorld == false;
         public bool StacksCanBeSplit { get => ItemPrototype?.StackSettings?.StacksCanBeSplit == true; }
 
@@ -143,6 +144,11 @@ namespace MHServerEmu.Games.Entities.Items
         {
             bool success = base.Serialize(archive);
             success &= Serializer.Transfer(archive, ref _itemSpec);
+
+            // A saved old Omega unique is created with its new prototype, so its spec has to follow (see PersistenceUtility)
+            if (archive.IsPersistent && archive.IsUnpacking && _itemSpec.ItemProtoRef != PrototypeDataRef)
+                OmegaUniqueConversion.TryConvert(_itemSpec);
+
             return success;
         }
 
@@ -974,14 +980,10 @@ namespace MHServerEmu.Games.Entities.Items
             // Apply built-in properties
             if (itemProto.PropertiesBuiltIn.HasValue())
             {
-                bool maximizeBuiltInPropertyRolls = OmegaTierItemFactory.ShouldMaximizeBuiltInPropertyRolls(
-                    _itemSpec.ItemProtoRef,
-                    _itemSpec.RarityProtoRef);
                 for (int builtInIndex = 0; builtInIndex < itemProto.PropertiesBuiltIn.Length; builtInIndex++)
                 {
                     PropertyEntryPrototype propertyEntryProto = itemProto.PropertiesBuiltIn[builtInIndex];
-                    float rolledRandomMult = random.NextFloat();
-                    float randomMult = maximizeBuiltInPropertyRolls ? 0.99999988f : rolledRandomMult;
+                    float randomMult = random.NextFloat();
 
                     PropertyPickInRangeEntryPrototype propPickEntryProto = propertyEntryProto as PropertyPickInRangeEntryPrototype;
                     PropertySetEntryPrototype propSetEntryProto = propertyEntryProto as PropertySetEntryPrototype;
@@ -995,12 +997,6 @@ namespace MHServerEmu.Games.Entities.Items
             // NOTE: RNG is reseeded for each affix individually.
             // Save the current state of random to restore it later for rolling action index.
             int indexSeed = random.GetSeed();
-
-#if GAME_VERSION_1_52 || GAME_VERSION_1_53
-            ApplyOmegaTierBuiltInPropertyTemplate(random);
-            OmegaTierItemFactory.ApplyConfiguredRuntimeProperties(this);
-            OmegaTierItemFactory.ApplyConfiguredAffixMigrations(_itemSpec);
-#endif
 
             // Apply built-in affixes
             using var detailsListHandle = ListPool<BuiltInAffixDetails>.Get(out List<BuiltInAffixDetails> detailsList);
@@ -1031,9 +1027,7 @@ namespace MHServerEmu.Games.Entities.Items
             }
 
             // Pick triggered power
-            ItemActionSetPrototype triggeredActions = ShouldDisableOmegaTierTriggeredItemActions()
-                ? null
-                : itemProto.ActionsTriggeredOnItemEvent;
+            ItemActionSetPrototype triggeredActions = itemProto.ActionsTriggeredOnItemEvent;
             if (triggeredActions != null && triggeredActions.Choices.HasValue())
             {
                 if (triggeredActions.PickMethod == PickMethod.PickWeight)
@@ -1062,140 +1056,6 @@ namespace MHServerEmu.Games.Entities.Items
 
             return true;
         }
-
-#if GAME_VERSION_1_52 || GAME_VERSION_1_53
-        private bool ApplyOmegaTierBuiltInPropertyTemplate(GRandom random)
-        {
-            if (_itemSpec == null || _itemSpec.IsValid == false)
-                return false;
-
-            OmegaTierItemTuning tuning = OmegaTierItemTuning.Load();
-            if (tuning?.Enabled != true || tuning.ItemOverrides.Count == 0)
-                return false;
-
-            bool changed = false;
-            foreach (OmegaTierItemOverrideTuning itemOverride in tuning.ItemOverrides)
-            {
-                if (itemOverride?.Matches(_itemSpec.ItemProtoRef, _itemSpec.RarityProtoRef) != true)
-                    continue;
-
-                if (OmegaTierItemFactory.HasConfiguredBuiltInPropertyPrototypeOverride(_itemSpec.ItemProtoRef, _itemSpec.RarityProtoRef))
-                    continue;
-
-                bool shouldClearBuiltIns = itemOverride.ClearBuiltInProperties || itemOverride.ReplaceBuiltInPropertiesFromTemplate;
-                if (shouldClearBuiltIns == false)
-                    continue;
-
-                RemoveBuiltInPropertyValues(ItemPrototype.PropertiesBuiltIn, itemOverride);
-                changed = true;
-
-                if (itemOverride.ReplaceBuiltInPropertiesFromTemplate == false)
-                    continue;
-
-                if (string.IsNullOrWhiteSpace(itemOverride.BuiltInPropertyTemplateItemPrototype))
-                    continue;
-
-                PrototypeId templateItemRef = OmegaTierItemFactory.ResolvePrototype(itemOverride.BuiltInPropertyTemplateItemPrototype);
-                ItemPrototype templateItemProto = templateItemRef.As<ItemPrototype>();
-                if (templateItemProto?.PropertiesBuiltIn.HasValue() != true)
-                {
-                    Logger.Warn($"Omega item override built-in template could not resolve or has no built-ins: override={itemOverride.Id} item={_itemSpec.ItemProtoRef.GetNameFormatted()} template={itemOverride.BuiltInPropertyTemplateItemPrototype}");
-                    continue;
-                }
-
-                foreach (PropertyEntryPrototype propertyEntryProto in templateItemProto.PropertiesBuiltIn)
-                {
-                    if (propertyEntryProto == null)
-                        continue;
-
-                    if (itemOverride.CopyTemplateProcProperties == false && IsProcBuiltInProperty(propertyEntryProto))
-                        continue;
-
-                    float randomMult = itemOverride.MaximizeBuiltInPropertyRolls ? 0.99999988f : random.NextFloat();
-                    PropertyPickInRangeEntryPrototype propPickEntryProto = propertyEntryProto as PropertyPickInRangeEntryPrototype;
-                    PropertySetEntryPrototype propSetEntryProto = propertyEntryProto as PropertySetEntryPrototype;
-                    if (propPickEntryProto == null && propSetEntryProto == null)
-                        continue;
-
-                    changed |= ApplyBuiltInPropertyEntry(randomMult, propPickEntryProto, propSetEntryProto);
-                }
-
-            }
-
-            return changed;
-        }
-
-        private void RemoveBuiltInPropertyValues(PropertyEntryPrototype[] propertyEntries, OmegaTierItemOverrideTuning itemOverride)
-        {
-            if (propertyEntries.HasValue() == false)
-                return;
-
-            for (int i = 0; i < propertyEntries.Length; i++)
-            {
-                PropertyEntryPrototype propertyEntryProto = propertyEntries[i];
-                PropertyId propertyId = GetBuiltInPropertyId(propertyEntryProto);
-                if (propertyId == PropertyId.Invalid)
-                    continue;
-
-                if (itemOverride?.PreservesBuiltInPropertyIndex(i) == true)
-                    continue;
-
-                if (itemOverride?.PreserveProcBuiltInProperties != false && IsProcProperty(propertyId.Enum))
-                    continue;
-
-                Properties.RemoveProperty(propertyId);
-            }
-        }
-
-        private static bool IsProcBuiltInProperty(PropertyEntryPrototype propertyEntryProto)
-        {
-            PropertyId propertyId = GetBuiltInPropertyId(propertyEntryProto);
-            return propertyId != PropertyId.Invalid && IsProcProperty(propertyId.Enum);
-        }
-
-        private static PropertyId GetBuiltInPropertyId(PropertyEntryPrototype propertyEntryProto)
-        {
-            return propertyEntryProto switch
-            {
-                PropertyPickInRangeEntryPrototype pickInRangeProto => pickInRangeProto.Prop,
-                PropertySetEntryPrototype setProto => setProto.Prop,
-                _ => PropertyId.Invalid
-            };
-        }
-
-        private static bool IsProcProperty(PropertyEnum propertyEnum)
-        {
-            return Property.ProcPropertyTypesAll.Contains(propertyEnum) ||
-                propertyEnum == PropertyEnum.ProcChanceOverride ||
-                propertyEnum == PropertyEnum.ProcPowerItemLevel ||
-                propertyEnum == PropertyEnum.ProcPowerItemVariation ||
-                propertyEnum == PropertyEnum.ProcPowerInvStackCount ||
-                propertyEnum == PropertyEnum.ProcPowerRank ||
-                propertyEnum == PropertyEnum.ProcCasterOverride ||
-                propertyEnum == PropertyEnum.ProcTargetOverride;
-        }
-
-        private bool ShouldDisableOmegaTierTriggeredItemActions()
-        {
-            if (_itemSpec == null || _itemSpec.IsValid == false)
-                return false;
-
-            OmegaTierItemTuning tuning = OmegaTierItemTuning.Load();
-            if (tuning?.Enabled != true || tuning.ItemOverrides.Count == 0)
-                return false;
-
-            foreach (OmegaTierItemOverrideTuning itemOverride in tuning.ItemOverrides)
-            {
-                if (itemOverride?.DisableTriggeredItemActions == true &&
-                    itemOverride.Matches(_itemSpec.ItemProtoRef, _itemSpec.RarityProtoRef))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-#endif
 
         private bool ApplyBuiltInPropertyEntry(
             float randomMult,
@@ -2157,8 +2017,6 @@ namespace MHServerEmu.Games.Entities.Items
 
         private void RefreshProcPowerIndexProperties()
         {
-            OmegaTierItemFactory.ApplyConfiguredRuntimeProperties(this);
-
             int itemLevel = Properties[PropertyEnum.ItemLevel];
             float itemVariation = Properties[PropertyEnum.ItemVariation];
             int stackCount = CurrentStackSize;
@@ -2177,8 +2035,6 @@ namespace MHServerEmu.Games.Entities.Items
                 Properties[PropertyEnum.ProcPowerItemVariation, procPowerProtoRef] = itemVariation;
                 Properties[PropertyEnum.ProcPowerInvStackCount, procPowerProtoRef] = stackCount;
             }
-
-            OmegaTierItemFactory.ApplyConfiguredRuntimeProperties(this);
         }
 
         private bool AwardPetTechAffix(AffixPosition affixPos)

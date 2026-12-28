@@ -1106,6 +1106,10 @@ namespace MHServerEmu.Games.Entities.Avatars
                                         if (power.IsMovementPower())
                                             targetPosition -= RegionLocation.Position;
 
+                                        // The press that was waiting is lost here, and the client is not told
+                                        if (IsInPendingActionState(PendingActionState.WaitingForPrevPower) && _pendingAction.PowerProtoRef != powerRef)
+                                            LogRefusedPower("replaced", _pendingAction.PowerProtoRef, result);
+
                                         _pendingAction.SetData(PendingActionState.WaitingForPrevPower, powerRef, settings.TargetEntityId, targetPosition, settings.ItemSourceId);
                                         return result;
                                     }
@@ -2006,8 +2010,24 @@ namespace MHServerEmu.Games.Entities.Avatars
             return true;
         }
 
+        private void LogRefusedPower(string stage, PrototypeId powerProtoRef, PowerUseResult result)
+        {
+            if (Game.CustomGameOptions.LogRefusedPowers == false)
+                return;
+
+            PowerPrototype powerProto = powerProtoRef.As<PowerPrototype>();
+            if (powerProto == null)
+                return;
+
+            Logger.Info($"[RefusedPower] stage={stage} power={powerProtoRef.GetNameFormatted()} reason={result} cooldownLeftMs={GetAbilityCooldownTimeRemaining(powerProto).TotalMilliseconds:0} " +
+                $"active={ActivePowerRef.GetNameFormatted()} endurance={(float)Properties[PropertyEnum.Endurance, ManaType.Type1]:0}/{(float)Properties[PropertyEnum.EnduranceMax, ManaType.Type1]:0} " +
+                $"secondary={(float)Properties[PropertyEnum.SecondaryResource]:0} owner=[{this}]");
+        }
+
         private bool SendActivatePowerFailedMessage(PrototypeId powerProtoRef, PowerUseResult result)
         {
+            LogRefusedPower("refused", powerProtoRef, result);
+
             Player player = GetOwnerOfType<Player>();
             if (!Verify.IsNotNull(player)) return false;
 
@@ -4720,8 +4740,6 @@ namespace MHServerEmu.Games.Entities.Avatars
                 transition.UseTransition(player);
             else if (interactableObject.PrototypeDataRef == ShannaPortalGuideRef)
                 UseShannaPortalGuide(player, interactableObject);
-            else if (OmegaTrialService.TryUseOmegaTrialGuide(player, interactableObject) == false)
-                RiftAccessTeleportService.TryUseRiftAccessTeleporter(player, interactableObject);
 
             interactableObject.OnInteractedWith(this);
 

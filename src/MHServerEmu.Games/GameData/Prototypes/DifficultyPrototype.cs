@@ -75,6 +75,23 @@ namespace MHServerEmu.Games.GameData.Prototypes
     {
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53
         public PrototypeId TuningTable { get; protected set; }
+
+        //---
+
+        /// <summary>
+        /// Returns the tuning table for the given difficulty tier. A table can have its own version for a tier, named after both:
+        /// Difficulty/AgeOfUltron + Tier3Superheroic = Difficulty/AgeOfUltronTier3Superheroic.
+        /// </summary>
+        public PrototypeId GetTuningTable(PrototypeId difficultyTierRef)
+        {
+            if (TuningTable == PrototypeId.Invalid || difficultyTierRef == PrototypeId.Invalid)
+                return TuningTable;
+
+            string tableName = System.IO.Path.ChangeExtension(TuningTable.GetName(), null);
+            string tierName = System.IO.Path.GetFileName(difficultyTierRef.GetName());
+            PrototypeId tierTableRef = GameDatabase.GetPrototypeRefByName(tableName + tierName);
+            return tierTableRef != PrototypeId.Invalid ? tierTableRef : TuningTable;
+        }
 #else
         public PrototypeId DifficultyTable { get; protected set; }
         public int DifficultyIndex { get; protected set; }

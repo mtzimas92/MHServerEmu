@@ -8,7 +8,6 @@ using MHServerEmu.Games.GameData.Calligraphy;
 using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot;
 using MHServerEmu.Games.MythicRifts;
-using MHServerEmu.Games.OmegaTierItems;
 using MHServerEmu.Games.Properties;
 using MHServerEmu.Games.Regions;
 
@@ -211,9 +210,7 @@ namespace MHServerEmu.Games.Entities
                 if (offer?.Enabled != true || offer.HasAnyReward == false || offer.SigilCost <= 0)
                     continue;
 
-                int desiredStockCount = OmegaRaidVendorService.IsOmegaRaidVendor(GetDialogTarget(false))
-                    ? Math.Max(offer.ItemRolls, 1)
-                    : Math.Clamp(Math.Max(offer.ItemRolls * 3, 3), 3, 8);
+                int desiredStockCount = Math.Clamp(Math.Max(offer.ItemRolls * 3, 3), 3, 8);
                 int existingStockCount = CountTrackedMythicRiftCompletionVendorOffer(inventoryList, offer.Id);
                 for (int stockIndex = existingStockCount; stockIndex < desiredStockCount; stockIndex++)
                 {
@@ -260,10 +257,7 @@ namespace MHServerEmu.Games.Entities
 
                 PrototypeId itemProtoRef = stockEntry.RewardItemProtoRef;
                 int itemLevel = Math.Max(stockEntry.ItemLevel, 1);
-                bool useItemFactory = OmegaTierItemFactory.ShouldUseFactory(itemProtoRef, stockEntry.RarityProtoRef);
-                ItemSpec itemSpec = useItemFactory
-                    ? OmegaTierItemFactory.CreateItemSpec(Game, itemProtoRef, stockEntry.RarityProtoRef, LootContext.Vendor, this, itemLevel)
-                    : Game.LootManager.CreateItemSpec(itemProtoRef, LootContext.Vendor, this, itemLevel);
+                ItemSpec itemSpec = Game.LootManager.CreateItemSpec(itemProtoRef, LootContext.Vendor, this, itemLevel, stockEntry.RarityProtoRef);
                 if (itemSpec == null)
                     {
                         return false;

@@ -275,5 +275,12 @@ namespace MHServerEmu.Games.GameData.Prototypes
             int count = properties[PropertyEnum.LootCooldownCount, DataRef];
             return count >= MaxDrops;
         }
+
+        public int GetRemainingDrops(Player player)
+        {
+            UpdateCooldown(player, PrototypeId.Invalid);
+            int count = player.Properties[PropertyEnum.LootCooldownCount, DataRef];
+            return Math.Max(MaxDrops - count, 0);
+        }
     }
 }

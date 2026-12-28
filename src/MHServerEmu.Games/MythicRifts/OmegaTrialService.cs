@@ -19,8 +19,8 @@ namespace MHServerEmu.Games.MythicRifts
 {
     public static class OmegaTrialService
     {
-        private const string SilverSableOmegaTrialGuidePrototypeName = "Entity/Characters/NPCs/SilverSableHelicarrier.prototype";
-        private const string SurturTrialEntryTargetPrototypeName = "Regions/RAIDS/MuspelheimRaid/ConnectionNodes/SurturRaidReduxEntryTargetBase.prototype";
+        private const string OmegaTrialWaypointPrototypeName = "Waypoints/Endgame/Challenges/Custom/OmegaTrialWP.prototype";
+        private const string SurturTrialEntryTargetPrototypeName = "Regions/Custom/OmegaTrial/OmegaTrialEntryTarget.prototype";
         private const string SurturFinalEncounterHotspotPrototypeName = "Entity/Missions/Hotspots/SurturRaidFinalEncTriggerHotspot.prototype";
         private const string LokiPhase1PrototypeName = "Entity/Characters/Bosses/Story/LokiPhase1.prototype";
         private const string LokiPhase2PrototypeName = "Entity/Characters/Bosses/Story/LokiPhase2.prototype";
@@ -53,7 +53,7 @@ namespace MHServerEmu.Games.MythicRifts
         private static readonly PrototypeId OmegaTrialLevelWidgetPrototypeRef = (PrototypeId)7164846210465729875UL;
         private static readonly PrototypeId OmegaTrialQuotaWidgetPrototypeRef = (PrototypeId)1488507445230442250UL;
         private static readonly PrototypeId OmegaTrialTimerWidgetPrototypeRef = (PrototypeId)15369535438503023451UL;
-        private static readonly LocaleStringId SilverSableOmegaTrialFlavorTextRef = (LocaleStringId)18000000000000040200;
+        private static readonly LocaleStringId OmegaTrialFlavorTextRef = (LocaleStringId)18000000000000040200;
         private static readonly LocaleStringId OmegaTrialTitleTextRef = (LocaleStringId)18000000000000040201;
         private static readonly LocaleStringId OmegaTrialDefeatLokiTextRef = (LocaleStringId)18000000000000040202;
         private static readonly LocaleStringId OmegaTrialDefeatSurturTextRef = (LocaleStringId)18000000000000040203;
@@ -155,12 +155,18 @@ namespace MHServerEmu.Games.MythicRifts
             return true;
         }
 
-        public static bool TryUseOmegaTrialGuide(Player player, WorldEntity interactableObject)
+        /// <summary>
+        /// Handles the Omega Trial entry in the Challenges tab. Returns true when the waypoint was ours.
+        /// </summary>
+        public static bool TryHandleOmegaTrialWaypoint(Player player, PrototypeId waypointProtoRef)
         {
-            if (player == null || interactableObject == null || IsSilverSableOmegaTrialGuide(interactableObject) == false)
+            if (player == null || waypointProtoRef == PrototypeId.Invalid)
                 return false;
 
-            UseSilverSableOmegaTrialGuide(player, interactableObject);
+            if (GameDatabase.GetPrototypeName(waypointProtoRef) != OmegaTrialWaypointPrototypeName)
+                return false;
+
+            ShowOmegaTrialDialog(player);
             return true;
         }
 
@@ -273,27 +279,18 @@ namespace MHServerEmu.Games.MythicRifts
             RefreshTrialWidgets(region.UIDataProvider, state, player.Game.CurrentTime);
         }
 
-        private static bool IsSilverSableOmegaTrialGuide(WorldEntity interactableObject)
-        {
-            PrototypeId silverSableRef = GetPrototypeRefByName(SilverSableOmegaTrialGuidePrototypeName);
-            return silverSableRef != PrototypeId.Invalid && interactableObject.PrototypeDataRef == silverSableRef;
-        }
-
-        private static void UseSilverSableOmegaTrialGuide(Player player, WorldEntity silverSable)
+        private static void ShowOmegaTrialDialog(Player player)
         {
             Game game = player.Game;
 
             GameDialogInstance dialog = game.GameDialogManager.CreateInstance(player.DatabaseUniqueId);
-            dialog.OnResponse = OnSilverSableOmegaTrialGuideDialogResponse;
-            dialog.Message.LocaleString = SilverSableOmegaTrialFlavorTextRef;
-            dialog.Options = DialogOptionEnum.WorldClick;
-            dialog.TargetId = silverSable.Id;
-            dialog.InteractorId = player.CurrentAvatar?.Id ?? Entity.InvalidId;
+            dialog.OnResponse = OnOmegaTrialDialogResponse;
+            dialog.Message.LocaleString = OmegaTrialFlavorTextRef;
             dialog.AddButton(GameDialogResultEnum.eGDR_Option1, YesButtonRef, ButtonStyle.SecondaryPositive, false, true);
             dialog.AddButton(GameDialogResultEnum.eGDR_Option2, NoButtonRef, ButtonStyle.SecondaryNegative, false, true);
             game.GameDialogManager.PostDialogToClient(dialog);
 
-            void OnSilverSableOmegaTrialGuideDialogResponse(ulong playerGuid, DialogResponse response)
+            void OnOmegaTrialDialogResponse(ulong playerGuid, DialogResponse response)
             {
                 if (response.ButtonIndex != GameDialogResultEnum.eGDR_Option1)
                     return;

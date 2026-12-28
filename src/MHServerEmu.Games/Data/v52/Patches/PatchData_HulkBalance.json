@@ -1,6 +1,6 @@
 [
   {
-    "Enabled": true,
+    "Enabled": false,
     "Prototype": "Entity/Characters/Avatars/Shipping/Hulk.prototype",
     "Path": "Properties",
     "Description": "Damage Multiplier",

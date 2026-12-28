@@ -117,6 +117,33 @@ namespace MHServerEmu.Commands.Implementations
             return $"Next {modeName} launch set to level {appliedLaunchLevel}. Highest unlocked: {unlockedLevel}. This one-shot selection is consumed after the next successful matching launch.";
         }
 
+        [Command("unlock")]
+        [CommandDescription("Sets the invoking player's highest unlocked Infinite Rift or Omega Training level.")]
+        [CommandUsage("rift unlock [cosmic|gauntlet] [level]")]
+        [CommandUserLevel(AccountUserLevel.Admin)]
+        [CommandInvokerType(CommandInvokerType.Client)]
+        public string Unlock(string[] @params, NetClient client)
+        {
+            PlayerConnection playerConnection = (PlayerConnection)client;
+            Game game = playerConnection?.Game;
+            Player player = playerConnection?.Player;
+            if (game == null || player == null)
+                return "Game or player not found.";
+
+            if (TryParseOptionalModeArguments(@params, out MythicRiftMode mode, out string[] valueArgs, out string modeError) == false)
+                return modeError;
+
+            if (mode == MythicRiftMode.BossGauntlet || valueArgs.Length != 1 || TryParsePositiveInt(valueArgs[0], out int level) == false)
+                return "Usage: rift unlock [cosmic|gauntlet] [level]";
+
+            if (mode == MythicRiftMode.Endless && level > MythicRiftProgression.EndlessCycleLength)
+                return $"{MythicRiftManager.GetModeDisplayName(mode)} levels go from 1 to {MythicRiftProgression.EndlessCycleLength}.";
+
+            int unlockedLevel = game.MythicRiftManager.SetHighestUnlockedRiftLevel(player.DatabaseUniqueId, level, allowDecrease: true, mode: mode);
+            game.MythicRiftManager.UseHighestUnlockedLaunchRiftLevel(player.DatabaseUniqueId, mode);
+            return $"{MythicRiftManager.GetModeDisplayName(mode)}: highest unlocked level is now {unlockedLevel}. The next launch uses it.";
+        }
+
         [Command("abandon")]
         [CommandDescription("Abandons the invoking player's active Rift and returns online participants to the Danger Room hub.")]
         [CommandUsage("rift abandon")]

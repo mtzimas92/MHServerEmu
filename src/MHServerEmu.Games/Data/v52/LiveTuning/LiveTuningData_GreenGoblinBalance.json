@@ -63,10 +63,5 @@
     "Prototype": "Powers/Player/GreenGoblin/PbAoESuperSpin.prototype",
     "Setting": "ePTV_PowerDamagePVE",
     "Value": 1.25
-  },
-  {
-    "Prototype": "Powers/Player/GreenGoblin/FlyingFlamethrowerCDHotspotEffect.prototype",
-    "Setting": "ePTV_PowerDamagePVE",
-    "Value": 1.5
   }
 ]

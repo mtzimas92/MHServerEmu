@@ -1,0 +1,79 @@
+{
+  "waypoints": [
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/GridTestWP.prototype",
+      "target": "Regions/Custom/GridTest/GridTestStartTarget.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/SavageJungleWP.prototype",
+      "target": "Regions/Custom/SavageJungle/SavageJungleStartTarget.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/NewCellTestWP.prototype",
+      "target": "Regions/Custom/NewCellTest/NewCellTestStartTarget.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/BattleworldWP.prototype",
+      "target": "Regions/Custom/Battleworld/BattleworldStartTarget.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/UltronPatrolWP.prototype",
+      "target": "Regions/Custom/UltronPatrol/UltronPatrolStartTarget.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/FimbulwinterWP.prototype",
+      "target": "Regions/Custom/Fimbulwinter/FimbulwinterStartTarget.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/MidtownPatrolOmegaWP.prototype",
+      "target": "Regions/Custom/Panel/MidtownPatrolOmegaTarget.prototype",
+      "difficulty": "Difficulty/Tiers/Tier5Omega1.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/IndustryCityPatrolOmegaWP.prototype",
+      "target": "Regions/EndGame/TierX/PatrolBrooklyn/Targets/DocksPatrolEntryTarget01Cosmic.prototype",
+      "difficulty": "Difficulty/Tiers/Tier5Omega1.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/HightownPatrolOmegaWP.prototype",
+      "target": "Regions/EndGame/TierX/PatrolHightown/ConnectionTargets/WaypointTargets/HightownPatrolWPTargetCosmic.prototype",
+      "difficulty": "Difficulty/Tiers/Tier5Omega1.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/IndustryCityPatrolRegularWP.prototype",
+      "target": "Regions/EndGame/TierX/PatrolBrooklyn/Targets/DocksPatrolEntryTarget01.prototype",
+      "difficulty": null
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/HightownPatrolRegularWP.prototype",
+      "target": "Regions/EndGame/TierX/PatrolHightown/ConnectionTargets/WaypointTargets/HightownPatrolWPTarget.prototype",
+      "difficulty": null
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/FimbulwinterCosmicWP.prototype",
+      "target": "Regions/Custom/Fimbulwinter/FimbulwinterStartTarget.prototype",
+      "difficulty": "Difficulty/Tiers/Tier3Superheroic.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/FimbulwinterOmegaWP.prototype",
+      "target": "Regions/Custom/Fimbulwinter/FimbulwinterStartTarget.prototype",
+      "difficulty": "Difficulty/Tiers/Tier5Omega1.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/MuspelheimRaidOmegaWP.prototype",
+      "target": "Regions/RAIDS/MuspelheimRaid/ConnectionNodes/SurturRaidEntryTargetGreen.prototype",
+      "difficulty": "Difficulty/Tiers/Tier5Omega1.prototype"
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/LimboOmegaWP.prototype",
+      "target": "Regions/EndGame/TierX/Limbo/Targets/LimboEntryTarget.prototype",
+      "difficulty": "Difficulty/Tiers/Tier5Omega1.prototype",
+      "levelBand": true
+    },
+    {
+      "waypoint": "Waypoints/Endgame/Challenges/Custom/PvP1v1WP.prototype",
+      "target": "Metagame/Custom/PvP1v1/LeftBaseTarget.prototype",
+      "difficulty": "Difficulty/Tiers/Tier1Normal.prototype"
+    }
+  ]
+}

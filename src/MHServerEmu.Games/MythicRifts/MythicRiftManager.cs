@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Gazillion;
 using MHServerEmu.Core.Collections;
 using MHServerEmu.Core.Extensions;
@@ -18,13 +19,13 @@ using MHServerEmu.Games.Loot;
 using MHServerEmu.Games.Loot.Specs;
 using MHServerEmu.Games.Missions;
 using MHServerEmu.Games.Navi;
-using MHServerEmu.Games.OmegaTierItems;
 using MHServerEmu.Games.Powers;
 using MHServerEmu.Games.Properties;
 using MHServerEmu.Games.Regions;
 using MHServerEmu.Games.Social.Parties;
 using MHServerEmu.Games.UI;
 using MHServerEmu.Games.UI.Widgets;
+using MHServerEmu.Games.Properties.Evals;
 
 namespace MHServerEmu.Games.MythicRifts
 {
@@ -49,13 +50,11 @@ namespace MHServerEmu.Games.MythicRifts
         private static readonly TimeSpan FailedRunEvacuationDelay = TimeSpan.FromMilliseconds(250);
         private const int RiftBossMinimumCharacterLevel = 63;
         private const int BossGauntletPlayerDeathLimit = 2;
-        private const ulong ChampionCommendationItemPrototypeId = 2852929430040615658;
-        private const int WeeklyChampionCommendationCap = 500;
-        private const string WeeklyChampionCommendationClaimId = "mythic-rift:account:champion-commendations-total";
-        private static readonly (string DisplayName, string PrototypeName)[] WeeklyCommendationChannels =
+        public static readonly (string DisplayName, string PrototypeName)[] WeeklyCommendationChannels =
         {
             ("Hero Commendations", "Loot/Cooldowns/Channels/EyeOfDemonfireChannelCount.prototype"),
-            ("Protector Commendations", "Loot/Cooldowns/Channels/HeartOfDemonfireChannelCount.prototype")
+            ("Protector Commendations", "Loot/Cooldowns/Channels/HeartOfDemonfireChannelCount.prototype"),
+            ("Champion Commendations", "Loot/Cooldowns/Channels/ChampionCommendationChannelCount.prototype")
         };
         private static readonly TimeSpan FailedRunEvacuationRetryDelay = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan BossGauntletFailureRecoveryDelay = TimeSpan.FromMilliseconds(250);
@@ -263,7 +262,6 @@ namespace MHServerEmu.Games.MythicRifts
             _ = MythicRiftFeatureTuning.Load();
             _ = MythicRiftScalingTuning.Load();
             _ = OmegaContentRewardTuning.Load();
-            _ = OmegaTierItemTuning.Load();
             TryReloadContentPool(out _contentPoolLastLoadMessage);
             TryReloadRewardTuning(out _rewardTuningLastLoadMessage);
             TryReloadHazardTuning(out _hazardTuningLastLoadMessage);
@@ -646,10 +644,14 @@ namespace MHServerEmu.Games.MythicRifts
                 claimKeys.Add(BuildLimitedRewardClaimKey(player, avatar, rewardId, claimScope));
             }
 
-            foreach (MythicRiftExtraLootTableTuning entry in tuning.ExtraLootTables)
-                AddClaim(entry?.Id, entry?.ClaimPeriod, entry?.ClaimScope);
-
             const int maximumTestResetLevel = 1000;
+            foreach (MythicRiftExtraLootTableTuning entry in tuning.ExtraLootTables)
+            {
+                int lastLevel = entry?.HasLevelInId == true ? maximumTestResetLevel : 1;
+                for (int level = 1; level <= lastLevel; level++)
+                    AddClaim(entry?.GetClaimId(level), entry?.ClaimPeriod, entry?.ClaimScope);
+            }
+
             foreach (MythicRiftGuaranteedItemTuning entry in tuning.GuaranteedItems)
             {
                 if (entry?.ClaimPerRiftLevel == true)
@@ -680,11 +682,7 @@ namespace MHServerEmu.Games.MythicRifts
                 }
             }
 
-            int removed = claimKeys.Count(player.OmegaContentRewardProgress.RemoveClaim);
-            if (resetAccountClaims && player.OmegaContentRewardProgress.RemoveClaim(WeeklyChampionCommendationClaimId))
-                removed++;
-
-            return removed;
+            return claimKeys.Count(player.OmegaContentRewardProgress.RemoveClaim);
         }
 
         public IReadOnlyList<string> ResetWeeklyCommendationCapsForTesting(Player player)
@@ -709,22 +707,7 @@ namespace MHServerEmu.Games.MythicRifts
                 results.Add($"{displayName}: reset (weekly cap {channelProto.MaxDrops})");
             }
 
-            player.OmegaContentRewardProgress.RemoveClaim(WeeklyChampionCommendationClaimId);
-            results.Add($"Champion Commendations: reset (weekly cap {WeeklyChampionCommendationCap})");
             return results;
-        }
-
-        public bool TryGetWeeklyChampionCommendationProgress(Player player, out int claimed, out int cap)
-        {
-            claimed = 0;
-            cap = WeeklyChampionCommendationCap;
-            if (player == null)
-                return false;
-
-            claimed = player.OmegaContentRewardProgress.GetClaimedAmount(
-                WeeklyChampionCommendationClaimId,
-                GetLimitedRewardPeriod("weekly"));
-            return true;
         }
 
         private void TryResetOmegaTrainingProgressForLeaderboard(Player player)
@@ -1278,9 +1261,6 @@ namespace MHServerEmu.Games.MythicRifts
             if (vendor == null)
                 return false;
 
-            if (OmegaRaidVendorService.IsOmegaRaidVendor(vendor))
-                return true;
-
             return _runByCompletionVendorEntityId.TryGetValue(vendor.Id, out MythicRiftRunState run) &&
                 IsCompletionServiceAvailable(run);
         }
@@ -1353,25 +1333,44 @@ namespace MHServerEmu.Games.MythicRifts
                 return false;
             }
 
+            // An item with a currency price in its data (the Omega uniques) is paid for in that currency, the same one
+            // the client shows on the vendor. Everything else costs Rift Sigils.
+            ItemCostCurrencyPrototype currencyCost = rewardItemProtoRef.As<ItemPrototype>()?.Cost?.Components?.OfType<ItemCostCurrencyPrototype>().FirstOrDefault();
+            PropertyId currencyProp = currencyCost != null ? new(PropertyEnum.Currency, currencyCost.Currency.DataRef) : default;
+            string currencyName = currencyCost != null ? currencyCost.Currency.DataRef.GetNameFormatted() : RiftArtifactVendorCurrencyDisplayName;
+            int Balance() => currencyCost != null ? player.Properties[currencyProp] : GetRiftSigilCount(player);
+
             int cost = GetCompletionArtifactVendorStockCost(offer);
-            int availableCurrency = GetRiftSigilCount(player);
+            if (currencyCost != null)
+            {
+                using var evalContextHandle = EvalContextDataPool.Get(out EvalContextData evalContext);
+                cost = Eval.RunInt(currencyCost.Amount, evalContext);
+            }
+
+            int availableCurrency = Balance();
             if (availableCurrency < cost)
             {
-                result = MythicRiftRewardShopPurchaseResult.Failed($"Not enough {RiftArtifactVendorCurrencyDisplayName}. Required={cost}, available={availableCurrency}.");
+                result = MythicRiftRewardShopPurchaseResult.Failed($"Not enough {currencyName}. Required={cost}, available={availableCurrency}.");
                 return false;
             }
 
             Logger.Info(
-                $"[OmegaRaidVendorPurchase] stage=attempt playerDbId=0x{player.DatabaseUniqueId:X} " +
+                $"[RiftShopPurchase] stage=attempt playerDbId=0x{player.DatabaseUniqueId:X} " +
                 $"offer={offer.Id} item={rewardItemProtoRef.GetNameFormatted()} cost={cost} availableBefore={availableCurrency}");
 
-            if (SpendRiftSigils(player, cost) == false)
+            bool spent = true;
+            if (currencyCost != null)
+                player.Properties.AdjustProperty(-cost, currencyProp);
+            else
+                spent = SpendRiftSigils(player, cost);
+
+            if (spent == false)
             {
                 Logger.Warn(
-                    $"[OmegaRaidVendorPurchase] stage=currency-spend-failed playerDbId=0x{player.DatabaseUniqueId:X} " +
+                    $"[RiftShopPurchase] stage=currency-spend-failed playerDbId=0x{player.DatabaseUniqueId:X} " +
                     $"offer={offer.Id} item={rewardItemProtoRef.GetNameFormatted()} cost={cost} availableBefore={availableCurrency} " +
-                    $"availableAfter={GetRiftSigilCount(player)}");
-                result = MythicRiftRewardShopPurchaseResult.Failed($"Failed to spend {RiftArtifactVendorCurrencyDisplayName} for offer {offer.Id}.");
+                    $"availableAfter={Balance()}");
+                result = MythicRiftRewardShopPurchaseResult.Failed($"Failed to spend {currencyName} for offer {offer.Id}.");
                 return false;
             }
 
@@ -1394,23 +1393,27 @@ namespace MHServerEmu.Games.MythicRifts
 
             if (delivered == false)
             {
-                bool refunded = RefundRiftSigils(player, cost);
-                int currencyAfterFailure = GetRiftSigilCount(player);
+                bool refunded = true;
+                if (currencyCost != null)
+                    player.Properties.AdjustProperty(cost, currencyProp);
+                else
+                    refunded = RefundRiftSigils(player, cost);
+                int currencyAfterFailure = Balance();
                 Logger.Warn(
-                    $"[OmegaRaidVendorPurchase] stage=delivery-failed playerDbId=0x{player.DatabaseUniqueId:X} " +
+                    $"[RiftShopPurchase] stage=delivery-failed playerDbId=0x{player.DatabaseUniqueId:X} " +
                     $"offer={offer.Id} item={rewardItemProtoRef.GetNameFormatted()} cost={cost} delivery={offer.Delivery} " +
                     $"refunded={refunded} availableAfter={currencyAfterFailure}");
 
                 string refundMessage = refunded
-                    ? $"The item could not be delivered. Your {cost} {RiftArtifactVendorCurrencyDisplayName} were refunded."
-                    : $"The item could not be delivered and the automatic {RiftArtifactVendorCurrencyDisplayName} refund failed. Contact an administrator.";
+                    ? $"The item could not be delivered. Your {cost} {currencyName} were refunded."
+                    : $"The item could not be delivered and the automatic {currencyName} refund failed. Contact an administrator.";
                 result = MythicRiftRewardShopPurchaseResult.Failed(refundMessage);
                 return false;
             }
 
-            int remainingCurrency = GetRiftSigilCount(player);
+            int remainingCurrency = Balance();
             Logger.Info(
-                $"[OmegaRaidVendorPurchase] stage=success playerDbId=0x{player.DatabaseUniqueId:X} " +
+                $"[RiftShopPurchase] stage=success playerDbId=0x{player.DatabaseUniqueId:X} " +
                 $"offer={offer.Id} item={rewardItemProtoRef.GetNameFormatted()} cost={cost} delivery={offer.Delivery} " +
                 $"availableAfter={remainingCurrency}");
             result = new()
@@ -1431,9 +1434,8 @@ namespace MHServerEmu.Games.MythicRifts
 
         public IReadOnlyList<MythicRiftRewardShopOfferTuning> GetRewardShopOffers(WorldEntity vendor)
         {
-            string vendorKey = OmegaRaidVendorService.IsOmegaRaidVendor(vendor) ? "omegaRaid" : "rift";
             MythicRiftRewardTuning tuning = _rewardTuning ?? MythicRiftRewardTuning.CreateDefault();
-            return tuning.GetRewardShopOffers(vendorKey);
+            return tuning.GetRewardShopOffers("rift");
         }
 
         private MythicRiftRewardShopOfferTuning GetRewardShopOffer(WorldEntity vendor, string offerId)
@@ -1442,8 +1444,7 @@ namespace MHServerEmu.Games.MythicRifts
                 return null;
 
             MythicRiftRewardTuning tuning = _rewardTuning ?? MythicRiftRewardTuning.CreateDefault();
-            string vendorKey = OmegaRaidVendorService.IsOmegaRaidVendor(vendor) ? "omegaRaid" : "rift";
-            return tuning.GetRewardShopOffer(vendorKey, offerId);
+            return tuning.GetRewardShopOffer("rift", offerId);
         }
 
         public bool TryResolveRewardShopOfferVendorStockItemPrototype(MythicRiftRewardShopOfferTuning offer, out PrototypeId itemProtoRef)
@@ -1886,7 +1887,6 @@ namespace MHServerEmu.Games.MythicRifts
                     }
 
                     bool grantedAny = false;
-                    int grantedRolls = 0;
                     bool sharedChancePassed = extraLootTable.RollChanceOnce == false ||
                         (extraLootTable.ChancePercent > 0f &&
                          (extraLootTable.ChancePercent >= 100f || Game.Random.NextFloat() * 100f < extraLootTable.ChancePercent));
@@ -1907,7 +1907,19 @@ namespace MHServerEmu.Games.MythicRifts
                             chestRewards.Add(PendingRewardDrop.CreateLootTable(
                                 extraLootTable.LootTableProtoRef,
                                 extraLootTable.ItemLevel,
-                                extraLootTable.Id));
+                                extraLootTable.Id,
+                                extraLootTable.Guaranteed));
+                        }
+                        else if (extraLootTable.Guaranteed)
+                        {
+                            Vector3? dropPosition = groundLootPositionOverride;
+                            if (UsesFixedRewardRoom(runState) && MythicRiftRewardTuning.IsGroundDelivery(extraLootTable.Delivery))
+                                dropPosition = GetFixedRewardDropPosition(runState, rewardRecipientIndex, rewardRecipientCount, guaranteedGroundDropIndex++);
+
+                            using var guaranteedSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings guaranteedSettings);
+                            guaranteedSettings.Initialize(LootContext.Drop, player, avatar, dropPosition);
+                            if (GrantGuaranteedLootTable(extraLootTable.LootTableProtoRef, guaranteedSettings, extraLootTable.Delivery) == false)
+                                continue;
                         }
                         else
                         {
@@ -1915,7 +1927,6 @@ namespace MHServerEmu.Games.MythicRifts
                         }
 
                         grantedAny = true;
-                        grantedRolls++;
                     }
 
                     if (grantedAny)
@@ -1934,7 +1945,7 @@ namespace MHServerEmu.Games.MythicRifts
                         continue;
                     }
 
-                    int quantity = GetCappedGuaranteedRewardQuantity(player, guaranteedItem);
+                    int quantity = Math.Max(guaranteedItem.Quantity, 0);
                     if (quantity <= 0)
                         continue;
 
@@ -1962,7 +1973,6 @@ namespace MHServerEmu.Games.MythicRifts
                             chestRewards);
                     }
 
-                    RecordChampionCommendationsGranted(player, guaranteedItem, quantity);
                     MarkLimitedRewardClaimed(player, avatar, guaranteedItem);
                 }
 
@@ -2038,6 +2048,23 @@ namespace MHServerEmu.Games.MythicRifts
             }
         }
 
+        /// <summary>
+        /// Rolls a fixed reward table. Returns <see langword="false"/> if nothing was granted, e.g. because of a weekly cap in the data.
+        /// </summary>
+        public bool GrantGuaranteedLootTable(PrototypeId lootTableProtoRef, LootInputSettings inputSettings, string delivery)
+        {
+            inputSettings.LootRollSettings.IsGuaranteedReward = true;
+
+            using var lootResultSummaryHandle = LootResultSummaryPool.Get(out LootResultSummary lootResultSummary);
+            Game.LootManager.RollLootTable(lootTableProtoRef, inputSettings, lootResultSummary);
+            if (lootResultSummary.HasAnyResult == false)
+                return false;
+
+            return MythicRiftRewardTuning.IsGroundDelivery(delivery)
+                ? Game.LootManager.SpawnLootFromSummary(lootResultSummary, inputSettings)
+                : Game.LootManager.GiveLootFromSummary(lootResultSummary, inputSettings.Player, PrototypeId.Invalid);
+        }
+
         private bool GrantRewardItem(
             MythicRiftRewardGuaranteedItem guaranteedItem,
             Player player,
@@ -2087,13 +2114,11 @@ namespace MHServerEmu.Games.MythicRifts
                 return false;
 
             bool hasForcedRarity = guaranteedItem.RarityProtoRef != PrototypeId.Invalid;
-            bool useItemFactory = OmegaTierItemFactory.ShouldUseFactory(itemProtoRef, guaranteedItem.RarityProtoRef);
-            if (candidateItemSpec != null || itemLevel > 1 || hasForcedRarity || useItemFactory || stackCount > 1)
+            if (candidateItemSpec != null || itemLevel > 1 || hasForcedRarity || stackCount > 1)
             {
                 int resolvedItemLevel = Math.Max(itemLevel, 1);
-                ItemSpec itemSpec = candidateItemSpec ?? (hasForcedRarity || useItemFactory
-                    ? OmegaTierItemFactory.CreateItemSpec(Game, itemProtoRef, guaranteedItem.RarityProtoRef, LootContext.Drop, player, resolvedItemLevel)
-                    : Game.LootManager.CreateItemSpec(itemProtoRef, LootContext.Drop, player, resolvedItemLevel));
+                ItemSpec itemSpec = candidateItemSpec ??
+                    Game.LootManager.CreateItemSpec(itemProtoRef, LootContext.Drop, player, resolvedItemLevel, guaranteedItem.RarityProtoRef);
                 if (itemSpec == null)
                 {
                     return false;
@@ -2207,18 +2232,8 @@ namespace MHServerEmu.Games.MythicRifts
                 if (RewardPoolItemMatchesAllowedEquipmentSlots(candidateProto, allowedEquipmentSlots, avatarProto, requestedSlot) == false)
                     continue;
 
-                bool hasForcedRarity = guaranteedItem.RarityProtoRef != PrototypeId.Invalid;
-                bool useItemFactory = OmegaTierItemFactory.ShouldUseFactory(candidateRef, guaranteedItem.RarityProtoRef);
-                ItemSpec itemSpec = hasForcedRarity || useItemFactory
-                    ? OmegaTierItemFactory.CreateItemSpec(
-                        Game,
-                        candidateRef,
-                        guaranteedItem.RarityProtoRef,
-                        LootContext.Drop,
-                        player,
-                        resolvedItemLevel,
-                        allowForcedRarityOutsideDropRestrictions: true)
-                    : Game.LootManager.CreateItemSpec(candidateRef, LootContext.Drop, player, resolvedItemLevel);
+                ItemSpec itemSpec = Game.LootManager.CreateItemSpec(candidateRef, LootContext.Drop, player, resolvedItemLevel,
+                    guaranteedItem.RarityProtoRef, allowAnyRarity: true);
                 if (itemSpec == null)
                     continue;
 
@@ -2406,6 +2421,12 @@ namespace MHServerEmu.Games.MythicRifts
                     {
                         using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
                         inputSettings.Initialize(LootContext.Drop, player, sourceEntity ?? avatar, positionOverride);
+                        if (rewardDrop.Guaranteed)
+                        {
+                            GrantGuaranteedLootTable(rewardDrop.LootTableProtoRef, inputSettings, "ground");
+                            continue;
+                        }
+
                         GrantRewardLootTable(rewardDrop.LootTableProtoRef, inputSettings, "ground", ref groundRecipientId, rewardDrop.ItemLevel);
                         continue;
                     }
@@ -2496,8 +2517,25 @@ namespace MHServerEmu.Games.MythicRifts
                 }
 
                 MythicRiftRewardOutcome rewardOutcome = ResolveRewardOutcome(runState);
-                if (rewardOutcome?.GuaranteedItems == null)
+                if (rewardOutcome == null)
                     continue;
+
+                foreach (MythicRiftRewardExtraLootTable table in rewardOutcome.ExtraLootTables)
+                {
+                    if (table.Guaranteed == false)
+                        continue;
+
+                    using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
+                    inputSettings.Initialize(LootContext.Drop, player, avatar, avatar.RegionLocation.Position);
+                    inputSettings.LootRollSettings.IsGuaranteedReward = true;
+                    using var lootResultSummaryHandle = LootResultSummaryPool.Get(out LootResultSummary lootResultSummary);
+                    Game.LootManager.RollLootTable(table.LootTableProtoRef, inputSettings, lootResultSummary);
+                    if (lootResultSummary.ItemSpecs.Any(itemSpec => itemSpec.RarityProtoRef == omegaRarityProtoRef) &&
+                        Game.LootManager.SpawnLootFromSummary(lootResultSummary, inputSettings))
+                    {
+                        droppedCount += lootResultSummary.ItemSpecs.Count;
+                    }
+                }
 
                 foreach (MythicRiftRewardGuaranteedItem item in rewardOutcome.GuaranteedItems)
                 {
@@ -2846,6 +2884,7 @@ namespace MHServerEmu.Games.MythicRifts
         public void Update(TimeSpan currentTime)
         {
             MythicRiftPartyTeleportQueue.Process(Game);
+            AdoptHandedOffRuns();
 
             List<ulong> runsToRemove = null;
 
@@ -3007,6 +3046,57 @@ namespace MHServerEmu.Games.MythicRifts
 
             _contentPool.Add(content);
             _contentById[content.Id] = content;
+        }
+
+        // Rift maps are private, so they open in the player's own game instance. A run requested from a public hub
+        // (a shared instance) has to move there, or the player arrives on a plain map.
+        private sealed record RunHandoff(MythicRiftRunConfig Config, ulong[] Participants, ulong SourceGameId, DateTime Expires);
+        private static readonly ConcurrentDictionary<ulong, RunHandoff> PendingRunHandoffs = new();
+
+        public void HandOffPendingRun(MythicRiftRunState runState, ulong playerDbId)
+        {
+            if (runState == null || runState.Status != MythicRiftRunStatus.Pending || playerDbId == 0)
+                return;
+
+            PendingRunHandoffs[playerDbId] = new(runState.Config, runState.ParticipantPlayerDbIds.ToArray(), Game.Id, DateTime.UtcNow.AddMinutes(2));
+            _activeRuns.Remove(runState.Config.RunId);
+            RemoveRunIndexes(runState);
+        }
+
+        private void AdoptHandedOffRuns()
+        {
+            if (PendingRunHandoffs.IsEmpty)
+                return;
+
+            foreach (var (playerDbId, handoff) in PendingRunHandoffs)
+            {
+                if (DateTime.UtcNow > handoff.Expires)
+                {
+                    PendingRunHandoffs.TryRemove(playerDbId, out _);
+                    continue;
+                }
+
+                if (handoff.SourceGameId == Game.Id)
+                    continue;
+
+                Region region = Game.EntityManager.GetEntityByDbGuid<Player>(playerDbId)?.GetRegion();
+                if (region == null || IsMatchingRunRegion(region, CreateRunState(handoff.Config)) == false)
+                    continue;
+
+                if (PendingRunHandoffs.TryRemove(playerDbId, out _) == false)
+                    continue;
+
+                handoff.Config.RunId = _nextRunId++;
+                MythicRiftRunState runState = RegisterRun(handoff.Config);
+                if (runState == null)
+                    continue;
+
+                RegisterInitialParticipants(runState, handoff.Participants);
+                foreach (ulong participantDbId in handoff.Participants)
+                    runState.MarkParticipantAdmitted(participantDbId);
+                runState.FinalizeAdmission();
+                Logger.Info($"[RiftHandoff] run={handoff.Config.RunId} region={region.PrototypeDataRef.GetNameFormatted()} game=0x{Game.Id:X}");
+            }
         }
 
         private MythicRiftRunState RegisterRun(MythicRiftRunConfig config)
@@ -5438,21 +5528,25 @@ namespace MHServerEmu.Games.MythicRifts
                 PrototypeId lootTableProtoRef = ResolvePrototype(lootTablePrototype);
                 if (lootTableProtoRef == PrototypeId.Invalid || lootTableProtoRef.As<LootTablePrototype>() == null)
                 {
+                    Logger.Warn($"ResolveExtraRewardLootTables(): reward '{entry.Id}' has no loot table '{lootTablePrototype}'. Is patch.sip installed?");
                     continue;
                 }
 
                 resolvedTables.Add(new()
                 {
-                    Id = entry.Id,
+                    Id = entry.GetClaimId(MythicRiftRewardTuning.GetRewardRiftLevel(runState)),
                     LootTableProtoRef = lootTableProtoRef,
                     Rolls = Math.Max(entry.Rolls, 1),
                     ChancePercent = entry.ChancePercent,
                     RollChanceOnce = entry.RollChanceOnce,
                     ItemLevel = entry.ItemLevel,
+                    Guaranteed = entry.Guaranteed,
                     Delivery = MythicRiftRewardTuning.NormalizeDelivery(entry.Delivery),
                     ClaimPeriod = entry.ClaimPeriod,
                     ClaimScope = entry.ClaimScope,
-                    RewardWave = entry.MinWave
+                    RewardWave = entry.Waves.Count > 0
+                        ? MythicRiftRewardTuning.GetRewardWaveNumber(runState)
+                        : entry.MinWave
                 });
             }
 
@@ -5730,28 +5824,6 @@ namespace MHServerEmu.Games.MythicRifts
             string key = BuildLimitedRewardClaimKey(player, avatar, rewardId, claimScope);
             long period = GetLimitedRewardPeriod(claimPeriod);
             return player.OmegaContentRewardProgress.GetClaimedAmount(key, period) == 0;
-        }
-
-        private static int GetCappedGuaranteedRewardQuantity(Player player, MythicRiftRewardGuaranteedItem reward)
-        {
-            int quantity = Math.Max(reward?.Quantity ?? 0, 0);
-            if (player == null || reward?.ItemProtoRef != (PrototypeId)ChampionCommendationItemPrototypeId)
-                return quantity;
-
-            long period = GetLimitedRewardPeriod("weekly");
-            int claimed = player.OmegaContentRewardProgress.GetClaimedAmount(WeeklyChampionCommendationClaimId, period);
-            return Math.Min(quantity, Math.Max(WeeklyChampionCommendationCap - claimed, 0));
-        }
-
-        private static void RecordChampionCommendationsGranted(Player player, MythicRiftRewardGuaranteedItem reward, int quantity)
-        {
-            if (player == null || quantity <= 0 || reward?.ItemProtoRef != (PrototypeId)ChampionCommendationItemPrototypeId)
-                return;
-
-            player.OmegaContentRewardProgress.AddClaimedAmount(
-                WeeklyChampionCommendationClaimId,
-                GetLimitedRewardPeriod("weekly"),
-                quantity);
         }
 
         private void MarkLimitedRewardClaimed(Player player, Avatar avatar, string rewardId, string claimPeriod, string claimScope)
@@ -9908,15 +9980,17 @@ namespace MHServerEmu.Games.MythicRifts
             public PrototypeId LootTableProtoRef { get; private init; } = PrototypeId.Invalid;
             public int ItemLevel { get; private init; }
             public string Id { get; private init; }
+            public bool Guaranteed { get; private init; }
             public MythicRiftRewardGuaranteedItem GuaranteedItem { get; private init; }
 
-            public static PendingRewardDrop CreateLootTable(PrototypeId lootTableProtoRef, int itemLevel, string id)
+            public static PendingRewardDrop CreateLootTable(PrototypeId lootTableProtoRef, int itemLevel, string id, bool guaranteed = false)
             {
                 return new()
                 {
                     LootTableProtoRef = lootTableProtoRef,
                     ItemLevel = itemLevel,
-                    Id = id
+                    Id = id,
+                    Guaranteed = guaranteed
                 };
             }
 

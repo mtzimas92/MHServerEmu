@@ -8,7 +8,6 @@ using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot;
 using MHServerEmu.Games.Loot.Specs;
 using MHServerEmu.Games.Missions;
-using MHServerEmu.Games.OmegaTierItems;
 using MHServerEmu.Games.Regions;
 
 namespace MHServerEmu.Games.MythicRifts
@@ -16,10 +15,6 @@ namespace MHServerEmu.Games.MythicRifts
     public static class OmegaContentRewardService
     {
         private static readonly Logger Logger = LogManager.CreateLogger();
-        private const ulong ChampionCommendationItemPrototypeId = 2852929430040615658;
-        private const ulong ProtectorCommendationItemPrototypeId = 810646464305634596;
-        private const int WeeklyChampionCommendationCap = 500;
-        private const string WeeklyChampionCommendationClaimId = "mythic-rift:account:champion-commendations-total";
         private static readonly ConcurrentDictionary<(ulong PlayerDbId, PrototypeId MissionRef), long> RecentDeathGrants = new();
         private const long RecentDeathGrantWindowMs = 10 * 60 * 1000;
         private static readonly OmegaContentRewardTuning Tuning = OmegaContentRewardTuning.Load();
@@ -148,92 +143,40 @@ namespace MHServerEmu.Games.MythicRifts
         {
             foreach (OmegaContentRewardEntryTuning reward in activity.Rewards)
             {
-                if (reward?.Enabled != true || reward.Quantity <= 0)
-                    continue;
-                float chanceRoll = player.Game.Random.NextFloat() * 100f;
-                if (chanceRoll >= reward.ChancePercent)
+                if (reward?.Enabled != true)
                     continue;
 
+                if (reward.LootTablePrototypeRef == PrototypeId.Invalid)
+                {
+                    Logger.Warn($"Missing raid reward loot table (is patch.sip installed?): activity={activity.Id} reward={reward.Id} table={reward.LootTablePrototype}");
+                    continue;
+                }
+
+                bool isWeekly = string.IsNullOrEmpty(reward.Period) == false;
                 long periodMarker = GetPeriodMarker(reward.Period);
-                int quantity = reward.Quantity;
-                if (reward.PeriodLimit > 0)
-                {
-                    int claimed = player.OmegaContentRewardProgress.GetClaimedAmount(reward.Id, periodMarker);
-                    quantity = Math.Min(quantity, Math.Max(reward.PeriodLimit - claimed, 0));
-                    if (quantity <= 0)
-                        continue;
-                }
+                if (isWeekly && player.OmegaContentRewardProgress.GetClaimedAmount(reward.Id, periodMarker) > 0)
+                    continue;
 
-                PrototypeId itemRef = reward.ItemPrototypeRef;
-                if (itemRef == PrototypeId.Invalid)
+                if (GiveLootTable(player, reward.LootTablePrototypeRef, reward.DropAtPlayer ? player.CurrentAvatar : rewardSource) == false)
                 {
-                    Logger.Warn($"Invalid Omega content reward item: activity={activity.Id} reward={reward.Id} runtimeId={reward.ItemPrototypeRuntimeId} prototype={reward.ItemPrototype}");
+                    // Tables with only chance drops are often empty
+                    if (isWeekly)
+                        Logger.Info($"Weekly raid reward gave nothing (weekly cap reached?): playerDbId=0x{player.DatabaseUniqueId:X} activity={activity.Id} reward={reward.Id}");
                     continue;
                 }
 
-                long championPeriodMarker = 0;
-                if (itemRef == (PrototypeId)ChampionCommendationItemPrototypeId)
-                {
-                    championPeriodMarker = GetPeriodMarker("weekly");
-                    int weeklyClaimed = player.OmegaContentRewardProgress.GetClaimedAmount(WeeklyChampionCommendationClaimId, championPeriodMarker);
-                    quantity = Math.Min(quantity, Math.Max(WeeklyChampionCommendationCap - weeklyClaimed, 0));
-                    if (quantity <= 0)
-                        continue;
-                }
-
-                WorldEntity deliverySource = rewardSource;
-                if (string.Equals(activity.Id, "cosmic-axis", StringComparison.OrdinalIgnoreCase) &&
-                    (itemRef == (PrototypeId)ChampionCommendationItemPrototypeId ||
-                     itemRef == (PrototypeId)ProtectorCommendationItemPrototypeId))
-                {
-                    deliverySource = player.CurrentAvatar;
-                }
-
-                if (GiveStackedItem(player, itemRef, reward.ItemRarityPrototypeRef, quantity, reward.ItemLevel, deliverySource) == false)
-                {
-                    Logger.Warn($"Failed to deliver Omega content reward: playerDbId=0x{player.DatabaseUniqueId:X} activity={activity.Id} reward={reward.Id} item={itemRef.GetNameFormatted()} quantity={quantity} itemLevel={reward.ItemLevel}");
-                    continue;
-                }
-
-                if (reward.PeriodLimit > 0)
-                    player.OmegaContentRewardProgress.AddClaimedAmount(reward.Id, periodMarker, quantity);
-
-                if (championPeriodMarker != 0)
-                    player.OmegaContentRewardProgress.AddClaimedAmount(WeeklyChampionCommendationClaimId, championPeriodMarker, quantity);
-
+                if (isWeekly)
+                    player.OmegaContentRewardProgress.AddClaimedAmount(reward.Id, periodMarker, 1);
             }
         }
 
-        private static bool GiveStackedItem(Player player, PrototypeId itemRef, PrototypeId rarityRef, int quantity, int itemLevel, WorldEntity rewardSource)
+        private static bool GiveLootTable(Player player, PrototypeId lootTableRef, WorldEntity rewardSource)
         {
-            ItemPrototype itemProto = GameDatabase.GetPrototype<ItemPrototype>(itemRef);
-            if (itemProto == null)
-                return false;
+            bool onGround = rewardSource?.IsInWorld == true && player.CurrentAvatar?.Region == rewardSource.Region;
 
-            int maxStack = Math.Max(itemProto.StackSettings?.MaxStacks ?? 1, 1);
-            using var summaryHandle = LootResultSummaryPool.Get(out LootResultSummary summary);
-            int remaining = quantity;
-            while (remaining > 0)
-            {
-                ItemSpec itemSpec = OmegaTierItemFactory.ShouldUseFactory(itemRef, rarityRef)
-                    ? OmegaTierItemFactory.CreateItemSpec(player.Game, itemRef, rarityRef, LootContext.Drop, player, itemLevel)
-                    : player.Game.LootManager.CreateItemSpec(itemRef, LootContext.Drop, player, itemLevel);
-                if (itemSpec == null)
-                    return false;
-
-                itemSpec.StackCount = Math.Min(remaining, maxStack);
-                remaining -= itemSpec.StackCount;
-                summary.Add(new LootResult(itemSpec));
-            }
-
-            if (rewardSource?.IsInWorld == true && player.CurrentAvatar?.Region == rewardSource.Region)
-            {
-                using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
-                inputSettings.Initialize(LootContext.Drop, player, rewardSource, Math.Max(itemLevel, 1));
-                return player.Game.LootManager.SpawnLootFromSummary(summary, inputSettings);
-            }
-
-            return player.Game.LootManager.GiveLootFromSummary(summary, player, PrototypeId.Invalid);
+            using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
+            inputSettings.Initialize(LootContext.Drop, player, onGround ? rewardSource : player.CurrentAvatar);
+            return player.Game.MythicRiftManager.GrantGuaranteedLootTable(lootTableRef, inputSettings, onGround ? "ground" : "inventory");
         }
 
         private static long GetPeriodMarker(string period)

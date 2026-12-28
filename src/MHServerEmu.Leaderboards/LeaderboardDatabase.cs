@@ -67,6 +67,9 @@ namespace MHServerEmu.Leaderboards
             if (noTables)
                 GenerateTables(schedulePath);
 
+            // Leaderboards that come with custom content are created and switched on automatically
+            EnsureCustomLeaderboards(schedulePath, noTables);
+
             // Load and cache player names (remove/disable this if the number of accounts gets out of hand)
             if (IDBManager.Instance.GetPlayerNames(_playerNames))
                 Logger.Info($"Loaded and cached {_playerNames.Count} player names");
@@ -87,6 +90,70 @@ namespace MHServerEmu.Leaderboards
 
             Logger.Info($"Initialized {_leaderboards.Count} leaderboards in {stopwatch.ElapsedMilliseconds} ms");
             return true;
+        }
+
+        /// <summary>
+        /// Creates records for the leaderboards listed in Data/Game/CustomRegions/CustomLeaderboards.json and enables
+        /// them in the schedule the first time they appear. Later changes to the schedule are left alone.
+        /// </summary>
+        private void EnsureCustomLeaderboards(string schedulePath, bool noTables)
+        {
+            string listPath = Path.Combine(FileHelper.DataDirectory, "Game", "CustomRegions", "CustomLeaderboards.json");
+            if (File.Exists(listPath) == false)
+                return;
+
+            CustomLeaderboardList list = FileHelper.DeserializeJson<CustomLeaderboardList>(listPath);
+            if (list?.leaderboards == null)
+                return;
+
+            HashSet<long> existing = DBManager.GetLeaderboards().Select(lb => lb.LeaderboardId).ToHashSet();
+            List<LeaderboardScheduler> schedule = null;
+
+            DateTime currentYear = new(DateTime.Now.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            long startTime = Clock.DateTimeToTimestamp(currentYear);
+
+            foreach (string name in list.leaderboards)
+            {
+                PrototypeId dataRef = GameDatabase.GetPrototypeRefByName(name);
+                if (Verify.IsTrue(dataRef != PrototypeId.Invalid, $"Unknown custom leaderboard {name}") == false)
+                    continue;
+
+                PrototypeGuid leaderboardId = GameDatabase.GetPrototypeGuid(dataRef);
+                bool isNew = existing.Contains((long)leaderboardId) == false;
+
+                // A freshly generated database already has the record, but disabled
+                if (isNew == false && noTables == false)
+                    continue;
+
+                if (isNew)
+                {
+                    if (BuildDatabaseRecord(dataRef, startTime, out DBLeaderboard dbLeaderboard, out DBLeaderboardInstance dbInstance) == false)
+                        continue;
+
+                    DBManager.InsertLeaderboards(new List<DBLeaderboard> { dbLeaderboard });
+                    DBManager.UpdateOrInsertInstances(new List<DBLeaderboardInstance> { dbInstance });
+                }
+
+                schedule ??= FileHelper.DeserializeJson<LeaderboardScheduler[]>(schedulePath, LeaderboardScheduler.JsonSerializerOptions).ToList();
+
+                LeaderboardScheduler scheduler = schedule.FirstOrDefault(entry => entry.LeaderboardId == leaderboardId);
+                if (scheduler == null)
+                {
+                    DBLeaderboard record = DBManager.GetLeaderboards().First(lb => lb.LeaderboardId == (long)leaderboardId);
+                    schedule.Add(scheduler = new(record));
+                }
+
+                scheduler.IsEnabled = true;
+                Logger.Info($"Enabled custom leaderboard {name}");
+            }
+
+            if (schedule != null)
+                File.WriteAllText(schedulePath, JsonSerializer.Serialize(schedule, LeaderboardScheduler.JsonSerializerOptions));
+        }
+
+        private class CustomLeaderboardList
+        {
+            public string[] leaderboards { get; set; }
         }
 
         /// <summary>

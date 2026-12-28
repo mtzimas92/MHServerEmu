@@ -5,6 +5,7 @@ using MHServerEmu.DatabaseAccess.Models;
 using MHServerEmu.Games.Common;
 using MHServerEmu.Games.Entities.Avatars;
 using MHServerEmu.Games.Entities.Inventories;
+using MHServerEmu.Games.Entities.Items;
 using MHServerEmu.Games.GameData;
 
 namespace MHServerEmu.Games.Entities.Persistence
@@ -167,6 +168,9 @@ namespace MHServerEmu.Games.Entities.Persistence
                 PrototypeId entityProtoRef = GameDatabase.GetDataRefByPrototypeGuid((PrototypeGuid)dbEntity.EntityProtoGuid);
                 if (!Verify.IsTrue(entityProtoRef != PrototypeId.Invalid, LoggingLevel.Error, $"Failed to retrieve entity proto ref for guid {dbEntity.EntityProtoGuid}"))
                     continue;
+
+                // Old Omega uniques become the dedicated items from patch.sip
+                entityProtoRef = OmegaUniqueConversion.GetConvertedPrototype(entityProtoRef, dbEntity.ArchiveData);
 
                 using var settingsHandle = EntitySettingsPool.Get(out EntitySettings settings);
                 settings.DbGuid = (ulong)dbEntity.DbGuid;

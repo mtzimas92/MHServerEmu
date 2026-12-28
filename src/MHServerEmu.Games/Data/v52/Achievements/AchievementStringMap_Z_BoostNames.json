@@ -1,0 +1,458 @@
+{
+  "18000000000000097001": {
+    "en_us": "A.R.M.O.R. Intel: Crossbones"
+  },
+  "18000000000000097002": {
+    "en_us": "A.R.M.O.R. Intel: Doctor Doom"
+  },
+  "18000000000000097003": {
+    "en_us": "A.R.M.O.R. Intel: Doctor Octopus"
+  },
+  "18000000000000097004": {
+    "en_us": "A.R.M.O.R. Intel: General Kl'rt"
+  },
+  "18000000000000097005": {
+    "en_us": "A.R.M.O.R. Intel: Juggernaut"
+  },
+  "18000000000000097006": {
+    "en_us": "A.R.M.O.R. Intel: Kingpin"
+  },
+  "18000000000000097007": {
+    "en_us": "A.R.M.O.R. Intel: Kurse"
+  },
+  "18000000000000097008": {
+    "en_us": "A.R.M.O.R. Intel: MODOK"
+  },
+  "18000000000000097009": {
+    "en_us": "A.R.M.O.R. Intel: Magneto"
+  },
+  "18000000000000097010": {
+    "en_us": "A.R.M.O.R. Intel: Man-Ape"
+  },
+  "18000000000000097011": {
+    "en_us": "A.R.M.O.R. Intel: Mandarin"
+  },
+  "18000000000000097012": {
+    "en_us": "A.R.M.O.R. Intel: Mister Hyde"
+  },
+  "18000000000000097013": {
+    "en_us": "A.R.M.O.R. Intel: Mister Sinister"
+  },
+  "18000000000000097014": {
+    "en_us": "A.R.M.O.R. Intel: Red Skull"
+  },
+  "18000000000000097015": {
+    "en_us": "A.R.M.O.R. Intel: Shocker"
+  },
+  "18000000000000097016": {
+    "en_us": "A.R.M.O.R. Intel: Taskmaster"
+  },
+  "18000000000000097017": {
+    "en_us": "A.R.M.O.R. Intel: The Hood"
+  },
+  "18000000000000097018": {
+    "en_us": "A.R.M.O.R. Intel: Ultron"
+  },
+  "18000000000000097019": {
+    "en_us": "A.R.M.O.R. Intel: Vulture"
+  },
+  "18000000000000097020": {
+    "en_us": "Adamantium Plating Guide"
+  },
+  "18000000000000097021": {
+    "en_us": "Avengers Assemble (Experience)"
+  },
+  "18000000000000097022": {
+    "en_us": "Avengers Assemble (Rare Item Find)"
+  },
+  "18000000000000097023": {
+    "en_us": "Avengers Assemble (Special Item Find)"
+  },
+  "18000000000000097024": {
+    "en_us": "Avengers Assemble XP Boost"
+  },
+  "18000000000000097025": {
+    "en_us": "Beach Party RIF Boost"
+  },
+  "18000000000000097026": {
+    "en_us": "Beach Party SIF Boost"
+  },
+  "18000000000000097027": {
+    "en_us": "Beach Party XP Boost"
+  },
+  "18000000000000097028": {
+    "en_us": "Birthday Buff"
+  },
+  "18000000000000097029": {
+    "en_us": "Blue Cupcake"
+  },
+  "18000000000000097030": {
+    "en_us": "Bounty Hunter Boost"
+  },
+  "18000000000000097031": {
+    "en_us": "Civil War Target: Batroc"
+  },
+  "18000000000000097032": {
+    "en_us": "Civil War Target: Black Cat"
+  },
+  "18000000000000097033": {
+    "en_us": "Civil War Target: Bullseye"
+  },
+  "18000000000000097034": {
+    "en_us": "Civil War Target: Crossbones"
+  },
+  "18000000000000097035": {
+    "en_us": "Civil War Target: Doctor Octopus"
+  },
+  "18000000000000097036": {
+    "en_us": "Civil War Target: Electro"
+  },
+  "18000000000000097037": {
+    "en_us": "Civil War Target: Gorgon"
+  },
+  "18000000000000097038": {
+    "en_us": "Civil War Target: Green Goblin"
+  },
+  "18000000000000097039": {
+    "en_us": "Civil War Target: Juggernaut"
+  },
+  "18000000000000097040": {
+    "en_us": "Civil War Target: Kingpin"
+  },
+  "18000000000000097041": {
+    "en_us": "Civil War Target: Kirigi"
+  },
+  "18000000000000097042": {
+    "en_us": "Civil War Target: Kurse"
+  },
+  "18000000000000097043": {
+    "en_us": "Civil War Target: Lady Deathstrike"
+  },
+  "18000000000000097044": {
+    "en_us": "Civil War Target: Magneto"
+  },
+  "18000000000000097045": {
+    "en_us": "Civil War Target: Man-Ape"
+  },
+  "18000000000000097046": {
+    "en_us": "Civil War Target: Mandarin"
+  },
+  "18000000000000097047": {
+    "en_us": "Civil War Target: Mister Hyde"
+  },
+  "18000000000000097048": {
+    "en_us": "Civil War Target: Mister Sinister"
+  },
+  "18000000000000097049": {
+    "en_us": "Civil War Target: Mole Man"
+  },
+  "18000000000000097050": {
+    "en_us": "Civil War Target: Nick Fury"
+  },
+  "18000000000000097051": {
+    "en_us": "Civil War Target: Red Skull"
+  },
+  "18000000000000097052": {
+    "en_us": "Civil War Target: Shocker"
+  },
+  "18000000000000097053": {
+    "en_us": "Civil War Target: Taskmaster"
+  },
+  "18000000000000097054": {
+    "en_us": "Civil War Target: The Hood"
+  },
+  "18000000000000097055": {
+    "en_us": "Credit Drop Boost"
+  },
+  "18000000000000097056": {
+    "en_us": "Danger Room Merit Boost"
+  },
+  "18000000000000097057": {
+    "en_us": "Eternity Splinter Boost"
+  },
+  "18000000000000097058": {
+    "en_us": "Experience Boon"
+  },
+  "18000000000000097059": {
+    "en_us": "Experience Boost"
+  },
+  "18000000000000097060": {
+    "en_us": "Experience Boost Gift"
+  },
+  "18000000000000097061": {
+    "en_us": "Experimental Attack Speed Potion"
+  },
+  "18000000000000097062": {
+    "en_us": "Experimental Boss Damage Potion"
+  },
+  "18000000000000097063": {
+    "en_us": "Experimental Damage Potion"
+  },
+  "18000000000000097064": {
+    "en_us": "Experimental Defense Potion"
+  },
+  "18000000000000097065": {
+    "en_us": "Experimental Defense Shielding Guide"
+  },
+  "18000000000000097066": {
+    "en_us": "Experimental Health Potion"
+  },
+  "18000000000000097067": {
+    "en_us": "Experimental Radar Potion"
+  },
+  "18000000000000097068": {
+    "en_us": "Fortune Card XP Boost"
+  },
+  "18000000000000097069": {
+    "en_us": "Galactic Guardian's Boost"
+  },
+  "18000000000000097070": {
+    "en_us": "HYDRA Payback: Crossbones"
+  },
+  "18000000000000097071": {
+    "en_us": "HYDRA Payback: General Kl'rt"
+  },
+  "18000000000000097072": {
+    "en_us": "HYDRA Payback: Juggernaut"
+  },
+  "18000000000000097073": {
+    "en_us": "HYDRA Payback: Mandarin"
+  },
+  "18000000000000097074": {
+    "en_us": "HYDRA Payback: Taskmaster"
+  },
+  "18000000000000097075": {
+    "en_us": "HYDRA Payback: The Hood"
+  },
+  "18000000000000097076": {
+    "en_us": "HYDRA Payback: Ultron"
+  },
+  "18000000000000097077": {
+    "en_us": "Iridium Penta Boost"
+  },
+  "18000000000000097078": {
+    "en_us": "Iridium Quadra Boost"
+  },
+  "18000000000000097079": {
+    "en_us": "Iridium Triple Boost"
+  },
+  "18000000000000097080": {
+    "en_us": "Lucky Clover"
+  },
+  "18000000000000097081": {
+    "en_us": "Never Melting Ice Cream Bar"
+  },
+  "18000000000000097082": {
+    "en_us": "Odin's Bounty (Odin Marks)"
+  },
+  "18000000000000097083": {
+    "en_us": "Odin's Bounty (Rare Item Find)"
+  },
+  "18000000000000097084": {
+    "en_us": "Odin's Bounty (Special Item Find)"
+  },
+  "18000000000000097085": {
+    "en_us": "Omega Boost"
+  },
+  "18000000000000097086": {
+    "en_us": "Patrol Boost"
+  },
+  "18000000000000097087": {
+    "en_us": "Police Protocols"
+  },
+  "18000000000000097088": {
+    "en_us": "Rarity Boon"
+  },
+  "18000000000000097089": {
+    "en_us": "Rarity Drop Boost"
+  },
+  "18000000000000097090": {
+    "en_us": "Rarity Drop Boost Gift"
+  },
+  "18000000000000097091": {
+    "en_us": "Red Cupcake"
+  },
+  "18000000000000097092": {
+    "en_us": "Registration I.D. Card"
+  },
+  "18000000000000097093": {
+    "en_us": "S.H.I.E.L.D. Lead: Batroc"
+  },
+  "18000000000000097094": {
+    "en_us": "S.H.I.E.L.D. Lead: General Kl'rt"
+  },
+  "18000000000000097095": {
+    "en_us": "S.H.I.E.L.D. Lead: Gorgon"
+  },
+  "18000000000000097096": {
+    "en_us": "S.H.I.E.L.D. Lead: Kingpin"
+  },
+  "18000000000000097097": {
+    "en_us": "S.H.I.E.L.D. Lead: Mandarin"
+  },
+  "18000000000000097098": {
+    "en_us": "S.H.I.E.L.D. Lead: Nick Fury"
+  },
+  "18000000000000097099": {
+    "en_us": "S.H.I.E.L.D. Lead: Shocker"
+  },
+  "18000000000000097100": {
+    "en_us": "Special Item Find Boon"
+  },
+  "18000000000000097101": {
+    "en_us": "Special Item Find Boost"
+  },
+  "18000000000000097102": {
+    "en_us": "Special Item Find Gift"
+  },
+  "18000000000000097103": {
+    "en_us": "Spirit of Love"
+  },
+  "18000000000000097104": {
+    "en_us": "Spirit of Winter"
+  },
+  "18000000000000097105": {
+    "en_us": "Spring Candy (Credits)"
+  },
+  "18000000000000097106": {
+    "en_us": "Spring Candy (Rare Item Find)"
+  },
+  "18000000000000097107": {
+    "en_us": "Spring Candy (Special Item Find)"
+  },
+  "18000000000000097108": {
+    "en_us": "Stark Industries's Expense Account"
+  },
+  "18000000000000097109": {
+    "en_us": "Stolen S.H.I.E.L.D. Intel: Shocker"
+  },
+  "18000000000000097110": {
+    "en_us": "Summer Buff"
+  },
+  "18000000000000097111": {
+    "en_us": "Sweetheart Triple Boost"
+  },
+  "18000000000000097112": {
+    "en_us": "Team-Up Boost"
+  },
+  "18000000000000097113": {
+    "en_us": "Test Party Boost"
+  },
+  "18000000000000097114": {
+    "en_us": "The Collector's Bounty"
+  },
+  "18000000000000097115": {
+    "en_us": "Torn Up Registration Act"
+  },
+  "18000000000000097116": {
+    "en_us": "Trick or Treat"
+  },
+  "18000000000000097117": {
+    "en_us": "Winter Wonder Boost"
+  },
+  "18000000000000097118": {
+    "en_us": "Winter Wonder Boost (Odin Marks)"
+  },
+  "18000000000000097119": {
+    "en_us": "Yellow Cupcake"
+  },
+  "18000000000000097120": {
+    "en_us": "iBoost"
+  },
+  "18000000000000097121": {
+    "en_us": "Achiever's Brew"
+  },
+  "18000000000000097122": {
+    "en_us": "Asgardian Health Tonic"
+  },
+  "18000000000000097123": {
+    "en_us": "Awesome Animal Balloons"
+  },
+  "18000000000000097124": {
+    "en_us": "Box Of Keepsakes"
+  },
+  "18000000000000097125": {
+    "en_us": "Credit Rush Boost"
+  },
+  "18000000000000097126": {
+    "en_us": "Currency Boost"
+  },
+  "18000000000000097127": {
+    "en_us": "Daily Bugle \"Spider-Crook!\""
+  },
+  "18000000000000097128": {
+    "en_us": "Daily Bugle \"Spider-Menace!\""
+  },
+  "18000000000000097129": {
+    "en_us": "Daily Bugle \"Spider-Thief!\""
+  },
+  "18000000000000097130": {
+    "en_us": "Daily Bugle \"Spidey and Rhino Rob Bank!\""
+  },
+  "18000000000000097131": {
+    "en_us": "Daily Bugle \"Wall Crawler Strikes Again!\""
+  },
+  "18000000000000097132": {
+    "en_us": "Daily News"
+  },
+  "18000000000000097133": {
+    "en_us": "Damage Boost Potion"
+  },
+  "18000000000000097134": {
+    "en_us": "Delicious Pizza"
+  },
+  "18000000000000097135": {
+    "en_us": "Experience Rush Boost"
+  },
+  "18000000000000097136": {
+    "en_us": "Haste Potion"
+  },
+  "18000000000000097137": {
+    "en_us": "Holo-Sunglasses"
+  },
+  "18000000000000097138": {
+    "en_us": "Laughing Wand of Mischief"
+  },
+  "18000000000000097139": {
+    "en_us": "Mug of Grog"
+  },
+  "18000000000000097140": {
+    "en_us": "Mysterious Concoction"
+  },
+  "18000000000000097141": {
+    "en_us": "Orb Attraction Rush Boost"
+  },
+  "18000000000000097142": {
+    "en_us": "Pretzel"
+  },
+  "18000000000000097143": {
+    "en_us": "Rare Item Find Rush Boost"
+  },
+  "18000000000000097144": {
+    "en_us": "Resurrection Shard"
+  },
+  "18000000000000097145": {
+    "en_us": "S.H.I.E.L.D. Stim Pack"
+  },
+  "18000000000000097146": {
+    "en_us": "Signed Picture of the Heroes for Hire"
+  },
+  "18000000000000097147": {
+    "en_us": "Special Item Find Rush Boost"
+  },
+  "18000000000000097148": {
+    "en_us": "Spring Candy Boost"
+  },
+  "18000000000000097149": {
+    "en_us": "Super Summer Boost"
+  },
+  "18000000000000097150": {
+    "en_us": "Sweet Candy Rush Boost"
+  },
+  "18000000000000097151": {
+    "en_us": "Vulture Wings Flourish"
+  },
+  "18000000000000097152": {
+    "en_us": "World's Greatest Hamburger"
+  }
+}

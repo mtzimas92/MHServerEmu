@@ -372,10 +372,34 @@ namespace MHServerEmu.Games.MythicRifts
         public bool RollChanceOnce { get; set; }
         public int ItemLevel { get; set; }
         public bool SuccessOnly { get; set; } = true;
+        public List<int> Waves { get; set; } = new();
+        public int RiftLevelInterval { get; set; }
+
+        /// <summary>
+        /// A fixed reward: the table's rarity and level are used as is, the item can be for another hero, and the vaporizer does not apply.
+        /// </summary>
+        public bool Guaranteed { get; set; }
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool HasLevelInId => Id?.Contains(LevelPlaceholder, StringComparison.Ordinal) == true;
+
+        private const string LevelPlaceholder = "{level}";
+
+        /// <summary>
+        /// "{level}" in the id stands for the rift level, which gives every level its own claim.
+        /// </summary>
+        public string GetClaimId(int riftLevel)
+        {
+            return Id?.Replace(LevelPlaceholder, riftLevel.ToString(), StringComparison.Ordinal);
+        }
 
         public override void Normalize(string defaultDelivery)
         {
             base.Normalize(defaultDelivery);
+            Waves = Waves == null
+                ? new()
+                : Waves.Where(wave => wave > 0).Distinct().OrderBy(wave => wave).ToList();
+            RiftLevelInterval = Math.Max(RiftLevelInterval, 0);
             ChancePercent = Math.Clamp(ChancePercent, 0f, 100f);
             Rolls = Math.Max(Rolls, 1);
             ItemLevel = Math.Max(ItemLevel, 0);
@@ -386,7 +410,13 @@ namespace MHServerEmu.Games.MythicRifts
             if (SuccessOnly && timedSuccess == false)
                 return false;
 
-            return base.AppliesTo(runState, checkpointSuccess);
+            if (base.AppliesTo(runState, checkpointSuccess) == false)
+                return false;
+
+            if (RiftLevelInterval > 0 && (MythicRiftRewardTuning.GetRewardRiftLevel(runState) - MinRiftLevel) % RiftLevelInterval != 0)
+                return false;
+
+            return Waves.Count == 0 || Waves.Contains(MythicRiftRewardTuning.GetRewardWaveNumber(runState));
         }
     }
 

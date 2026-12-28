@@ -1,3 +1,4 @@
+using MHServerEmu.Core.Logging;
 using Gazillion;
 using MHServerEmu.Core.Memory;
 using MHServerEmu.Games.Entities;
@@ -18,6 +19,7 @@ namespace MHServerEmu.Games.MythicRifts
     /// </summary>
     public sealed class MythicRiftLauncherService
     {
+        private static readonly Logger Logger = LogManager.CreateLogger();
 
         public const string CosmicRiftBeaconDisplayName = "Mythic Rift Beacon";
         public const string PreferredCosmicRiftBeaconPrototypeName = "PortalToRandomMaxAffixDungeon";
@@ -1144,6 +1146,28 @@ namespace MHServerEmu.Games.MythicRifts
                 ResolvedTimeLimit = timeLimit,
                 ErrorMessage = entryResult.Success ? string.Empty : entryResult.ErrorMessage
             };
+        }
+
+        /// <summary>
+        /// Starts a run from a waypoint panel entry: no launcher item and no region restriction.
+        /// </summary>
+        public void LaunchWithoutItem(Player player, string beaconPrototypeName)
+        {
+            bool leavesThisGame = player.GetRegion()?.Prototype?.IsPrivate != true;
+            MythicRiftLauncherUseResult result = TryRequestRunFromPrototypeName(player, beaconPrototypeName, 0, DefaultLauncherTimeLimit);
+            if (result.Success)
+                TryTeleportToRunEntry(player, result);
+
+            if (IsCommittedLauncherUse(result))
+                Game.MythicRiftManager.ConsumePreferredLaunchRiftLevel(player.DatabaseUniqueId, result.EntryResult.RunState.Config.Mode);
+
+            Logger.Info($"[RiftWaypoint] player={player.GetName()} beacon={beaconPrototypeName} success={result.Success} error={result.ErrorMessage} " +
+                $"run={result.EntryResult?.RunState?.Config?.RunId} region={result.EntryResult?.RunState?.Config?.RegionProtoRef.GetNameFormatted()} teleport={result.TeleportSucceeded} teleportError={result.TeleportErrorMessage}");
+            _lastArmedLaunchResultsByPlayerDbId[player.DatabaseUniqueId] = result;
+            NotifyLauncherUse(player, result);
+
+            if (leavesThisGame && result.TeleportSucceeded)
+                Game.MythicRiftManager.HandOffPendingRun(result.EntryResult.RunState, player.DatabaseUniqueId);
         }
 
         public bool TryGrantChosenLauncher(Player player, int count, out PrototypeId itemProtoRef, out string errorMessage)

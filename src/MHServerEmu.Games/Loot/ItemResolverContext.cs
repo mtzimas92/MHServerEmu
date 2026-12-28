@@ -106,6 +106,10 @@ namespace MHServerEmu.Games.Loot
             // Start with a base drop chance based on the specified NoDrop percent
             float dropChance = 1f - noDropPercent;
 
+            // Fixed rewards use exactly the chance written in the loot table
+            if (settings.IsGuaranteedReward)
+                return dropChance;
+
             // Apply difficulty multiplier
             if (settings.DropChanceModifiers.HasFlag(LootDropChanceModifiers.DifficultyTierNoDropModified))
                 dropChance *= settings.NoDropModifier;

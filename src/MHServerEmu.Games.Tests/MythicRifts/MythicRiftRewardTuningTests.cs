@@ -103,6 +103,21 @@ namespace MHServerEmu.Games.Tests.MythicRifts
         }
 
         [Fact]
+        public void ExtraLootTable_LevelInIdGivesEveryLevelItsOwnClaim()
+        {
+            MythicRiftExtraLootTableTuning perLevel = new() { Id = "weekly-insignia/level-{level}/random", Waves = new() { 9, 0, 3, 9 } };
+            perLevel.Normalize("ground");
+            Assert.True(perLevel.HasLevelInId);
+            Assert.Equal("weekly-insignia/level-12/random", perLevel.GetClaimId(12));
+            Assert.Equal(new[] { 3, 9 }, perLevel.Waves);
+
+            MythicRiftExtraLootTableTuning fixedId = new() { Id = "weekly-level-10" };
+            fixedId.Normalize("ground");
+            Assert.False(fixedId.HasLevelInId);
+            Assert.Equal("weekly-level-10", fixedId.GetClaimId(12));
+        }
+
+        [Fact]
         public void RandomItemPool_NormalizesDirectoryAndAppliesByLevel()
         {
             MythicRiftRandomItemPoolTuning itemPool = new()

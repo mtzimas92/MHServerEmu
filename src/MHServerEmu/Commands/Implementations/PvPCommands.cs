@@ -65,9 +65,9 @@ namespace MHServerEmu.Commands.Implementations
                 ? RegionRequestQueueCommandVar.eRRQC_AddToQueueParty
                 : RegionRequestQueueCommandVar.eRRQC_AddToQueueSolo;
 
-            PrototypeId regionRef = GameDatabase.GetPrototypeRefByName("Metagame/NexusPvP/Regions/NexusPvPRegion.prototype");
+            PrototypeId regionRef = GameDatabase.GetPrototypeRefByName("Regions/Custom/PvP1v1/PvP1v1Region.prototype");
 
-            if (player.MatchQueueStatus.TryRegionRequestCommand(regionRef, DifficultyRef, 0, command, 1) == false)
+            if (player.MatchQueueStatus.TryRegionRequestCommand(regionRef, DifficultyRef, 0, command) == false)
                 return "Matchmaking is currently not available.";
 
             return $"Queued for 1v1 PvP! ({(isInParty ? "Party" : "Solo")})";

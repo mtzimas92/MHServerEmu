@@ -1,11 +1,10 @@
 using Gazillion;
-using System.Collections.Concurrent;
+using MHServerEmu.Core.Extensions;
 using MHServerEmu.Core.Logging;
 using MHServerEmu.Core.Memory;
 using MHServerEmu.Core.VectorMath;
 using MHServerEmu.Games.Entities;
 using MHServerEmu.Games.Entities.Avatars;
-using MHServerEmu.Games.Entities.Items;
 using MHServerEmu.Games.Events;
 using MHServerEmu.Games.Events.Templates;
 using MHServerEmu.Games.GameData;
@@ -13,38 +12,26 @@ using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot;
 using MHServerEmu.Games.MetaGames;
 using MHServerEmu.Games.MetaGames.GameModes;
-using MHServerEmu.Games.Missions;
 using MHServerEmu.Games.MythicRifts;
-using MHServerEmu.Games.OmegaTierItems;
 using MHServerEmu.Games.Properties;
 using MHServerEmu.Games.Regions;
 using MHServerEmu.Games.UI.Widgets;
 
 namespace MHServerEmu.Games.AgeOfDoom;
 
+/// <summary>
+/// Runs Age of Doom. The region, the stages with their enemies, the progress bars and the rewards are data in patch.sip
+/// (sipbuild/ageofdoom/gen.py explains the format); this class handles the order, cutscenes, timer, respawns and first completion.
+/// </summary>
 public sealed class AgeOfDoomGameMode : MetaGameMode
 {
     private const string FirstCompletionClaimId = "age-of-doom:first-completion";
     private const long LifetimeClaimPeriod = 0;
-    private static readonly PrototypeId FallbackObjectiveWidgetRef = (PrototypeId)1488507445230442250;
-    private static readonly HashSet<PrototypeId> NativeLokiMissionRefs = new()
-    {
-        (PrototypeId)7078023648787242956, // LokiPhase1Controller
-        (PrototypeId)1811770737411497933  // LokiPhase2Controller
-    };
-    private static readonly HashSet<PrototypeId> NativeLokiBossRefs = new()
-    {
-        (PrototypeId)9321313401906992235,  // LokiPhase1
-        (PrototypeId)1781616919301592172   // LokiPhase2
-    };
-    private enum Stage { Cinematic, Incursion, Council, MidtownDooms, DoomAssault, Complete, Failed }
-    private enum DoomAssault { Solo, Red, Blue }
-    private enum CinematicTransition { None, BeginIncursion, BeginCouncil, BeginMidtownDooms, Complete }
+    private enum Phase { Cinematic, Battle, Complete, Failed }
 
     private static readonly Logger Logger = LogManager.CreateLogger();
     private static readonly AgeOfDoomTuning Tuning = AgeOfDoomTuning.Load();
     private static readonly Dictionary<(ulong, ulong), RunState> Runs = new();
-    private static readonly ConcurrentDictionary<string, PrototypeId[]> CompletionItemPoolCache = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly Event<EntityDeadGameEvent>.Action _entityDeadAction;
     private readonly Event<EntityEnteredWorldGameEvent>.Action _entityEnteredWorldAction;
@@ -52,45 +39,24 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
     private readonly EventPointer<TickEvent> _tickEvent = new();
     private readonly EventPointer<TimeoutEvent> _timeoutEvent = new();
     private readonly EventPointer<CinematicTimeoutEvent> _cinematicTimeoutEvent = new();
-    private readonly EventPointer<NativeLokiCleanupEvent> _nativeLokiCleanupEvent = new();
-    private readonly HashSet<ulong> _pendingNativeLokiBossIds = new();
+    private readonly HashSet<PrototypeId> _spawnFailureWarned = new();
+    private readonly PrototypeId[] _stages;
     private RunState _run;
-    public static bool IsEnabled => Tuning.Enabled;
-    private bool IsPlayableInstance => IsPlayableRegion(Region);
+    public static bool IsEnabled => Tuning.Enabled && RegionRef != PrototypeId.Invalid;
+    private static PrototypeId RegionRef => GameDatabase.GetPrototypeRefByName(Tuning.RegionPrototype);
 
     public AgeOfDoomGameMode(MetaGame metaGame, MetaGameModePrototype proto) : base(metaGame, proto)
     {
         _entityDeadAction = OnEntityDead;
         _entityEnteredWorldAction = OnEntityEnteredWorld;
         _cinematicFinishedAction = OnCinematicFinished;
-    }
-
-    public static void TryAttachToRegion(Region region)
-    {
-        if (IsPlayableRegion(region) == false)
-            return;
-
-        PrototypeId metaGameRef = (PrototypeId)Tuning.MetaGamePrototypeId;
-        foreach (ulong metaGameId in region.MetaGames)
-        {
-            MetaGame existing = region.Game.EntityManager.GetEntity<MetaGame>(metaGameId);
-            if (existing?.PrototypeDataRef == metaGameRef)
-                return;
-        }
-
-        using var settingsHandle = EntitySettingsPool.Get(out EntitySettings settings);
-        settings.RegionId = region.Id;
-        settings.EntityRef = metaGameRef;
-
-        if (region.Game.EntityManager.CreateEntity(settings) == null)
-            Logger.Warn($"[AgeOfDoom] Failed to attach the event shell to region 0x{region.Id:X}.");
+        _stages = (proto as MetaGameStateModePrototype)?.States ?? Array.Empty<PrototypeId>();
     }
 
     public static bool ShouldReplace(MetaGame metaGame)
     {
-        return metaGame != null &&
-            metaGame.PrototypeDataRef == (PrototypeId)Tuning.MetaGamePrototypeId &&
-            IsPlayableRegion(metaGame.Region);
+        return Tuning.Enabled && metaGame != null &&
+            metaGame.PrototypeDataRef == GameDatabase.GetPrototypeRefByName(Tuning.MetaGamePrototype);
     }
 
     public static bool TryHandleDeathRelease(Avatar avatar, DeathReleaseRequestType requestType)
@@ -133,29 +99,15 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         return teleporter.TeleportToRegionLocation(region.Id, position);
     }
 
-    private static bool IsPlayableRegion(Region region) =>
-        Tuning.Enabled &&
-        region != null &&
-        region.PrototypeDataRef == (PrototypeId)Tuning.RegionPrototypeId &&
-        region.DifficultyTierRef == (PrototypeId)Tuning.DifficultyTierPrototypeId &&
-        region.Settings.ParentRegionId == 0;
+    private static bool IsPlayableRegion(Region region) => IsEnabled && region?.PrototypeDataRef == RegionRef;
 
     public override void OnActivate()
     {
-        // The Loki region is also used for Rift reward rooms and story instances. Always
-        // intercept the attached AoU shell, but activate Doom only for its standalone
-        // Cosmic instance so native AoU logic cannot leak into those other uses.
-        if (IsPlayableInstance == false)
-            return;
-
         MetaGame.Properties[PropertyEnum.MetaGameIgnoreDeathLimits] = true;
-        SuspendNativeLokiMissions();
         Region.EntityEnteredWorldEvent.RemoveAction(_entityEnteredWorldAction);
         Region.EntityEnteredWorldEvent.AddActionBack(_entityEnteredWorldAction);
-        RemoveNativeLokiBosses();
 
-        // Do not call the native mode activation. Its ApplyStates/EventHandler chain is the
-        // Age of Ultron mission sequencer that this mode intentionally replaces.
+        // Do not call the native mode activation: the states are stages, played by this class one at a time.
         _startTime = Game.CurrentTime;
         var key = (Game.Id, MetaGame.Id);
         if (Runs.TryGetValue(key, out _run) && _run.Started)
@@ -173,12 +125,9 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             Region.CinematicFinishedEvent.RemoveAction(_cinematicFinishedAction);
             Region.CinematicFinishedEvent.AddActionBack(_cinematicFinishedAction);
             foreach (Player player in MetaGame.Players)
-            {
                 RegisterParticipant(player);
-                SuppressNativeLokiMissions(player);
-            }
             RefreshUI();
-            if (_run.CurrentStage == Stage.Cinematic)
+            if (_run.Phase == Phase.Cinematic)
             {
                 if (_run.CinematicStarted)
                     ScheduleCinematicTimeout();
@@ -189,83 +138,27 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             return;
         }
 
-        _run = new() { Started = true, CurrentStage = Stage.Cinematic, StartedAt = Game.CurrentTime };
+        _run = new() { Started = true, Phase = Phase.Cinematic, StartedAt = Game.CurrentTime };
         Runs[key] = _run;
         Region.EntityDeadEvent.AddActionBack(_entityDeadAction);
         Region.CinematicFinishedEvent.AddActionBack(_cinematicFinishedAction);
         foreach (Player player in MetaGame.Players)
-        {
             RegisterParticipant(player);
-            SuppressNativeLokiMissions(player);
-        }
-        LocaleStringId modeName = Tuning.ModeNameLocaleStringId != 0
-            ? (LocaleStringId)Tuning.ModeNameLocaleStringId
-            : Prototype.Name;
-        SetModeText(modeName);
+        SetModeText(Prototype.Name);
         LogRun("start", $"timeLimitMinutes={Tuning.TimeLimitMinutes}");
-        BeginCinematicTransition(0, CinematicTransition.BeginIncursion);
+        BeginStage(0);
         ScheduleTick();
     }
 
     public override void OnAddPlayer(Player player)
     {
-        if (IsPlayableInstance == false)
-            return;
-
-        SuspendNativeLokiMissions();
-        RemoveNativeLokiBosses();
-        SuppressNativeLokiMissions(player);
-        if (_run?.CurrentStage == Stage.Cinematic && _run.CinematicStarted == false)
+        if (_run?.Phase == Phase.Cinematic && _run.CinematicStarted == false)
             StartPendingCinematic();
         RefreshUI();
     }
 
-    private void SuppressNativeLokiMissions(Player player)
-    {
-        if (player == null || IsPlayableInstance == false)
-            return;
-
-        SuppressNativeLokiMissions(player, Region?.MissionManager);
-    }
-
-    private void SuspendNativeLokiMissions()
-    {
-        MissionManager missionManager = Region?.MissionManager;
-        if (missionManager == null)
-            return;
-
-        foreach (PrototypeId missionRef in NativeLokiMissionRefs)
-        {
-            Mission mission = missionManager.FindMissionByDataRef(missionRef);
-            if (mission?.IsSuspended == false)
-                mission.SetSuspendedState(true);
-        }
-    }
-
-    private void RemoveNativeLokiBosses()
-    {
-        if (Region == null)
-            return;
-
-        Agent[] nativeLokiBosses = Region.Entities
-            .OfType<Agent>()
-            .Where(agent => NativeLokiBossRefs.Contains(agent.PrototypeDataRef))
-            .ToArray();
-
-        foreach (Agent nativeLoki in nativeLokiBosses)
-        {
-            if (nativeLoki.IsInWorld)
-                nativeLoki.Destroy();
-            else
-                QueueNativeLokiBossCleanup(nativeLoki.Id);
-        }
-    }
-
     private void OnEntityEnteredWorld(in EntityEnteredWorldGameEvent evt)
     {
-        if (evt.Entity is Agent agent && NativeLokiBossRefs.Contains(agent.PrototypeDataRef))
-            QueueNativeLokiBossCleanup(agent.Id);
-
         if (_run == null || evt.Entity is not Avatar avatar)
             return;
 
@@ -284,85 +177,8 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         // Late claim: a participant who was respawning (out of world) when the run completed is
         // paid as soon as their avatar re-enters the region. GrantCompletionRewards enforces
         // participation and RewardedPlayers prevents double payment.
-        if (_run.CurrentStage == Stage.Complete)
+        if (_run.Phase == Phase.Complete)
             GrantCompletionRewards(player);
-    }
-
-    private void QueueNativeLokiBossCleanup(ulong entityId)
-    {
-        _pendingNativeLokiBossIds.Add(entityId);
-        Schedule(_nativeLokiCleanupEvent, TimeSpan.Zero);
-    }
-
-    private void RemovePendingNativeLokiBosses()
-    {
-        if (_pendingNativeLokiBossIds.Count == 0)
-            return;
-
-        foreach (ulong entityId in _pendingNativeLokiBossIds.ToArray())
-        {
-            Agent nativeLoki = Game?.EntityManager?.GetEntity<Agent>(entityId);
-            if (nativeLoki == null || nativeLoki.IsDestroyed)
-            {
-                _pendingNativeLokiBossIds.Remove(entityId);
-                continue;
-            }
-
-            if (nativeLoki.IsInWorld && NativeLokiBossRefs.Contains(nativeLoki.PrototypeDataRef))
-            {
-                nativeLoki.Destroy();
-                _pendingNativeLokiBossIds.Remove(entityId);
-            }
-        }
-
-        if (_pendingNativeLokiBossIds.Count > 0)
-            Schedule(_nativeLokiCleanupEvent, TimeSpan.FromMilliseconds(1));
-    }
-
-    private void ScheduledNativeLokiCleanup()
-    {
-        _nativeLokiCleanupEvent.Set(null);
-        RemovePendingNativeLokiBosses();
-    }
-
-    private static void SuppressNativeLokiMissions(Player player, MissionManager missionManager)
-    {
-        if (player == null || missionManager == null)
-            return;
-
-        foreach (PrototypeId missionRef in NativeLokiMissionRefs)
-        {
-            Mission mission = missionManager.FindMissionByDataRef(missionRef);
-            if (mission == null)
-                continue;
-
-            if (mission.IsSuspended == false)
-                mission.SetSuspendedState(true);
-
-            NetMessageMissionUpdate missionMessage = NetMessageMissionUpdate.CreateBuilder()
-                .SetMissionPrototypeId((ulong)missionRef)
-                .SetMissionState((uint)MissionState.Inactive)
-                .SetSuppressNotification(true)
-                .SetSuspendedState(true)
-                .Build();
-            player.SendMessage(missionMessage);
-
-            foreach (MissionObjective objective in mission.Objectives)
-            {
-                NetMessageMissionObjectiveUpdate objectiveMessage = NetMessageMissionObjectiveUpdate.CreateBuilder()
-                    .SetMissionPrototypeId((ulong)missionRef)
-                    .SetObjectiveIndex(objective.PrototypeIndex)
-                    .SetObjectiveState((uint)MissionObjectiveState.Invalid)
-                    .SetCurrentCount(0)
-                    .SetRequiredCount(0)
-                    .SetFailCurrentCount(0)
-                    .SetFailRequiredCount(0)
-                    .SetSuppressNotification(true)
-                    .SetSuspendedState(true)
-                    .Build();
-                player.SendMessage(objectiveMessage);
-            }
-        }
     }
 
     public override void OnDeactivate()
@@ -371,7 +187,6 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         Region?.EntityEnteredWorldEvent.RemoveAction(_entityEnteredWorldAction);
         Region?.CinematicFinishedEvent.RemoveAction(_cinematicFinishedAction);
         Game?.GameEventScheduler?.CancelAllEvents(_pendingEvents);
-        _pendingNativeLokiBossIds.Clear();
     }
 
     public override void OnDestroy()
@@ -379,155 +194,164 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         Region?.EntityDeadEvent.RemoveAction(_entityDeadAction);
         Region?.EntityEnteredWorldEvent.RemoveAction(_entityEnteredWorldAction);
         Region?.CinematicFinishedEvent.RemoveAction(_cinematicFinishedAction);
-        _pendingNativeLokiBossIds.Clear();
         Runs.Remove((Game.Id, MetaGame.Id));
         base.OnDestroy();
     }
 
     private void OnEntityDead(in EntityDeadGameEvent evt)
     {
-        if (_run == null || _run.IsFinished || evt.Defender == null || _run.Entities.Remove(evt.Defender.Id) == false)
+        if (_run?.Phase != Phase.Battle || evt.Defender == null || _run.Entities.Remove(evt.Defender.Id) == false)
             return;
 
-        if (_run.CurrentStage == Stage.DoomAssault && _run.DoomTargetSlots.Remove(evt.Defender.Id, out int slot))
-            _run.CompletedDoomSlots.Add(slot);
         _run.Progress++;
         RefreshUI();
-        if (_run.Progress >= _run.Required)
-            AdvanceStage();
+        if (_run.Pending.Count > 0 || _run.Entities.Count > 0)
+            return;
+
+        if (++_run.StepIndex < CurrentStage.PopulationObjects.Length)
+            BeginStep();
+        else
+            BeginStage(_run.StageIndex + 1);
     }
 
-    private void AdvanceStage()
-    {
-        if (_run.CurrentStage == Stage.DoomAssault)
-        {
-            if (_run.DoomPhaseIndex + 1 < Tuning.DoomPhasePrototypes.Count)
-            {
-                _run.DoomPhaseIndex++;
-                _run.Progress = 0;
-                _run.Entities.Clear();
-                _run.DoomTargetSlots.Clear();
-                _run.CompletedDoomSlots.Clear();
-                SpawnCurrentDoomPhase();
-            }
-            else
-            {
-                switch (_run.StageAfterDoom)
-                {
-                    case Stage.Council:
-                        BeginCinematicTransition(1, CinematicTransition.BeginCouncil);
-                        break;
-                    case Stage.MidtownDooms:
-                        BeginCinematicTransition(2, CinematicTransition.BeginMidtownDooms);
-                        break;
-                    case Stage.Complete:
-                        BeginCinematicTransition(3, CinematicTransition.Complete);
-                        break;
-                }
-            }
+    private MetaStatePopulationMaintainPrototype CurrentStage =>
+        _run != null && _run.StageIndex < _stages.Length ? _stages[_run.StageIndex].As<MetaStatePopulationMaintainPrototype>() : null;
 
-            RefreshUI();
+    /// <summary>
+    /// Plays the cutscene configured before the stage, if any, and then starts it. The index after the last stage completes the run.
+    /// </summary>
+    private void BeginStage(int stageIndex)
+    {
+        ClearWidget();
+        _run.StageIndex = stageIndex;
+        _run.StepIndex = 0;
+        _run.Progress = 0;
+        _run.Required = 0;
+        _run.Pending.Clear();
+        _run.Entities.Clear();
+
+        string cinematicName = Tuning.Cinematics.Find(cinematic => cinematic.BeforeStage == stageIndex)?.Movie;
+        if (string.IsNullOrWhiteSpace(cinematicName))
+        {
+            StartStage();
             return;
         }
 
-        switch (_run.CurrentStage)
-        {
-            case Stage.Incursion:
-                BeginDoomAssault(DoomAssault.Solo, Stage.Council);
-                break;
-            case Stage.Council:
-                BeginDoomAssault(DoomAssault.Red, Stage.MidtownDooms);
-                break;
-            case Stage.MidtownDooms:
-                BeginDoomAssault(DoomAssault.Blue, Stage.Complete);
-                break;
-        }
-
-        RefreshUI();
-    }
-
-    private void BeginStage(Stage stage)
-    {
-        _run.Progress = 0;
-        _run.Entities.Clear();
-
-        switch (stage)
-        {
-            case Stage.Council:
-                _run.CurrentStage = Stage.Council;
-                _run.Required = Math.Max(1, Tuning.CouncilBosses);
-                LogRun("stage", "stage=Council");
-                SpawnCouncil();
-                break;
-            case Stage.MidtownDooms:
-                _run.CurrentStage = Stage.MidtownDooms;
-                _run.Required = Math.Max(1, Tuning.MidtownDoomBosses);
-                LogRun("stage", "stage=MidtownDooms");
-                SpawnMidtownDooms();
-                break;
-            case Stage.Complete:
-                CompleteRun();
-                break;
-        }
-    }
-
-    private void BeginDoomAssault(DoomAssault assault, Stage stageAfterDoom)
-    {
-        _run.CurrentStage = Stage.DoomAssault;
-        _run.StageAfterDoom = stageAfterDoom;
-        _run.Assault = assault;
-        _run.DoomPhaseIndex = 0;
-        _run.Progress = 0;
-        _run.Required = assault == DoomAssault.Solo ? 1 : 2;
-        _run.Entities.Clear();
-        _run.DoomTargetSlots.Clear();
-        _run.CompletedDoomSlots.Clear();
-        LogRun("stage", $"stage=DoomAssault assault={assault} next={stageAfterDoom}");
-        SpawnCurrentDoomPhase();
-    }
-
-    private void BeginKillStage(int killsPerPlayer)
-    {
-        _run.CurrentStage = Stage.Incursion;
-        _run.Required = Math.Max(1, killsPerPlayer * CountPlayers());
-        LogRun("stage", $"stage=Incursion required={_run.Required}");
-        SpawnWave();
-        RefreshUI();
-    }
-
-    private void BeginCinematicTransition(int cinematicIndex, CinematicTransition transition)
-    {
-        _run.CurrentStage = Stage.Cinematic;
-        _run.PendingTransition = transition;
-        _run.PendingCinematicPlayers.Clear();
-        _run.PendingCinematicRef = PrototypeId.Invalid;
-        _run.CinematicStarted = false;
-        _run.Progress = 0;
-        _run.Required = 1;
-        LogRun("stage", $"stage=Cinematic index={cinematicIndex} next={transition}");
-
-        if (cinematicIndex < 0 || cinematicIndex >= Tuning.CinematicPrototypes.Count)
-        {
-            CompleteCinematicTransition();
-            return;
-        }
-
-        string cinematicName = Tuning.CinematicPrototypes[cinematicIndex];
         PrototypeId cinematicRef = GameDatabase.GetPrototypeRefByName(cinematicName);
         if (cinematicRef.As<FullscreenMoviePrototype>() == null)
         {
             Logger.Warn($"[AgeOfDoom] invalid cinematic prototype '{cinematicName}'.");
-            CompleteCinematicTransition();
+            StartStage();
             return;
         }
 
+        _run.Phase = Phase.Cinematic;
+        _run.PendingCinematicPlayers.Clear();
         _run.PendingCinematicRef = cinematicRef;
+        _run.CinematicStarted = false;
+        LogRun("stage", $"cutscene before={stageIndex + 1}/{_stages.Length}");
         StartPendingCinematic();
+    }
+
+    private void StartStage()
+    {
+        if (_run.StageIndex >= _stages.Length)
+        {
+            CompleteRun();
+            return;
+        }
+
+        StartRunTimer();
+        _run.Phase = Phase.Battle;
+        MetaStatePopulationMaintainPrototype stage = CurrentStage;
+        int players = stage?.Respawn == true ? CountPlayers() : 1;
+        _run.Steps.Clear();
+        if (stage?.PopulationObjects != null)
+        {
+            foreach (PopulationRequiredObjectPrototype step in stage.PopulationObjects)
+            {
+                List<PrototypeId> enemies = new();
+                for (int i = 0; i < step.Count * players; i++)
+                    AddEnemies(step.GetPopObject(), enemies);
+                _run.Steps.Add(enemies);
+            }
+        }
+
+        _run.Required = _run.Steps.Sum(enemies => enemies.Count);
+        LogRun("stage", $"stage={_run.StageIndex + 1}/{_stages.Length} {_stages[_run.StageIndex].GetNameFormatted()} enemies={_run.Required}");
+        if (_run.Steps.Count == 0 || _run.Steps.Exists(enemies => enemies.Count == 0))
+        {
+            Logger.Warn($"[AgeOfDoom] stage {_stages[_run.StageIndex].GetName()} has a step without enemies; the run cannot continue.");
+            FailRun();
+            return;
+        }
+
+        BeginStep();
+    }
+
+    private void BeginStep()
+    {
+        _run.Pending.Clear();
+        _run.Pending.AddRange(_run.Steps[_run.StepIndex]);
+        SpawnPending();
+        RefreshUI();
+    }
+
+    /// <summary>
+    /// Adds the enemies of a population object: a single entity, every entity of a fixed cluster, or random picks from a mixed one.
+    /// </summary>
+    private void AddEnemies(PopulationObjectPrototype populationObject, List<PrototypeId> enemies)
+    {
+        switch (populationObject)
+        {
+            case PopulationEntityPrototype single:
+                enemies.Add(single.Entity);
+                break;
+
+            case PopulationClusterFixedPrototype cluster:
+                if (cluster.Entities.HasValue())
+                    enemies.AddRange(cluster.Entities);
+                if (cluster.EntityEntries.HasValue())
+                    foreach (EntityCountEntryPrototype entry in cluster.EntityEntries)
+                        for (int i = 0; i < entry.Count; i++)
+                            enemies.Add(entry.Entity);
+                break;
+
+            case PopulationClusterMixedPrototype mixed when mixed.Choices.HasValue():
+                int picks = Game.Random.Next(mixed.Min, mixed.Max + 1);
+                for (int i = 0; i < picks; i++)
+                    AddEnemies(mixed.Choices[Game.Random.Next(0, mixed.Choices.Length)], enemies);
+                break;
+
+            default:
+                Logger.Warn($"[AgeOfDoom] unsupported population object {populationObject}.");
+                break;
+        }
+    }
+
+    private void SpawnPending()
+    {
+        int count = _run.Pending.Count;
+        bool waves = CurrentStage.Respawn;
+        if (waves)
+        {
+            int players = CountPlayers();
+            if (_run.Entities.Count >= Math.Max(3, Tuning.MaximumLivingEnemiesPerPlayer * players))
+                return;
+            count = Math.Min(count, players * 4);
+        }
+
+        // An enemy that finds no room stays in the list for the next tick.
+        for (int i = count - 1; i >= 0; i--)
+        {
+            if (SpawnAgent(_run.Pending[i], waves == false))
+                _run.Pending.RemoveAt(i);
+        }
     }
 
     private void StartPendingCinematic()
     {
-        if (_run?.CurrentStage != Stage.Cinematic || _run.CinematicStarted ||
+        if (_run?.Phase != Phase.Cinematic || _run.CinematicStarted ||
             _run.PendingCinematicRef == PrototypeId.Invalid)
             return;
 
@@ -549,7 +373,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
 
     private void OnCinematicFinished(in CinematicFinishedGameEvent evt)
     {
-        if (_run?.CurrentStage != Stage.Cinematic || evt.MovieRef != _run.PendingCinematicRef || evt.Player == null)
+        if (_run?.Phase != Phase.Cinematic || evt.MovieRef != _run.PendingCinematicRef || evt.Player == null)
             return;
 
         if (_run.PendingCinematicPlayers.Remove(evt.Player.Id) && _run.PendingCinematicPlayers.Count == 0)
@@ -558,34 +382,17 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
 
     private void CompleteCinematicTransition()
     {
-        if (_run == null || _run.CurrentStage != Stage.Cinematic)
+        if (_run == null || _run.Phase != Phase.Cinematic)
             return;
 
         if (_cinematicTimeoutEvent.IsValid)
             Game?.GameEventScheduler?.CancelEvent(_cinematicTimeoutEvent);
 
-        CinematicTransition transition = _run.PendingTransition;
-        _run.PendingTransition = CinematicTransition.None;
         _run.PendingCinematicRef = PrototypeId.Invalid;
         _run.CinematicStarted = false;
         _run.PendingCinematicPlayers.Clear();
 
-        switch (transition)
-        {
-            case CinematicTransition.BeginIncursion:
-                StartRunTimer();
-                BeginKillStage(Tuning.IncursionKillsPerPlayer);
-                break;
-            case CinematicTransition.BeginCouncil:
-                BeginStage(Stage.Council);
-                break;
-            case CinematicTransition.BeginMidtownDooms:
-                BeginStage(Stage.MidtownDooms);
-                break;
-            case CinematicTransition.Complete:
-                CompleteRun();
-                break;
-        }
+        StartStage();
     }
 
     private void StartRunTimer()
@@ -631,7 +438,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             return;
 
         // A run whose final cutscene has started is not failed; it completes when the cutscene ends.
-        if (_run.CurrentStage == Stage.Cinematic && _run.PendingTransition == CinematicTransition.Complete)
+        if (_run.Phase == Phase.Cinematic && _run.StageIndex >= _stages.Length)
         {
             _run.TimerRunning = false;
             _run.TimeRemaining = TimeSpan.Zero;
@@ -641,7 +448,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
 
         _run.TimerRunning = false;
         _run.TimeRemaining = TimeSpan.Zero;
-        LogRun("timeout", $"stage={_run.CurrentStage} progress={_run.Progress}/{_run.Required}");
+        LogRun("timeout", $"stage={_run.StageIndex + 1}/{_stages.Length} progress={_run.Progress}/{_run.Required}");
         foreach (Player player in MetaGame.Players)
             Game.ChatManager?.SendChatFromCustomSystem(player,
                 $"[Age of Doom] Time is up ({Tuning.TimeLimitMinutes} minutes). The run has failed and no rewards will be granted.", showSender: false);
@@ -662,14 +469,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         _tickEvent.Set(null);
         if (_run == null || _run.IsFinished) return;
 
-        _run.Entities.RemoveWhere(id =>
-        {
-            if (Game.EntityManager.GetEntity<WorldEntity>(id) != null)
-                return false;
-            _run.DoomTargetSlots.Remove(id);
-            return true;
-        });
-        if (_run.CurrentStage == Stage.Cinematic)
+        if (_run.Phase == Phase.Cinematic)
         {
             if (_run.CinematicStarted == false)
                 StartPendingCinematic();
@@ -680,85 +480,34 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             });
             if (_run.CinematicStarted && _run.PendingCinematicPlayers.Count == 0)
                 CompleteCinematicTransition();
-            if (_run.CurrentStage == Stage.Cinematic)
+        }
+        else
+        {
+            // Enemies that disappeared without dying go back to the list.
+            foreach ((ulong id, PrototypeId enemy) in _run.Entities.ToArray())
             {
-                ScheduleTick();
-                return;
+                if (Game.EntityManager.GetEntity<WorldEntity>(id) != null)
+                    continue;
+                _run.Entities.Remove(id);
+                _run.Pending.Add(enemy);
             }
-        }
-        if (_run.CurrentStage == Stage.DoomAssault)
-        {
-            SpawnCurrentDoomPhase();
-            EnsureDoomTargets();
-        }
 
-        if (_run.CurrentStage == Stage.Incursion)
-        {
-            int cap = Math.Max(3, Tuning.MaximumLivingEnemiesPerPlayer * CountPlayers());
-            if (_run.Entities.Count < cap) SpawnWave();
+            SpawnPending();
+            if (CurrentStage.Respawn == false)
+                EnsureTargets();
         }
-        else if (_run.Entities.Count == 0)
-        {
-            if (_run.CurrentStage == Stage.Council) SpawnCouncil();
-            if (_run.CurrentStage == Stage.MidtownDooms) SpawnMidtownDooms();
-        }
-        ScheduleTick();
+        if (_run.IsFinished == false)
+            ScheduleTick();
     }
 
-    private void SpawnWave()
+    private bool SpawnAgent(PrototypeId enemyRef, bool assignTarget)
     {
-        IReadOnlyList<string> pool = Tuning.MinionPrototypes;
-        int count = CountPlayers() * 4;
-        for (int i = 0; i < count && _run.Progress + _run.Entities.Count < _run.Required; i++) SpawnRandom(pool);
-    }
-
-    private void SpawnCouncil()
-    {
-        int missing = Math.Max(0, _run.Required - _run.Progress - _run.Entities.Count);
-        for (int i = 0; i < missing; i++) SpawnRandom(Tuning.CouncilBossPrototypes);
-    }
-
-    private void SpawnMidtownDooms()
-    {
-        int missing = Math.Max(0, _run.Required - _run.Progress - _run.Entities.Count);
-        for (int i = 0; i < missing; i++) SpawnAgent(Tuning.MidtownDoomPrototype);
-    }
-
-    private void SpawnCurrentDoomPhase()
-    {
-        if (_run.DoomPhaseIndex >= Tuning.DoomPhasePrototypes.Count)
-        {
-            BeginStage(_run.StageAfterDoom);
-            return;
-        }
-
-        for (int slot = 0; slot < _run.Required; slot++)
-        {
-            if (_run.CompletedDoomSlots.Contains(slot) || _run.DoomTargetSlots.ContainsValue(slot))
-                continue;
-
-            string prototype = slot == 0
-                ? Tuning.DoomPhasePrototypes[_run.DoomPhaseIndex]
-                : Tuning.DoomPhasePrototypes[_run.Assault == DoomAssault.Red ? 1 : 2];
-            SpawnAgent(prototype, slot);
-        }
-    }
-
-    private void SpawnRandom(IReadOnlyList<string> pool)
-    {
-        if (pool?.Count > 0) SpawnAgent(pool[Game.Random.Next(0, pool.Count)]);
-    }
-
-    private readonly HashSet<string> _spawnFailureWarned = new();
-
-    private bool SpawnAgent(string name, int doomSlot = -1)
-    {
-        AgentPrototype proto = GameDatabase.GetPrototypeRefByName(name).As<AgentPrototype>();
+        AgentPrototype proto = enemyRef.As<AgentPrototype>();
         if (proto == null)
         {
-            // Bad prototype name in the config: warn once per prototype instead of every tick.
-            if (_spawnFailureWarned.Add(name))
-                Logger.Warn($"[AgeOfDoom] spawn-failed prototype={name} reason=prototype-not-found");
+            // Not an agent: warn once per prototype instead of every tick.
+            if (_spawnFailureWarned.Add(enemyRef))
+                Logger.Warn($"[AgeOfDoom] spawn-failed prototype={enemyRef.GetName()} reason=not-an-agent");
             return false;
         }
 
@@ -814,23 +563,21 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             agent?.Destroy();
             return false;
         }
-        _run.Entities.Add(agent.Id);
-        if (doomSlot >= 0)
-            _run.DoomTargetSlots.Add(agent.Id, doomSlot);
+        _run.Entities.Add(agent.Id, enemyRef);
         MythicRiftStandaloneBossFixups.Apply(agent, allowMissingAffixSettingsFallback: true);
-        if (_run.CurrentStage is Stage.DoomAssault or Stage.MidtownDooms or Stage.Council)
+        if (assignTarget)
             AssignNearestAvatarTarget(agent);
         MetaGame.DiscoverEntity(agent);
         return true;
     }
 
-    private void EnsureDoomTargets()
+    private void EnsureTargets()
     {
-        foreach (ulong entityId in _run.Entities)
+        foreach (ulong entityId in _run.Entities.Keys)
         {
-            Agent doom = Game.EntityManager.GetEntity<Agent>(entityId);
-            if (doom?.IsInWorld == true && doom.IsDead == false && doom.AIController?.TargetEntity == null)
-                AssignNearestAvatarTarget(doom);
+            Agent enemy = Game.EntityManager.GetEntity<Agent>(entityId);
+            if (enemy?.IsInWorld == true && enemy.IsDead == false && enemy.AIController?.TargetEntity == null)
+                AssignNearestAvatarTarget(enemy);
         }
     }
 
@@ -864,7 +611,7 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         if (_run == null || _run.IsFinished)
             return;
 
-        _run.CurrentStage = Stage.Complete;
+        _run.Phase = Phase.Complete;
         LogRun("complete", "");
         RefreshUI();
         foreach (Player player in MetaGame.Players)
@@ -873,6 +620,9 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
             player.OnScoringEvent(new(ScoringEventType.MetaGameModeComplete, Prototype));
             GrantCompletionRewards(player);
         }
+
+        // The region stays open for the players in it and closes when the last one leaves, so the next entry starts a new run.
+        Region.RequestShutdown();
     }
 
     private void RegisterParticipant(Player player)
@@ -891,164 +641,39 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
 
         bool isFirstCompletion = player.OmegaContentRewardProgress.GetClaimedAmount(FirstCompletionClaimId, LifetimeClaimPeriod) == 0;
         int groundRecipientId = 1;
-        List<string> granted = new();
-        foreach (AgeOfDoomCompletionRewardTuning reward in Tuning.CompletionRewards)
+        foreach (AgeOfDoomRewardTuning reward in Tuning.CompletionRewards)
         {
-            if (reward?.Enabled != true)
-                continue;
-
-            float chancePercent = isFirstCompletion && reward.FirstCompletionChancePercent.HasValue
-                ? reward.FirstCompletionChancePercent.Value
-                : reward.ChancePercent;
-            if (Game.Random.NextFloat() * 100f >= chancePercent)
-                continue;
-
-            if (string.IsNullOrWhiteSpace(reward.LootTablePrototype) == false)
+            string tableName = isFirstCompletion && string.IsNullOrWhiteSpace(reward.FirstCompletionLootTable) == false
+                ? reward.FirstCompletionLootTable
+                : reward.LootTable;
+            PrototypeId lootTableRef = GameDatabase.GetPrototypeRefByName(tableName);
+            if (lootTableRef.As<LootTablePrototype>() == null)
             {
-                GrantCompletionLootTable(player, avatar, reward, ref groundRecipientId);
-                granted.Add(reward.Id);
+                Logger.Warn($"[AgeOfDoom] invalid reward loot table '{tableName}'.");
                 continue;
             }
 
-            if (string.IsNullOrWhiteSpace(reward.ItemPrototype) == false || reward.ItemPrototypeDirectoryPrefixes.Count > 0)
-                granted.Add(GrantCompletionItem(player, avatar, reward, ref groundRecipientId) ? reward.Id : $"{reward.Id}:FAILED");
+            using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
+            inputSettings.Initialize(reward.LootContext, player, avatar, avatar.CharacterLevel);
+            Game.LootManager.SpawnLootFromTable(lootTableRef, inputSettings, groundRecipientId++);
         }
 
-        LogRun("reward", $"player={player.GetName()} firstCompletion={isFirstCompletion} granted=[{string.Join(",", granted)}]");
+        LogRun("reward", $"player={player.GetName()} firstCompletion={isFirstCompletion}");
 
         if (isFirstCompletion)
             player.OmegaContentRewardProgress.AddClaimedAmount(FirstCompletionClaimId, LifetimeClaimPeriod, 1);
     }
 
-    private void GrantCompletionLootTable(
-        Player player,
-        Avatar avatar,
-        AgeOfDoomCompletionRewardTuning reward,
-        ref int groundRecipientId)
-    {
-        PrototypeId lootTableRef = GameDatabase.GetPrototypeRefByName(reward.LootTablePrototype);
-        if (lootTableRef.As<LootTablePrototype>() == null)
-        {
-            Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' has invalid loot table '{reward.LootTablePrototype}'.");
-            return;
-        }
-
-        int itemLevel = reward.ItemLevel > 0 ? reward.ItemLevel : avatar.CharacterLevel;
-        for (int roll = 0; roll < reward.Rolls; roll++)
-        {
-            using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
-            inputSettings.Initialize(LootContext.Drop, player, avatar, itemLevel);
-            if (reward.Delivery == "inventory")
-                Game.LootManager.GiveLootFromTable(lootTableRef, inputSettings);
-            else
-                Game.LootManager.SpawnLootFromTable(lootTableRef, inputSettings, groundRecipientId++);
-        }
-    }
-
-    private bool GrantCompletionItem(
-        Player player,
-        Avatar avatar,
-        AgeOfDoomCompletionRewardTuning reward,
-        ref int groundRecipientId)
-    {
-        PrototypeId itemRef = ResolveCompletionItemPrototype(reward);
-        ItemPrototype itemProto = itemRef.As<ItemPrototype>();
-        if (itemProto == null)
-        {
-            Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' has no valid item candidates.");
-            return false;
-        }
-
-        PrototypeId rarityRef = string.IsNullOrWhiteSpace(reward.RarityPrototype)
-            ? PrototypeId.Invalid
-            : GameDatabase.GetPrototypeRefByName(reward.RarityPrototype);
-        if (string.IsNullOrWhiteSpace(reward.RarityPrototype) == false && rarityRef == PrototypeId.Invalid)
-        {
-            Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' has invalid rarity '{reward.RarityPrototype}'.");
-            return false;
-        }
-
-        int itemLevel = reward.ItemLevel > 0 ? reward.ItemLevel : avatar.CharacterLevel;
-        int maximumStack = Math.Max(itemProto.StackSettings?.MaxStacks ?? 1, 1);
-        int remaining = reward.Quantity;
-        using var summaryHandle = LootResultSummaryPool.Get(out LootResultSummary summary);
-        while (remaining > 0)
-        {
-            ItemSpec itemSpec = rarityRef != PrototypeId.Invalid
-                ? OmegaTierItemFactory.CreateItemSpec(Game, itemRef, rarityRef, reward.ResolvedLootContext, player, itemLevel)
-                : Game.LootManager.CreateItemSpec(itemRef, reward.ResolvedLootContext, player, itemLevel);
-            if (itemSpec == null)
-            {
-                Logger.Warn($"[AgeOfDoom] completion reward '{reward.Id}' failed to create item '{itemRef.GetName()}' (lootContext={reward.ResolvedLootContext}).");
-                return false;
-            }
-
-            itemSpec.StackCount = Math.Min(remaining, maximumStack);
-            remaining -= itemSpec.StackCount;
-            summary.Add(new LootResult(itemSpec));
-        }
-
-        if (reward.Delivery == "inventory")
-        {
-            Game.LootManager.GiveLootFromSummary(summary, player, PrototypeId.Invalid);
-            return true;
-        }
-
-        using var inputSettingsHandle = LootInputSettingsPool.Get(out LootInputSettings inputSettings);
-        inputSettings.Initialize(LootContext.Drop, player, avatar, itemLevel);
-        Game.LootManager.SpawnLootFromSummary(summary, inputSettings, groundRecipientId++);
-    
-        return true;
-    }
-
-    private PrototypeId ResolveCompletionItemPrototype(AgeOfDoomCompletionRewardTuning reward)
-    {
-        if (string.IsNullOrWhiteSpace(reward.ItemPrototype) == false)
-            return GameDatabase.GetPrototypeRefByName(reward.ItemPrototype);
-
-        if (reward.ItemPrototypeDirectoryPrefixes.Count == 0)
-            return PrototypeId.Invalid;
-
-        string cacheKey = string.IsNullOrWhiteSpace(reward.Id)
-            ? string.Join('|', reward.ItemPrototypeDirectoryPrefixes)
-            : reward.Id;
-        PrototypeId[] candidates = CompletionItemPoolCache.GetOrAdd(cacheKey, _ => BuildCompletionItemPool(reward));
-        return candidates.Length == 0
-            ? PrototypeId.Invalid
-            : candidates[Game.Random.Next(0, candidates.Length)];
-    }
-
-    private static PrototypeId[] BuildCompletionItemPool(AgeOfDoomCompletionRewardTuning reward)
-    {
-        HashSet<string> excluded = new(reward.ExcludedItemPrototypes, StringComparer.OrdinalIgnoreCase);
-        List<PrototypeId> candidates = new();
-
-        foreach (PrototypeId costumeRef in GameDatabase.DataDirectory.IteratePrototypesInHierarchy<CostumePrototype>(PrototypeIterateFlags.NoAbstract))
-        {
-            string prototypeName = GameDatabase.GetPrototypeName(costumeRef);
-            if (string.IsNullOrWhiteSpace(prototypeName) || excluded.Contains(prototypeName))
-                continue;
-            if (reward.ItemPrototypeDirectoryPrefixes.Any(prefix => prototypeName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) == false)
-                continue;
-
-            CostumePrototype costume = costumeRef.As<CostumePrototype>();
-            if (costume == null || reward.RequireLiveDesignState && costume.DesignState != DesignWorkflowState.Live)
-                continue;
-
-            candidates.Add(costumeRef);
-        }
-
-        return candidates.ToArray();
-    }
-
     private void FailRun()
     {
         if (_run == null || _run.IsFinished) return;
-        _run.CurrentStage = Stage.Failed;
+        _run.Phase = Phase.Failed;
         PauseRunTimer();
-        foreach (ulong id in _run.Entities) Game.EntityManager.GetEntity<WorldEntity>(id)?.Destroy();
+        foreach (ulong id in _run.Entities.Keys.ToArray()) Game.EntityManager.GetEntity<WorldEntity>(id)?.Destroy();
         _run.Entities.Clear();
-        RefreshUI();
+        _run.Pending.Clear();
+        ClearWidget();
+        Region.RequestShutdown();
     }
 
     private void LogRun(string runEvent, string details)
@@ -1084,11 +709,15 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
 
     private void RefreshUI()
     {
-        if (_run == null) return;
-        PrototypeId widgetRef = GameDatabase.GetPrototypeRefByName(Tuning.ObjectiveWidgetPrototype);
-        if (widgetRef == PrototypeId.Invalid)
-            widgetRef = FallbackObjectiveWidgetRef;
-        MetaGame.GetWidget<UIWidgetGenericFraction>(widgetRef)?.SetCount(_run.Progress, Math.Max(1, _run.Required));
+        PrototypeId widgetRef = _run?.Phase == Phase.Battle ? CurrentStage?.UIWidget ?? PrototypeId.Invalid : PrototypeId.Invalid;
+        if (widgetRef != PrototypeId.Invalid)
+            MetaGame.GetWidget<UIWidgetGenericFraction>(widgetRef)?.SetCount(_run.Progress, Math.Max(1, _run.Required));
+    }
+
+    private void ClearWidget()
+    {
+        if (_run?.Required > 0)
+            MetaGame.DeleteWidget(CurrentStage?.UIWidget ?? PrototypeId.Invalid);
     }
 
     private void ScheduleTick() => Schedule(_tickEvent, TimeSpan.FromSeconds(Math.Max(1, Tuning.SpawnIntervalSeconds)));
@@ -1108,22 +737,20 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
         public TimeSpan TimeRemaining;
         public TimeSpan TimerResumedAt;
         public TimeSpan StartedAt;
-        public Stage CurrentStage;
+        public Phase Phase;
+        public int StageIndex;
+        public int StepIndex;
         public int Progress;
         public int Required;
-        public int DoomPhaseIndex;
-        public DoomAssault Assault;
-        public Stage StageAfterDoom;
-        public CinematicTransition PendingTransition;
+        public readonly List<List<PrototypeId>> Steps = new();
+        public readonly List<PrototypeId> Pending = new();
+        public readonly Dictionary<ulong, PrototypeId> Entities = new();
         public PrototypeId PendingCinematicRef;
         public bool CinematicStarted;
         public readonly HashSet<ulong> PendingCinematicPlayers = new();
-        public readonly HashSet<ulong> Entities = new();
-        public readonly Dictionary<ulong, int> DoomTargetSlots = new();
-        public readonly HashSet<int> CompletedDoomSlots = new();
         public readonly HashSet<ulong> ParticipantIds = new();
         public readonly HashSet<ulong> RewardedPlayers = new();
-        public bool IsFinished => CurrentStage is Stage.Complete or Stage.Failed;
+        public bool IsFinished => Phase is Phase.Complete or Phase.Failed;
     }
 
     public sealed class TickEvent : CallMethodEvent<AgeOfDoomGameMode>
@@ -1139,10 +766,5 @@ public sealed class AgeOfDoomGameMode : MetaGameMode
     public sealed class CinematicTimeoutEvent : CallMethodEvent<AgeOfDoomGameMode>
     {
         protected override CallbackDelegate GetCallback() => mode => mode.ScheduledCinematicTimeout();
-    }
-
-    public sealed class NativeLokiCleanupEvent : CallMethodEvent<AgeOfDoomGameMode>
-    {
-        protected override CallbackDelegate GetCallback() => mode => mode.ScheduledNativeLokiCleanup();
     }
 }
