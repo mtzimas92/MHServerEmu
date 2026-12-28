@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using MHServerEmu.Games.Loot;
 using MHServerEmu.Core.Helpers;
+using MHServerEmu.Games.Loot;
 
 namespace MHServerEmu.Games.AgeOfDoom;
 
@@ -12,30 +12,21 @@ public sealed class AgeOfDoomTuning
     {
         AllowTrailingCommas = true,
         PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        Converters = { new JsonStringEnumConverter() }
     };
 
     public bool Enabled { get; set; } = true;
-    public ulong MetaGamePrototypeId { get; set; } = 2140634644043404383;
-    public ulong RegionPrototypeId { get; set; } = 9322383157057886124;
-    public ulong DifficultyTierPrototypeId { get; set; } = 586640101754933627;
-    public string RespawnTargetPrototype { get; set; } = "Regions/StoryRevamp/CH09Asgard/Transitions/LokiBossPhaseTwoTarget.prototype";
-    public ulong ModeNameLocaleStringId { get; set; } = 18000000000000080300;
-    public int TimeLimitMinutes { get; set; } = 25;
-    public int SpawnIntervalSeconds { get; set; } = 5;
-    public int MaximumLivingEnemiesPerPlayer { get; set; } = 8;
+    public string RegionPrototype { get; set; } = "Regions/Custom/AgeOfDoom/AgeOfDoomRegion.prototype";
+    public string MetaGamePrototype { get; set; } = "Metagame/Custom/AgeOfDoom/AgeOfDoom.prototype";
+    public string RespawnTargetPrototype { get; set; } = "Regions/Custom/AgeOfDoom/AgeOfDoomTarget.prototype";
+    public int TimeLimitMinutes { get; set; } = 50;
+    public int SpawnIntervalSeconds { get; set; } = 4;
+    public int MaximumLivingEnemiesPerPlayer { get; set; } = 12;
     public float SpawnRadius { get; set; } = 700f;
-    public int IncursionKillsPerPlayer { get; set; } = 18;
-    public int CouncilBosses { get; set; } = 4;
-    public int MidtownDoomBosses { get; set; } = 8;
-    public string MidtownDoomPrototype { get; set; } = "Entity/Characters/Bosses/PatrolMidtown/MidtownEventDoctorDoom.prototype";
-    public string ObjectiveWidgetPrototype { get; set; }
     public int CinematicTimeoutSeconds { get; set; } = 180;
-    public List<string> CinematicPrototypes { get; set; } = new();
-    public List<string> MinionPrototypes { get; set; } = new();
-    public List<string> CouncilBossPrototypes { get; set; } = new();
-    public List<string> DoomPhasePrototypes { get; set; } = new();
-    public List<AgeOfDoomCompletionRewardTuning> CompletionRewards { get; set; } = new();
+    public List<AgeOfDoomCinematicTuning> Cinematics { get; set; } = new();
+    public List<AgeOfDoomRewardTuning> CompletionRewards { get; set; } = new();
 
     public static string ConfigPath => Path.Combine(FileHelper.DataDirectory, RelativeConfigPath);
 
@@ -45,69 +36,29 @@ public sealed class AgeOfDoomTuning
             return new() { Enabled = false };
 
         AgeOfDoomTuning tuning = FileHelper.DeserializeJson<AgeOfDoomTuning>(ConfigPath, JsonOptions) ?? new() { Enabled = false };
-        tuning.CinematicPrototypes ??= new();
-        tuning.RespawnTargetPrototype = tuning.RespawnTargetPrototype?.Trim();
+        tuning.Cinematics ??= new();
         tuning.CompletionRewards ??= new();
-        foreach (AgeOfDoomCompletionRewardTuning reward in tuning.CompletionRewards)
-            reward?.Normalize();
         return tuning;
     }
 }
 
-public sealed class AgeOfDoomCompletionRewardTuning
+/// <summary>
+/// A cutscene played before a stage. Stages count from 0; the number after the last stage plays before the rewards.
+/// </summary>
+public sealed class AgeOfDoomCinematicTuning
 {
-    public string Id { get; set; }
-    public bool Enabled { get; set; } = true;
-    public string LootTablePrototype { get; set; }
-    public int Rolls { get; set; } = 1;
-    public string ItemPrototype { get; set; }
-    public List<string> ItemPrototypeDirectoryPrefixes { get; set; } = new();
-    public List<string> ExcludedItemPrototypes { get; set; } = new();
-    public bool RequireLiveDesignState { get; set; }
-    public int Quantity { get; set; } = 1;
-    public int ItemLevel { get; set; }
-    public string RarityPrototype { get; set; }
-    public float ChancePercent { get; set; } = 100f;
-    public float? FirstCompletionChancePercent { get; set; }
-    public string Delivery { get; set; } = "ground";
+    public int BeforeStage { get; set; }
+    public string Movie { get; set; }
+}
 
-    // Loot context used to create the item spec. Store and promotional costumes only allow contexts such as
-    // CashShop or Initialization, so a "Drop" context makes MakeRestrictionsDroppable fail for them.
-    [JsonPropertyName("lootContext")]
-    public string LootContextName { get; set; } = "Drop";
+/// <summary>
+/// A loot table rolled for every participant when the run completes. Items and chances are in the table (patch.sip).
+/// </summary>
+public sealed class AgeOfDoomRewardTuning
+{
+    public string LootTable { get; set; }
+    public string FirstCompletionLootTable { get; set; }
 
-    [JsonIgnore]
-    public LootContext ResolvedLootContext { get; private set; } = LootContext.Drop;
-
-    public void Normalize()
-    {
-        Id = Id?.Trim();
-        LootTablePrototype = LootTablePrototype?.Trim();
-        ItemPrototype = ItemPrototype?.Trim();
-        ItemPrototypeDirectoryPrefixes ??= new();
-        ItemPrototypeDirectoryPrefixes = ItemPrototypeDirectoryPrefixes
-            .Where(prefix => string.IsNullOrWhiteSpace(prefix) == false)
-            .Select(prefix => prefix.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        ExcludedItemPrototypes ??= new();
-        ExcludedItemPrototypes = ExcludedItemPrototypes
-            .Where(prototype => string.IsNullOrWhiteSpace(prototype) == false)
-            .Select(prototype => prototype.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        RarityPrototype = RarityPrototype?.Trim();
-        Rolls = Math.Max(Rolls, 1);
-        Quantity = Math.Max(Quantity, 1);
-        ItemLevel = Math.Max(ItemLevel, 0);
-        ChancePercent = Math.Clamp(ChancePercent, 0f, 100f);
-        if (FirstCompletionChancePercent.HasValue)
-            FirstCompletionChancePercent = Math.Clamp(FirstCompletionChancePercent.Value, 0f, 100f);
-        Delivery = string.Equals(Delivery?.Trim(), "inventory", StringComparison.OrdinalIgnoreCase)
-            ? "inventory"
-            : "ground";
-        ResolvedLootContext = Enum.TryParse(LootContextName?.Trim(), true, out LootContext lootContext) && lootContext != LootContext.None
-            ? lootContext
-            : LootContext.Drop;
-    }
+    // Store and promotional costumes cannot be created in the Drop context; their table uses CashShop.
+    public LootContext LootContext { get; set; } = LootContext.Drop;
 }

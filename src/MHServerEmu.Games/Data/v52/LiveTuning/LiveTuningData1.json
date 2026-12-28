@@ -1,0 +1,82 @@
+[
+  {
+    "Prototype": "Regions/EndGame/TierX/Limbo/AltRegions/LimboRegionL60.prototype",
+    "Setting": "eRT_BonusItemFindMultiplier",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Loot/Tables/Mission/NPEEternitySplinterDrop.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Missions/Prototypes/ZZZDeprecated/AccountMissions/EasterEggHunt.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Loot/Tables/Mob/Bosses/CivilWarCurrencyTable.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Loot/Tables/Mob/Bosses/CivilWarEventPowerUpTableTeamCap.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Loot/Tables/Mob/Bosses/CivilWarEventPowerUpTableTeamIM.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Entity/Items/Orbs/PowerUps/Items/Event/ARMOR/CWEventLootPowerUpTeamCapMoleMan.prototype",
+    "Setting": "eWETV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamCapTokenDropTableLT.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamIronManTokenDropTableLT.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamCapTokenDropTable.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Loot/Tables/Events/TeamIronManTokenDropTable.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 0
+  },
+  {
+    "Prototype": "Regions/HUBRevamp/NPEAvengersTowerHUBRegion.prototype",
+    "Setting": "eRTV_PlayerLimit",
+    "Value": 3.0
+  },
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/Endgame/CivilWarInfluenceVendorCap.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/Endgame/CivilWarInfluenceVendorIronMan.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/HUB01AvengersTower/BIFBuxTaker.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Items/InventoryStashTokens/PlayerStashGeneralEternitySplinters.prototype",
+    "Setting": "eWETV_EternitySplinterPrice",
+    "Value": 2.0
+  }
+]

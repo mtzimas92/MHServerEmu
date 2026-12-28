@@ -24,6 +24,11 @@ namespace MHServerEmu.Games.Loot
         public int LevelForRequirementCheck { get; set; }       // LootRollRequireLevelPrototype
         public int ForcedItemLevel { get; set; }
 
+        /// <summary>
+        /// Custom: the table is a fixed reward. Its rarity and level are used as is, the item can be for another hero, and the vaporizer does not apply.
+        /// </summary>
+        public bool IsGuaranteedReward { get; set; }
+
         public PrototypeId DifficultyTier { get; set; }
         public PrototypeId RegionScenarioRarity { get; set; }   // LootRollRequireRegionScenarioRarityPrototype
         public PrototypeId RegionAffixTable { get; set; }       // LootRollSetRegionAffixTablePrototype
@@ -66,6 +71,7 @@ namespace MHServerEmu.Games.Loot
             UseLevelVerbatim = other.UseLevelVerbatim;
             LevelForRequirementCheck = other.LevelForRequirementCheck;
             ForcedItemLevel = other.ForcedItemLevel;
+            IsGuaranteedReward = other.IsGuaranteedReward;
 
             DifficultyTier = other.DifficultyTier;
             RegionScenarioRarity = other.RegionScenarioRarity;
@@ -128,6 +134,7 @@ namespace MHServerEmu.Games.Loot
             UseLevelVerbatim = default;
             LevelForRequirementCheck = default;
             ForcedItemLevel = default;
+            IsGuaranteedReward = default;
 
             DifficultyTier = default;
             RegionScenarioRarity = default;

@@ -1,0 +1,61 @@
+{
+  "18000000000000094001": {
+    "en_us": "Reduces the cooldown of #emphasis#$powerreference1.PowerName$#/emphasis# and #emphasis#$powerreference2.PowerName$#/emphasis# by 4s."
+  },
+  "18000000000000094002": {
+    "en_us": "When you hit with a non-#powerkeyword#$ProcNotKeyword.Param2.PowerKeyword$#/powerkeyword# Power, you have a $ProcValuePercent$% chance to attach a #powername#$PowerReference0.PowerName$#/powername# to the target, which detonates after $condition0.ProcEffect.Lifespan$ for $EvalRegisterFloat0.pct.abs$% less damage (1s cooldown)"
+  },
+  "18000000000000094003": {
+    "en_us": "Reduce the cooldown of #powername#$powerreference0.powername$#/powername# and #powername#$powerreference1.powername$#/powername# by 1s when you hit with a #powerkeyword#Movement#/powerkeyword# Power. #powerkeyword#Movement#/powerkeyword# Powers gain +50% more damage. #powername#Electromagnetic Flux#/powername# cannot deal damage while this talent is selected."
+  },
+  "18000000000000094004": {
+    "en_us": "Cooldown reduced by 4s."
+  },
+  "18000000000000094005": {
+    "en_us": "Resource-spending #powerkeyword#Sorcery#/powerkeyword# powers cannot be activated. #powerkeyword#Tech#/powerkeyword# powers deal 30% more damage."
+  },
+  "18000000000000094006": {
+    "en_us": "If #powername#$PowerName$#/powername# is used twice within $ComboPower.condition0.duration$, your third #powername#$PowerName$#/powername# will deal $ComboPower.OnStackCountPower.condition0.DamageMultForPower.pct$% more damage if used within $ComboPower.OnStackCountPower.condition0.duration$. Your third #powername#$PowerName$#/powername# also gains +100% Critical Hit Chance"
+  },
+  "18000000000000094007": {
+    "en_us": "PowerReference1"
+  },
+  "18000000000000094008": {
+    "en_us": "PowerReference2"
+  },
+  "18000000000000094009": {
+    "en_us": "#emphasis#Close Quarters:#/emphasis# When you hit with a #powerkeyword#Melee#/powerkeyword# Power, gain +8% Damage Reduction for 3s"
+  },
+  "18000000000000094010": {
+    "en_us": "After #powername#Colossal Roar#/powername# completes, #powername#Heroic Challenge#/powername# is cast automatically"
+  },
+  "18000000000000094011": {
+    "en_us": "powerReference0"
+  },
+  "18000000000000094012": {
+    "en_us": "powerReference0"
+  },
+  "18000000000000094013": {
+    "en_us": "powerReference0"
+  },
+  "18000000000000094014": {
+    "en_us": "powerReference2"
+  },
+  "18000000000000094015": {
+    "en_us": "powerReference6.actionsTriggeredOnPowerEvent0"
+  },
+  "18000000000000094016": {
+    "en_us": "#powername#$PowerReference0.Powername$#/powername# and #powername#$PowerReference1.Powername$#/powername# no longer break #powermechanic#Stealth#/powermechanic#\n#powername#$PowerReference0.Powername$#/powername# always deals a Critical Hit\n#powername#$PowerReference1.Powername$#/powername# applies a powerful #powermechanic#Slow#/powermechanic#"
+  },
+  "18000000000000094017": {
+    "en_us": "#emphasis#$powername$#/emphasis# now stays on for 8 seconds while dealing 25% less damage, and other powers can be used while it is active"
+  },
+  "18000000000000093001": {
+    "en_us": "#emphasis#While below 50% Maximum $primarymanabehaviorname$:#/emphasis#",
+    "ru_ru": "#emphasis#Пока $primarymanabehaviorname$ ниже 50% от максимума:#/emphasis#"
+  },
+  "18000000000000093002": {
+    "en_us": "+$evalregisterfloat0.pct$%\n(4% per Fighting, 1.5% per other Attribute)",
+    "ru_ru": "+$evalregisterfloat0.pct$%\n(4% за Боевые навыки, 1,5% за другие характеристики)"
+  }
+}

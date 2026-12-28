@@ -1,0 +1,92 @@
+[
+  {
+    "Prototype": "Entity/Characters/TeamUps/Arachne.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/ArchAngel.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Carnage.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/DrStrange.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Drax.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Falcon.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/FalconCivilWar.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Firestar.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Gamora.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/RobbieReyes.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Groot.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Havok.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Jubilee.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/SheHulk.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/SpiderWoman.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Sunspot.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/DeadpoolTheKid.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  },
+  {
+    "Prototype": "Entity/Characters/TeamUps/Wasp.prototype",
+    "Setting": "eAETV_EternitySplinterPrice",
+    "Value": 400
+  }
+]

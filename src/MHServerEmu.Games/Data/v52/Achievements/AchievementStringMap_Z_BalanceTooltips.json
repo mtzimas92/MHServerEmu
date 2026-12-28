@@ -242,5 +242,13 @@
   "7476905319785628944": {
     "en_us": "(Current Bonus: $evalRegisterFloat1.pct$%)",
     "ru_ru": "(Текущий бонус: $evalRegisterFloat1.pct$%)"
+  },
+  "18000000000000093001": {
+    "en_us": "#emphasis#While below 50% Maximum $primarymanabehaviorname$:#/emphasis#",
+    "ru_ru": "#emphasis#Пока $primarymanabehaviorname$ ниже 50% от максимума:#/emphasis#"
+  },
+  "18000000000000093002": {
+    "en_us": "+$evalregisterfloat0.pct$%\n(4% per Fighting, 1.5% per other Attribute)",
+    "ru_ru": "+$evalregisterfloat0.pct$%\n(4% за Боевые навыки, 1,5% за другие характеристики)"
   }
 }

@@ -10,7 +10,6 @@ using MHServerEmu.Games.GameData.Calligraphy;
 using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot.Specs;
 using MHServerEmu.Games.Missions;
-using MHServerEmu.Games.OmegaTierItems;
 using MHServerEmu.Games.Properties;
 using MHServerEmu.Games.Regions;
 
@@ -139,7 +138,6 @@ namespace MHServerEmu.Games.Loot
                 0, Array.Empty<AffixSpec>(), Random.Next(), PrototypeId.Invalid);
 
             itemSpec.StackCount = stackCount;
-            OmegaTierItemFactory.TryQueueCosmicDropForOmegaDifficulty(this, filterArgs, itemSpec);
 
             LootResult lootResult = new(itemSpec);
             PendingItem pendingItem = new(lootResult, filterArgs.RollFor, mutations, false);
@@ -500,12 +498,11 @@ namespace MHServerEmu.Games.Loot
                 // Check vaporization
                 LootContext context = LootContext;
                 bool isVaporized = false;
-                ItemSpec pendingItemSpec = pendingItem.LootResult.ItemSpec;
-                bool queuedForOmega = OmegaTierItemFactory.IsQueuedForOmegaPromotion(pendingItemSpec);
                 bool nativeVaporizerEligible = settings.DropChanceModifiers.HasFlag(LootDropChanceModifiers.PreviewOnly) == false &&
+                                                settings.IsGuaranteedReward == false &&
                                                 (context == LootContext.Drop || context == LootContext.MissionReward);
 
-                if (queuedForOmega == false && nativeVaporizerEligible)
+                if (nativeVaporizerEligible)
                 {
                     isVaporized = LootVaporizer.ShouldVaporizeLootResult(settings.Player, pendingItem.LootResult, pendingItem.RollFor);
                 }
@@ -564,12 +561,6 @@ namespace MHServerEmu.Games.Loot
 
                             if (adjustResultFlags.HasFlag(RestrictionTestFlags.OutputRarity))
                                 itemSpec.RarityProtoRef = restrictionArgs.Rarity;
-
-                            bool finalizedOmega = OmegaTierItemFactory.TryFinalizeOmegaDropForOmegaDifficulty(this, itemSpec, settings, pendingItem.RollFor);
-                            if (queuedForOmega && finalizedOmega == false && nativeVaporizerEligible)
-                                isVaporized = LootVaporizer.ShouldVaporizeLootResult(settings.Player, pendingItem.LootResult, pendingItem.RollFor);
-
-                            OmegaTierItemFactory.TryApplyConfiguredUniqueOverrideForOmegaDifficulty(this, itemSpec, settings);
 
                             // Push the final processed item
                             _processedItemList.Add(new(itemSpec, isVaporized));

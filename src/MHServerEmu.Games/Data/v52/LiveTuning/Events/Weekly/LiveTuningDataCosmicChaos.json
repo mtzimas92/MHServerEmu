@@ -1,4 +1,9 @@
-﻿[
+[
+  {
+    "Prototype": "",
+    "Setting": "eGTV_XPGain",
+    "Value": 1.42
+  },
   {
     "Prototype": "",
     "Setting": "eGTV_CosmicPrestigeXPPct",

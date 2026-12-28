@@ -1,6 +1,6 @@
 [
   {
-    "Enabled": true,
+    "Enabled": false,
     "Prototype": "Entity/Characters/Avatars/Shipping/Starlord.prototype",
     "Path": "Properties",
     "Description": "Apply Cluster Bomb's -4s cooldown adjustment as an owner property so the client can combine its local 8s base cooldown with the replicated modifier.",

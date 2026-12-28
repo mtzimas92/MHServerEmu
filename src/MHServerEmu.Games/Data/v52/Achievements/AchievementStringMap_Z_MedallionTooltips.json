@@ -1,0 +1,10 @@
+{
+  "18000000000000095700": {
+    "en_us": "When you hit with an Energy Power, gain $param1.power.condition0.DamageRatingBonusByType.nofraction$ Physical Damage Rating for $param1.power.condition0.duration$. (15 second cooldown)",
+    "ru_ru": "When you hit with an Energy Power, gain $param1.power.condition0.DamageRatingBonusByType.nofraction$ Physical Damage Rating for $param1.power.condition0.duration$. (15 second cooldown)"
+  },
+  "18000000000000095701": {
+    "en_us": "When you hit with a Physical Power, gain $param1.power.condition0.DamageRatingBonusByType.nofraction$ Energy Damage Rating for $param1.power.condition0.duration$. (15 second cooldown)",
+    "ru_ru": "When you hit with a Physical Power, gain $param1.power.condition0.DamageRatingBonusByType.nofraction$ Energy Damage Rating for $param1.power.condition0.duration$. (15 second cooldown)"
+  }
+}

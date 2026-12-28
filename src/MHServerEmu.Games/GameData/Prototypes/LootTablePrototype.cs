@@ -126,6 +126,20 @@ namespace MHServerEmu.Games.GameData.Prototypes
                 restrictionFlags &= ~RestrictionTestFlags.Cooldown;
             }
 
+            if (settings.IsGuaranteedReward)
+            {
+                restrictionFlags &= ~(RestrictionTestFlags.Rarity | RestrictionTestFlags.Level | RestrictionTestFlags.UsableBy);
+
+                // A fixed pile gives only what is left of its weekly cap. An empty cap is handled by the cooldown check below.
+                if (resolver.Player != null &&
+                    GameDataTables.Instance.LootCooldownTable.GetCooldownChannelForLoot(itemProto.DataRef) is LootCooldownChannelCountPrototype cap)
+                {
+                    int remaining = cap.GetRemainingDrops(resolver.Player);
+                    if (remaining > 0)
+                        numItems = Math.Min(numItems, remaining);
+                }
+            }
+
             int stackSize = 1;
             if (itemProto.StackSettings != null)
                 stackSize = Math.Min(numItems, itemProto.StackSettings.MaxStacks);
@@ -139,7 +153,9 @@ namespace MHServerEmu.Games.GameData.Prototypes
                 AvatarPrototype resolvedAvatarProto = resolver.ResolveAvatarPrototype(usableAvatarProto, settings.ForceUsable, settings.UsablePercent);
                 AgentPrototype resolvedTeamUpProto = resolver.ResolveTeamUpPrototype(usableTeamUpProto, settings.UsablePercent);
                 PrototypeId rollFor = resolvedAvatarProto != null ? resolvedAvatarProto.DataRef : PrototypeId.Invalid;
-                PrototypeId? rarityProtoRef = resolver.ResolveRarity(settings.Rarities, level, isAbstract ? null : itemProto);
+                PrototypeId? rarityProtoRef = settings.IsGuaranteedReward && settings.Rarities.Count == 1
+                    ? settings.Rarities.First()
+                    : resolver.ResolveRarity(settings.Rarities, level, isAbstract ? null : itemProto);
 
                 // We must have a valid rarity ref
                 if (rarityProtoRef == PrototypeId.Invalid)

@@ -4,7 +4,7 @@ namespace MHServerEmu.Games.MythicRifts
 {
     public sealed class MythicRiftRunConfig
     {
-        public ulong RunId { get; init; }
+        public ulong RunId { get; set; }      // reassigned when a run moves to another game instance
         public int RiftLevel { get; init; }
         public MythicRiftContentEntry Content { get; init; }
         public MythicRiftContentEntry BossContent { get; init; }

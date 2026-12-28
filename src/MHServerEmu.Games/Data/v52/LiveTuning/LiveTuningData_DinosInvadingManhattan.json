@@ -1,0 +1,8 @@
+[
+  {
+    "Prototype": "Regions/Custom/Dinos/DinosInvadeManhattanRegion.prototype",
+    "Setting": "eRT_BonusXPPct",
+    "Value": 0.5,
+    "Description": "About 1500 kills in 20 minutes: halves kill XP. With the Heroic bonus (x1.9) players get about 95% of normal XP."
+  }
+]

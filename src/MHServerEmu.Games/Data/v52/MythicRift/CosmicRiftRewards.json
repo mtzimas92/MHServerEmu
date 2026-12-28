@@ -17,7 +17,6 @@
   "endlessCycleBonusSpecialPctPerCycle": 0,
   "endlessCycleBonusSpecialPctCap": 0,
   "defaultDelivery": "ground",
-  "completionCrafterUniqueRecipeCost": 100,
   "lootTableAliases": {
     "boss-unique-box": "Loot/Tables/RandomGiftboxes/DailyGift/MysteriousUniqueBoxTable.prototype",
     "cosmic-artifacts": "Loot/Tables/Mob/Bosses/CosmicArtifactsTable.prototype"
@@ -281,98 +280,59 @@
         "boss-gauntlet"
       ],
       "delivery": "ground"
-    }
-  ],
-  "rewardRecipes": [],
-  "randomItemPools": [
-    {
-      "id": "infinite-rift-weekly-insignia",
-      "enabled": true,
-      "prototypeDirectoryPrefix": "Entity/Items/Insignias",
-      "itemRarityPrototypes": [
-        "Entity/Items/Rarity/R4Epic.prototype",
-        "Entity/Items/Rarity/R5Cosmic.prototype"
-      ],
-      "itemRarityWeights": [ 95, 5 ],
-      "requireAffixes": true,
-      "chancePercent": 100,
-      "rolls": 1,
-      "itemLevel": 63,
-      "minRiftLevel": 1,
-      "maxRiftLevel": 0,
-      "successOnly": true,
-      "modes": [ "standard" ],
-      "delivery": "ground",
-      "claimPeriod": "weekly",
-      "claimScope": "account",
-      "claimPerRiftLevel": true
     },
     {
-      "id": "omega-training-repeatable-empty-wave-epic-insignia",
-      "enabled": true,
-      "prototypeDirectoryPrefix": "Entity/Items/Insignias",
-      "itemRarityPrototype": "Entity/Items/Rarity/R4Epic.prototype",
-      "requireAffixes": true,
-      "chancePercent": 100,
-      "rolls": 1,
-      "itemLevel": 63,
-      "waves": [ 1, 2, 3, 4, 6, 7, 8, 9, 11, 13, 14, 16, 17, 19, 21, 23, 24 ],
+      "id": "omega-training-daily-empty-wave-credits-5k/level-{level}",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyEmptyWaves.prototype",
+      "guaranteed": true,
+      "waves": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        14,
+        16,
+        17,
+        19,
+        21,
+        23,
+        24
+      ],
       "successOnly": true,
-      "modes": [ "rift-gauntlet" ],
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "claimPeriod": "daily",
+      "claimScope": "hero",
       "delivery": "ground"
     },
     {
-      "id": "omega-training-daily-empty-omega-wave-ring",
-      "enabled": true,
-      "itemPrototypePaths": [
-        "Entity/Items/Rings/RingDefenseLoot20.prototype",
-        "Entity/Items/Rings/RingOffenseLoot20.prototype"
+      "id": "omega-training-daily-empty-omega-wave-credits-100k/level-{level}",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyEmptyOmegaWaves.prototype",
+      "guaranteed": true,
+      "waves": [
+        26,
+        27,
+        29
       ],
-      "itemRarityPrototype": "Entity/Items/Rarity/R6Omega.prototype",
-      "chancePercent": 100,
-      "rolls": 1,
-      "itemLevel": 72,
-      "waves": [ 26, 27, 29 ],
       "successOnly": true,
-      "modes": [ "rift-gauntlet" ],
-      "delivery": "ground",
-      "claimPeriod": "daily",
-      "claimScope": "hero",
-      "claimPerRiftLevel": true
-    }
-  ],
-  "guaranteedItems": [
-    {
-      "id": "omega-training-daily-empty-wave-credits-5k",
-      "enabled": true,
-      "itemPrototypeName": "Entity/Items/Crafting/Ingredients/CreditItem5k.prototype",
-      "quantity": 1,
-      "waves": [ 1, 2, 3, 4, 6, 7, 8, 9, 11, 13, 14, 16, 17, 19, 21, 23, 24 ],
-      "successOnly": true,
-      "modes": [ "rift-gauntlet" ],
-      "claimPeriod": "daily",
-      "claimScope": "hero",
-      "claimPerRiftLevel": true,
-      "delivery": "ground"
-    },
-    {
-      "id": "omega-training-daily-empty-omega-wave-credits-100k",
-      "enabled": true,
-      "itemPrototypeName": "Entity/Items/Crafting/Ingredients/CreditItem100k.prototype",
-      "quantity": 1,
-      "waves": [ 26, 27, 29 ],
-      "successOnly": true,
-      "modes": [ "rift-gauntlet" ],
+      "modes": [
+        "rift-gauntlet"
+      ],
       "claimPeriod": "daily",
       "claimScope": "account",
-      "claimPerRiftLevel": true,
       "delivery": "ground"
     },
     {
       "id": "omega-training-daily-wave-10-cube-shard",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 5912986280991070161,
-      "quantity": 1,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave10.prototype",
+      "guaranteed": true,
       "minWave": 10,
       "maxWave": 10,
       "successOnly": true,
@@ -385,9 +345,8 @@
     },
     {
       "id": "omega-training-daily-wave-12-cosmic-fragment",
-      "enabled": true,
-      "itemPrototypeName": "Entity/Items/Crafting/Ingredients/CosmicFragment.prototype",
-      "quantity": 1,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave12.prototype",
+      "guaranteed": true,
       "minWave": 12,
       "maxWave": 12,
       "successOnly": true,
@@ -400,9 +359,8 @@
     },
     {
       "id": "omega-training-daily-wave-15-cube-shards",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 5912986280991070161,
-      "quantity": 2,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave15.prototype",
+      "guaranteed": true,
       "minWave": 15,
       "maxWave": 15,
       "successOnly": true,
@@ -415,9 +373,8 @@
     },
     {
       "id": "omega-training-daily-wave-18-cosmic-fragment",
-      "enabled": true,
-      "itemPrototypeName": "Entity/Items/Crafting/Ingredients/CosmicFragment.prototype",
-      "quantity": 1,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave18.prototype",
+      "guaranteed": true,
       "minWave": 18,
       "maxWave": 18,
       "successOnly": true,
@@ -430,9 +387,8 @@
     },
     {
       "id": "omega-training-daily-wave-20-cube-shards",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 5912986280991070161,
-      "quantity": 3,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave20.prototype",
+      "guaranteed": true,
       "minWave": 20,
       "maxWave": 20,
       "successOnly": true,
@@ -445,9 +401,8 @@
     },
     {
       "id": "omega-training-daily-wave-22-cosmic-fragment",
-      "enabled": true,
-      "itemPrototypeName": "Entity/Items/Crafting/Ingredients/CosmicFragment.prototype",
-      "quantity": 1,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave22.prototype",
+      "guaranteed": true,
       "minWave": 22,
       "maxWave": 22,
       "successOnly": true,
@@ -460,9 +415,8 @@
     },
     {
       "id": "omega-training-daily-wave-25-cube-shards",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 5912986280991070161,
-      "quantity": 4,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave25.prototype",
+      "guaranteed": true,
       "minWave": 25,
       "maxWave": 25,
       "successOnly": true,
@@ -475,9 +429,8 @@
     },
     {
       "id": "omega-training-daily-wave-28-cosmic-fragment",
-      "enabled": true,
-      "itemPrototypeName": "Entity/Items/Crafting/Ingredients/CosmicFragment.prototype",
-      "quantity": 1,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave28.prototype",
+      "guaranteed": true,
       "minWave": 28,
       "maxWave": 28,
       "successOnly": true,
@@ -490,24 +443,8 @@
     },
     {
       "id": "omega-training-daily-wave-30-cube-shards",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 5912986280991070161,
-      "quantity": 5,
-      "minWave": 30,
-      "maxWave": 30,
-      "successOnly": true,
-      "modes": [
-        "rift-gauntlet"
-      ],
-      "claimPeriod": "daily",
-      "claimScope": "hero",
-      "delivery": "ground"
-    },
-    {
-      "id": "omega-training-daily-wave-30-champion-commendations",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyWave30.prototype",
+      "guaranteed": true,
       "minWave": 30,
       "maxWave": 30,
       "successOnly": true,
@@ -520,11 +457,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-10",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 10,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -535,11 +470,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-11",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 11,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -550,11 +483,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-12",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 12,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -565,11 +496,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-13",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 13,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -580,11 +509,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-14",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 14,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -595,11 +522,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-15",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 15,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -610,11 +535,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-16",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 16,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -625,11 +548,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-17",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 17,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -640,11 +561,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-18",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 18,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -655,11 +574,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-19",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 15193072982075775728,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels10to19.prototype",
+      "guaranteed": true,
       "minRiftLevel": 19,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -670,11 +587,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-20",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 20,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -685,11 +600,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-21",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 21,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -700,11 +613,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-22",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 22,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -715,11 +626,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-23",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 23,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -730,11 +639,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-24",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 24,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -745,11 +652,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-25",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 25,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -760,11 +665,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-26",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 26,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -775,11 +678,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-27",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 27,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -790,11 +691,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-28",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 28,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -805,11 +704,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-29",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 810646464305634596,
-      "quantity": 15,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels20to29.prototype",
+      "guaranteed": true,
       "minRiftLevel": 29,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -820,11 +717,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-30",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 5,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels30to34.prototype",
+      "guaranteed": true,
       "minRiftLevel": 30,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -835,11 +730,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-31",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 5,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels30to34.prototype",
+      "guaranteed": true,
       "minRiftLevel": 31,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -850,11 +743,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-32",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 5,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels30to34.prototype",
+      "guaranteed": true,
       "minRiftLevel": 32,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -865,11 +756,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-33",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 5,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels30to34.prototype",
+      "guaranteed": true,
       "minRiftLevel": 33,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -880,11 +769,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-34",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 5,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels30to34.prototype",
+      "guaranteed": true,
       "minRiftLevel": 34,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -895,11 +782,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-35",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels35to39.prototype",
+      "guaranteed": true,
       "minRiftLevel": 35,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -910,11 +795,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-36",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels35to39.prototype",
+      "guaranteed": true,
       "minRiftLevel": 36,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -925,11 +808,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-37",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels35to39.prototype",
+      "guaranteed": true,
       "minRiftLevel": 37,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -940,11 +821,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-38",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels35to39.prototype",
+      "guaranteed": true,
       "minRiftLevel": 38,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -955,11 +834,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-39",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels35to39.prototype",
+      "guaranteed": true,
       "minRiftLevel": 39,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -970,11 +847,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-40",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels40to44.prototype",
+      "guaranteed": true,
       "minRiftLevel": 40,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -985,11 +860,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-41",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels40to44.prototype",
+      "guaranteed": true,
       "minRiftLevel": 41,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -1000,11 +873,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-42",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels40to44.prototype",
+      "guaranteed": true,
       "minRiftLevel": 42,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -1015,11 +886,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-43",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels40to44.prototype",
+      "guaranteed": true,
       "minRiftLevel": 43,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -1030,11 +899,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-44",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevels40to44.prototype",
+      "guaranteed": true,
       "minRiftLevel": 44,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -1045,11 +912,9 @@
     },
     {
       "id": "infinite-rift-weekly-level-45",
-      "enabled": true,
-      "itemPrototypeRuntimeId": 2852929430040615658,
-      "quantity": 10,
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyLevel45.prototype",
+      "guaranteed": true,
       "minRiftLevel": 45,
-      "maxRiftLevel": 0,
       "successOnly": true,
       "modes": [
         "standard"
@@ -1059,511 +924,401 @@
       "delivery": "ground"
     },
     {
-        "enabled": true,
-        "id": "boss-gauntlet-weekly-wave-10-champion-commendations",
-        "itemPrototypeRuntimeId": 2852929430040615658,
-        "quantity": 5,
-        "minWave": 10,
-        "maxWave": 0,
-        "successOnly": false,
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-weekly-wave-20-champion-commendations",
-        "itemPrototypeRuntimeId": 2852929430040615658,
-        "quantity": 5,
-        "minWave": 20,
-        "maxWave": 0,
-        "successOnly": false,
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-weekly-wave-30-champion-commendations",
-        "itemPrototypeRuntimeId": 2852929430040615658,
-        "quantity": 5,
-        "minWave": 30,
-        "maxWave": 0,
-        "successOnly": false,
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-weekly-wave-40-champion-commendations",
-        "itemPrototypeRuntimeId": 2852929430040615658,
-        "quantity": 5,
-        "minWave": 40,
-        "maxWave": 0,
-        "successOnly": false,
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-10-19-xp-orbs",
-        "itemPrototypeRuntimeId": 8388146524504857202,
-        "quantity": 10,
-        "minWave": 10,
-        "maxWave": 19,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-10-19-infinity-boxes",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minWave": 10,
-        "maxWave": 19,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-20-29-xp-orbs",
-        "itemPrototypeRuntimeId": 8388146524504857202,
-        "quantity": 20,
-        "minWave": 20,
-        "maxWave": 29,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-20-29-infinity-boxes",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 4,
-        "minWave": 20,
-        "maxWave": 29,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-30-39-xp-orbs",
-        "itemPrototypeRuntimeId": 8388146524504857202,
-        "quantity": 30,
-        "minWave": 30,
-        "maxWave": 39,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-30-39-infinity-boxes",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 6,
-        "minWave": 30,
-        "maxWave": 39,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-40-plus-xp-orbs",
-        "itemPrototypeRuntimeId": 8388146524504857202,
-        "quantity": 40,
-        "minWave": 40,
-        "maxWave": 0,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "boss-gauntlet-run-waves-40-plus-infinity-boxes",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 8,
-        "minWave": 40,
-        "maxWave": 0,
-        "successOnly": false,
-        "modes": [
-          "boss-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-levels-5-30-xp-orbs",
-        "itemPrototypeRuntimeId": 8388146524504857202,
-        "quantity": 5,
-        "minRiftLevel": 5,
-        "maxRiftLevel": 30,
-        "successOnly": true,
-        "modes": [
-          "standard"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-levels-31-plus-xp-orbs",
-        "itemPrototypeRuntimeId": 8388146524504857202,
-        "quantity": 5,
-        "minRiftLevel": 31,
-        "maxRiftLevel": 0,
-        "successOnly": true,
-        "modes": [
-          "standard"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-10",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 1,
-        "minRiftLevel": 10,
-        "maxRiftLevel": 10,
-        "successOnly": true,
-        "modes": [
-          "standard"
-        ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-20",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 1,
-        "minRiftLevel": 20,
-        "maxRiftLevel": 20,
-        "successOnly": true,
-        "modes": [
-          "standard"
-        ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-30",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 1,
-        "minRiftLevel": 30,
-        "maxRiftLevel": 30,
-        "successOnly": true,
-        "modes": [
-          "standard"
-        ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-40",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minRiftLevel": 40,
-        "maxRiftLevel": 40,
-        "successOnly": true,
-        "modes": [
-          "standard"
-        ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-50",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minRiftLevel": 50,
-        "maxRiftLevel": 50,
-        "successOnly": true,
-        "modes": [
-          "standard"
-        ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-60",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minRiftLevel": 60,
-        "maxRiftLevel": 60,
-        "successOnly": true,
-        "modes": [ "standard" ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-70",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minRiftLevel": 70,
-        "maxRiftLevel": 70,
-        "successOnly": true,
-        "modes": [ "standard" ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-80",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minRiftLevel": 80,
-        "maxRiftLevel": 80,
-        "successOnly": true,
-        "modes": [ "standard" ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-90",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 3,
-        "minRiftLevel": 90,
-        "maxRiftLevel": 90,
-        "successOnly": true,
-        "modes": [ "standard" ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "infinite-rift-weekly-infinity-box-level-100-plus",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 3,
-        "minRiftLevel": 100,
-        "maxRiftLevel": 0,
-        "riftLevelInterval": 10,
-        "successOnly": true,
-        "modes": [ "standard" ],
-        "claimPeriod": "weekly",
-        "claimScope": "account",
-        "claimPerRiftLevel": true,
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "omega-training-ip-box-wave-5",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 1,
-        "minWave": 5,
-        "maxWave": 5,
-        "successOnly": true,
-        "modes": [
-          "rift-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "omega-training-ip-box-wave-10",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minWave": 10,
-        "maxWave": 10,
-        "successOnly": true,
-        "modes": [
-          "rift-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "omega-training-ip-box-wave-15",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 2,
-        "minWave": 15,
-        "maxWave": 15,
-        "successOnly": true,
-        "modes": [
-          "rift-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "omega-training-ip-box-wave-20",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 3,
-        "minWave": 20,
-        "maxWave": 20,
-        "successOnly": true,
-        "modes": [
-          "rift-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "omega-training-ip-box-wave-25",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 4,
-        "minWave": 25,
-        "maxWave": 25,
-        "successOnly": true,
-        "modes": [
-          "rift-gauntlet"
-        ],
-        "delivery": "ground"
-      },
-      {
-        "enabled": true,
-        "id": "omega-training-ip-box-wave-30",
-        "itemPrototypeName": "Entity/Items/Consumables/Prototypes/VeteranRewards/SixInfinityOrbChest.prototype",
-        "combineStacks": true,
-        "quantity": 10,
-        "minWave": 30,
-        "maxWave": 30,
-        "successOnly": true,
-        "modes": [
-          "rift-gauntlet"
-        ],
-        "delivery": "ground"
-      }
-  ],
-  "rewardShopOffers": [
-    {
-      "vendor": "omegaRaid",
-      "id": "omega-raid-fire-giant-aegis",
-      "displayName": "Fire Giant Aegis",
-      "description": "Omega Raid Vendor unique slot 2 offer.",
-      "enabled": true,
-      "sigilCost": 500,
-      "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot2/Unique294.prototype"
+      "id": "boss-gauntlet-weekly-wave-10-champion-commendations",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/WeeklyCommendations.prototype",
+      "guaranteed": true,
+      "minWave": 10,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
       ],
-      "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
-      "itemRolls": 1,
-      "itemLevel": 69,
-      "delivery": "inventory"
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
     },
     {
-      "vendor": "omegaRaid",
-      "id": "omega-raid-fire-giant-greaves",
-      "displayName": "Fire Giant Greaves",
-      "description": "Omega Raid Vendor unique slot 4 offer.",
-      "enabled": true,
-      "sigilCost": 500,
-      "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot4/Unique298.prototype"
+      "id": "boss-gauntlet-weekly-wave-20-champion-commendations",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/WeeklyCommendations.prototype",
+      "guaranteed": true,
+      "minWave": 20,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
       ],
-      "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
-      "itemRolls": 1,
-      "itemLevel": 69,
-      "delivery": "inventory"
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
     },
     {
-      "vendor": "omegaRaid",
-      "id": "omega-raid-fire-giant-horns",
-      "displayName": "Fire Giant's Horns",
-      "description": "Omega Raid Vendor unique slot 5 offer.",
-      "enabled": true,
-      "sigilCost": 500,
-      "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot5/Unique238.prototype"
+      "id": "boss-gauntlet-weekly-wave-30-champion-commendations",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/WeeklyCommendations.prototype",
+      "guaranteed": true,
+      "minWave": 30,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
       ],
-      "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
-      "itemRolls": 1,
-      "itemLevel": 69,
-      "delivery": "inventory"
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
     },
     {
-      "vendor": "omegaRaid",
-      "id": "omega-raid-monument-of-ell",
-      "displayName": "Monument of Ell",
-      "description": "Omega Raid Vendor unique slot 5 offer.",
-      "enabled": true,
-      "sigilCost": 500,
-      "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot5/Unique304.prototype"
+      "id": "boss-gauntlet-weekly-wave-40-champion-commendations",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/WeeklyCommendations.prototype",
+      "guaranteed": true,
+      "minWave": 40,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
       ],
-      "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
-      "itemRolls": 1,
-      "itemLevel": 69,
-      "delivery": "inventory"
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
     },
     {
-      "vendor": "omegaRaid",
-      "id": "omega-raid-nans-cane",
-      "displayName": "Nan's Cane",
-      "description": "Omega Raid Vendor support unique slot 3 offer based on Unique400.",
-      "enabled": true,
-      "sigilCost": 500,
-      "itemPrototypePaths": [
-        "Entity/Items/Armor/UniquePrototypes/Avatars/AnyHero/Slot3/Unique400.prototype"
+      "id": "boss-gauntlet-run-waves-10-19-xp-orbs",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/EveryRunWaves10to19.prototype",
+      "guaranteed": true,
+      "minWave": 10,
+      "maxWave": 19,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
       ],
-      "itemRarityPrototype": "Entity/Items/Rarity/R6Unique.prototype",
-      "itemRolls": 1,
-      "itemLevel": 69,
-      "delivery": "inventory"
+      "delivery": "ground"
+    },
+    {
+      "id": "boss-gauntlet-run-waves-20-29-xp-orbs",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/EveryRunWaves20to29.prototype",
+      "guaranteed": true,
+      "minWave": 20,
+      "maxWave": 29,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "boss-gauntlet-run-waves-30-39-xp-orbs",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/EveryRunWaves30to39.prototype",
+      "guaranteed": true,
+      "minWave": 30,
+      "maxWave": 39,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "boss-gauntlet-run-waves-40-plus-xp-orbs",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/BossGauntlet/EveryRunWaves40plus.prototype",
+      "guaranteed": true,
+      "minWave": 40,
+      "successOnly": false,
+      "modes": [
+        "boss-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-levels-5-30-xp-orbs",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/EveryRun.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 5,
+      "maxRiftLevel": 30,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-levels-31-plus-xp-orbs",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/EveryRun.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 31,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-10",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels10to39.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 10,
+      "maxRiftLevel": 10,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-20",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels10to39.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 20,
+      "maxRiftLevel": 20,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-30",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels10to39.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 30,
+      "maxRiftLevel": 30,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-40",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels40to89.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 40,
+      "maxRiftLevel": 40,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-50",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels40to89.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 50,
+      "maxRiftLevel": 50,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-60",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels40to89.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 60,
+      "maxRiftLevel": 60,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-70",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels40to89.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 70,
+      "maxRiftLevel": 70,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-80",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels40to89.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 80,
+      "maxRiftLevel": 80,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-90",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels90plus.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 90,
+      "maxRiftLevel": 90,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-infinity-box-level-100-plus/level-{level}",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInfinityBoxesLevels90plus.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 100,
+      "riftLevelInterval": 10,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-ip-box-wave-5",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/EveryRunWave5.prototype",
+      "guaranteed": true,
+      "minWave": 5,
+      "maxWave": 5,
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-ip-box-wave-10",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/EveryRunWave10.prototype",
+      "guaranteed": true,
+      "minWave": 10,
+      "maxWave": 10,
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-ip-box-wave-15",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/EveryRunWave15.prototype",
+      "guaranteed": true,
+      "minWave": 15,
+      "maxWave": 15,
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-ip-box-wave-20",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/EveryRunWave20.prototype",
+      "guaranteed": true,
+      "minWave": 20,
+      "maxWave": 20,
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-ip-box-wave-25",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/EveryRunWave25.prototype",
+      "guaranteed": true,
+      "minWave": 25,
+      "maxWave": 25,
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-ip-box-wave-30",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/EveryRunWave30.prototype",
+      "guaranteed": true,
+      "minWave": 30,
+      "maxWave": 30,
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "infinite-rift-weekly-insignia/level-{level}/random",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/InfiniteRift/WeeklyInsignia.prototype",
+      "guaranteed": true,
+      "minRiftLevel": 1,
+      "successOnly": true,
+      "modes": [
+        "standard"
+      ],
+      "claimPeriod": "weekly",
+      "claimScope": "account",
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-repeatable-empty-wave-epic-insignia",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/EveryRunEmptyWaves.prototype",
+      "guaranteed": true,
+      "waves": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        14,
+        16,
+        17,
+        19,
+        21,
+        23,
+        24
+      ],
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "delivery": "ground"
+    },
+    {
+      "id": "omega-training-daily-empty-omega-wave-ring/level-{level}",
+      "lootTablePrototype": "Loot/Tables/Custom/Rifts/OmegaTraining/DailyEmptyOmegaWavesRing.prototype",
+      "guaranteed": true,
+      "waves": [
+        26,
+        27,
+        29
+      ],
+      "successOnly": true,
+      "modes": [
+        "rift-gauntlet"
+      ],
+      "claimPeriod": "daily",
+      "claimScope": "hero",
+      "delivery": "ground"
     }
-  ]
+  ],
+  "rewardRecipes": [],
+  "randomItemPools": [],
+  "guaranteedItems": [],
+  "rewardShopOffers": []
 }

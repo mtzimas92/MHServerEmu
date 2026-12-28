@@ -1,0 +1,10 @@
+{
+  "18000000000000080400": {
+    "en_us": "$currencyamount:0$ Champion's Commendations",
+    "ru_ru": "Награда Чемпиона: $currencyamount:0$"
+  },
+  "18000000000000080401": {
+    "en_us": "$currencyamount:0$ Cube Shards",
+    "ru_ru": "Осколки куба: $currencyamount:0$"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "18000000000000095001": {
+    "en_us": "Monument of Ell"
+  },
+  "18000000000000095002": {
+    "en_us": "When you Critically Hit with a Melee Power, you have a 20% chance to gain +9 Strength for 6 seconds. This effect has a 1 second cooldown."
+  },
+  "18000000000000095003": {
+    "en_us": "Nan's Tactical Belt"
+  },
+  "18000000000000095004": {
+    "en_us": "When you Critically Hit, gain +$param1.power.condition0.defense.nofraction$ Defense Rating, +$param1.power.condition0.critratingbonusadd.nofraction$ Critical Hit Rating and +$param1.power.condition0.critdamagerating.nofraction$ Critical Damage Rating for $param1.power.condition0.duration$.  This effect stacks up to 3 times.  When you reach 3 stacks, you have a 20% chance when you land a Brutal Strike to gain +$param1.power.onstackcountpower.condition0.proceffect0.condition0.statfightingskillsmodifier$ Fighting for $param1.power.onstackcountpower.condition0.proceffect0.condition0.duration$. "
+  },
+  "18000000000000095005": {
+    "en_us": "When you use your Ultimate Power, you and your allies regenerate 2,760 Health."
+  },
+  "18000000000000095006": {
+    "en_us": "Omega Raid Vendor"
+  }
+}

@@ -311,7 +311,10 @@ namespace MHServerEmu.Games.GameData.Prototypes
                 return CraftingResult.IngredientFirstMismatch;
 
             CraftingResult result = inputProtoToUse.AllowItem(ingredientSpec, avatar);
-            if (result == CraftingResult.Success && autoPopulatedIngredientProto == null && usedStackCounts != null)
+            if (result != CraftingResult.Success)
+                return result;
+
+            if (autoPopulatedIngredientProto == null && usedStackCounts != null)
             {
                 ref int count = ref usedStackCounts.GetValueRefOrAddDefault(ingredientId);
                 if (++count > ingredientSpec.StackCount)

@@ -1,0 +1,12 @@
+[
+  {
+    "Prototype": "Loot/Tables/Vendor/SpecialEvent/SpecialEventBeast.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2.0
+  },
+  {
+    "Prototype": "Loot/Tables/Custom/Easter/BossDrops.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2
+  }
+]

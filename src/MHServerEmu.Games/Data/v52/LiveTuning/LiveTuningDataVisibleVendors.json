@@ -1,0 +1,27 @@
+[
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/HUB01AvengersTower/ARMOREventVendor.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/HUB01AvengersTower/CosmicEventVendor.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Characters/Vendors/Prototypes/HUB01AvengersTower/OMEGAEventVendor.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 1.0
+  },
+  {
+    "Prototype": "Entity/Characters/NPCs/ShannaA.prototype",
+    "Setting": "eWETV_Visible",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Loot/Tables/Vendor/SpecialEvent/RelicBoxOFTHTable.prototype",
+    "Setting": "eLTTV_Enabled",
+    "Value": 2.0
+  }
+]

@@ -64,7 +64,7 @@
     "Value": 50
   },
   {
-    "Enabled": true,
+    "Enabled": false,
     "Prototype": "Entity/Characters/Avatars/Shipping/Daredevil.prototype",
     "Path": "Properties",
     "Description": "Force Unique089's melee critical hit haste proc to use 100% proc chance before cooldown checks.",

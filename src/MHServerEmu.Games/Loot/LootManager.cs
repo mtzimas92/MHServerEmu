@@ -72,13 +72,11 @@ namespace MHServerEmu.Games.Loot
             GiveLootFromSummary(lootResultSummary, inputSettings.Player, inventoryProtoRef);
         }
 
-        // Dinos Invade Manhattan's final boss is a random toss-up between these two repurposed EG02
-        // mobs (see ItemResolverContext's DinosSharedBossCooldownRefs for the same normalization
-        // rationale) - either one dying can trigger the roll we want to log.
+        // Dinos Invade Manhattan's final boss is one of these two at random.
         private static readonly HashSet<PrototypeId> DinosBossPrototypeRefs = new()
         {
-            (PrototypeId)9671380227843956965,   // KingLizardBossEG02.prototype
-            (PrototypeId)12761272367405933307,  // KingLizardRiderBossEG02.prototype
+            GameDatabase.GetPrototypeRefByName("Entity/Characters/Mobs/Custom/Dinos/KingLizard.prototype"),
+            GameDatabase.GetPrototypeRefByName("Entity/Characters/Mobs/Custom/Dinos/KingLizardRider.prototype"),
         };
 
         /// <summary>
@@ -512,9 +510,9 @@ namespace MHServerEmu.Games.Loot
             return true;
         }
 
-        public bool SpawnItem(PrototypeId itemProtoRef, LootContext lootContext, Player player, WorldEntity sourceEntity, int level = 1)
+        public bool SpawnItem(PrototypeId itemProtoRef, LootContext lootContext, Player player, WorldEntity sourceEntity, int level = 1, PrototypeId rarityProtoRef = PrototypeId.Invalid)
         {
-            ItemSpec itemSpec = CreateItemSpec(itemProtoRef, lootContext, player, level);
+            ItemSpec itemSpec = CreateItemSpec(itemProtoRef, lootContext, player, level, rarityProtoRef);
             if (!Verify.IsNotNull(itemSpec, $"Failed to create an ItemSpec! itemProto=[{itemProtoRef.GetName()}], lootContext=[{lootContext}], player=[{player}]"))
                 return false;
 
@@ -553,9 +551,13 @@ namespace MHServerEmu.Games.Loot
         }
 
         /// <summary>
-        /// Creates an <see cref="ItemSpec"/> for the provided <see cref="PrototypeId"/>.
+        /// Creates an <see cref="ItemSpec"/> for the provided <see cref="PrototypeId"/>. A provided rarity and its level are used as is.
         /// </summary>
-        public ItemSpec CreateItemSpec(PrototypeId itemProtoRef, LootContext lootContext, Player player, int level = 1)
+        /// <remarks>
+        /// Returns <see langword="null"/> if the item cannot have the provided rarity, unless <paramref name="allowAnyRarity"/> is set.
+        /// </remarks>
+        public ItemSpec CreateItemSpec(PrototypeId itemProtoRef, LootContext lootContext, Player player, int level = 1,
+            PrototypeId rarityProtoRef = PrototypeId.Invalid, bool allowAnyRarity = false)
         {
             ItemPrototype itemProto = itemProtoRef.As<ItemPrototype>();
             if (!Verify.IsNotNull(itemProto)) return null;
@@ -572,10 +574,21 @@ namespace MHServerEmu.Games.Loot
             filterArgs.ItemProto = itemProto;
             filterArgs.Level = level;
             filterArgs.RollFor = _resolver.ResolveAvatarPrototype(avatarProto, true, 1f).DataRef;
-            filterArgs.Rarity = _resolver.ResolveRarity(null, level, itemProto);
+            filterArgs.Rarity = rarityProtoRef != PrototypeId.Invalid ? rarityProtoRef : _resolver.ResolveRarity(null, level, itemProto);
             filterArgs.Slot = itemProto.GetInventorySlotForAgent(avatarProto);
 
-            if (!Verify.IsTrue(itemProto.MakeRestrictionsDroppable(filterArgs, RestrictionTestFlags.All, out _), $"Failed to make item {itemProto} droppable"))
+            RestrictionTestFlags restrictionFlags = RestrictionTestFlags.All;
+            if (rarityProtoRef != PrototypeId.Invalid)
+            {
+                filterArgs.Level = Math.Max(level, 1);
+                restrictionFlags &= ~(RestrictionTestFlags.Rarity | RestrictionTestFlags.Level);
+            }
+
+            if (!Verify.IsTrue(itemProto.MakeRestrictionsDroppable(filterArgs, restrictionFlags, out _), $"Failed to make item {itemProto} droppable"))
+                return null;
+
+            if (rarityProtoRef != PrototypeId.Invalid && allowAnyRarity == false &&
+                !Verify.IsTrue(itemProto.IsDroppableForRestrictions(filterArgs, RestrictionTestFlags.Rarity), $"Item {itemProto} cannot have rarity {rarityProtoRef.GetName()}"))
                 return null;
 
             // Finalize spec
@@ -586,15 +599,13 @@ namespace MHServerEmu.Games.Loot
             if (!Verify.IsTrue(mutationResults.HasFlag(MutationResults.Error) == false, $"Failed to update affixes for {itemProto}"))
                 return null;
 
-            OmegaTierItemFactory.TryApplyConfiguredUniqueOverrideForOmegaDifficulty(_resolver, itemSpec);
-
             return itemSpec;
         }
 
         /// <summary>
         /// Rolls the specified loot table and fills the provided <see cref="LootResultSummary"/> with results.
         /// </summary>
-        private bool RollLootTable(PrototypeId lootTableProtoRef, LootInputSettings inputSettings, LootResultSummary lootResultSummary)
+        public bool RollLootTable(PrototypeId lootTableProtoRef, LootInputSettings inputSettings, LootResultSummary lootResultSummary)
         {
             LootTablePrototype lootTableProto = lootTableProtoRef.As<LootTablePrototype>();
             if (!Verify.IsNotNull(lootTableProto)) return false;

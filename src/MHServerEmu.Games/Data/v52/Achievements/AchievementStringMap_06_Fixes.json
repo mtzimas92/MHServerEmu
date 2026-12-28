@@ -1,0 +1,45 @@
+{
+  "7688073447207011692": {
+    "en_us": "Free Hero Ticket Vendor",
+    "ru_ru": "Торговец героев за купоны"
+  },
+  "15197312130593260923": {
+    "en_us": "You have gained intel on the location of the stolen A.R.M.O.R. Drives. To retrieve the drives and help repair reality, go defeat the Doctor Doom in the Castle Doom terminal, or in Story Mode. ",
+    "ru_ru": "Вы получили Разведданные о местонахождении украденных Дисков АРМОР. Чтобы вернуть Диски и помочь восстановить реальность, победите Доктора Дума в Терминале: Замок Дума или в Сюжетном режиме."
+  },
+  "931007258132743484": {
+    "en_us": "Recipe Vendor",
+    "ru_ru": "Торговец рецептов"
+  },
+  "15115920765036987663": {
+    "en_us": "Savage Land Helper",
+    "ru_ru": "Помощник с Дикой земли"
+  },
+  "1542750982097601864": {
+    "en_us": "+$CritDamageMult.pct$%"
+  },
+  "1144704631489692937": {
+    "en_us": "Exchange Free Hero Tickets for a Free Hero of your choice at the Free Hero Ticket Vendor in Avengers Tower.",
+    "ru_ru": "Такой купон можно обменять на бесплатного героя по вашему выбору у Торговца героев за купоны в Башне Мстителей."
+  },
+  "3121303702778807611": {
+    "en_us": "Use to claim a mystery reward! \n\n#QualityEpic# Epics: #/QualityEpic#\n*Gambit End of the World Costume (Exclusive)\n*Cyclops Noir Costume (Exclusive)\n*Bamf Pet\n*Ultimate Upgrade Token\n\n#RarityRare# Rares: #/RarityRare#\n*X-Force Red Spotlight Visual Artifact (Exclusive) \n*X-Men Blue Spotlight Visual Artifact (Exclusive) \n*Combo Boost\n*Infinity Orb Chest\n\n#RarityUncommon# Commons: #/RarityUncommon#\n*S.H.I.E.L.D. Supply Boost\n*Experience Boost\n*Currency Boost",
+    "ru_ru": "Используйте, чтобы получить загадочную награду! \n\n#QualityEpic# Эпики: #/QualityEpic#\n*Костюм Гамбита \"Конец света\" (эксклюзив)\n*Костюм Циклопа Нуар (эксклюзив)\n*Питомец Бамф\n*Жетон Ультимативного улучшения\n\n#RarityRare# Редкости: #/RarityRare#\n*Визуальный артефакт: Красный прожектор Силы Икс (эксклюзив) \n*Визуальный артефакт: Синий прожектор Людей Икс (эксклюзив) \n*Комбо-усилитель\n*Сундук сфер Бесконечности\n\n#RarityUncommon# Обычные: #/RarityUncommon#\n*Усилитель припасов ЩИТа\n*Усилитель опыта\n*Усилитель валюты"
+  },
+  "10415061454553482563": {
+    "en_us": "Combination Boost - 30 Minutes (ALT)",
+    "ru_ru": "Комбинированный усилитель - 30 минут (Альт.)"
+  },
+  "13330064983877092621": {
+    "en_us": "Defeat Lavamen",
+    "ru_ru": "Победите Лаваменов"
+  },
+  "11467620435484280175": {
+    "en_us": "$procchancestring$ chance to deal 0.1% of target's current Health when you hit with a basic power",
+    "ru_ru": "$procchancestring$ шанс нанести 0.1% текущего Здоровья цели при попадании базовой способностью"
+  },
+  "16546467555496428811": {
+    "en_us": "Spirit Enhancer",
+    "ru_ru": "Концентрат духа"
+  }
+}

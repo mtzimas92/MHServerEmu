@@ -10,6 +10,7 @@ namespace MHServerEmu.Games.MythicRifts
         public float ChancePercent { get; init; }
         public bool RollChanceOnce { get; init; }
         public int ItemLevel { get; init; }
+        public bool Guaranteed { get; init; }
         public string Delivery { get; init; } = "inventory";
         public string ClaimPeriod { get; init; }
         public string ClaimScope { get; init; }
