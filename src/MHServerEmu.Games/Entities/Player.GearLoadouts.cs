@@ -1,6 +1,7 @@
 using MHServerEmu.Games.Entities.Avatars;
 using MHServerEmu.Games.Entities.Inventories;
 using MHServerEmu.Games.Entities.Items;
+using MHServerEmu.Games.GameData;
 
 namespace MHServerEmu.Games.Entities
 {
@@ -8,6 +9,25 @@ namespace MHServerEmu.Games.Entities
     {
         // Serialized last in Player.Serialize(), so a server without this feature can still load the player.
         private GearLoadouts _gearLoadouts = new();
+
+        /// <summary>
+        /// Saves the Infinity points, synergies and stolen powers of the power loadout being left and applies those saved for the new one.
+        /// Nothing changes if the new loadout has not been used yet. Has to be called before the active spec index changes,
+        /// because the ability bar of the new loadout already contains its stolen powers.
+        /// </summary>
+        public void SwitchLoadoutSelections(Avatar avatar, int oldSpecIndex, int newSpecIndex)
+        {
+            if (avatar != CurrentAvatar || avatar.IsInWorld == false)
+                return;
+
+            LoadoutSelections current = new() { SpecIndex = oldSpecIndex };
+            avatar.GetLoadoutSelections(current);
+            _gearLoadouts.SetSelections(avatar.DatabaseUniqueId, current);
+
+            LoadoutSelections saved = _gearLoadouts.GetSelections(avatar.DatabaseUniqueId, newSpecIndex);
+            if (saved != null)
+                avatar.ApplyLoadoutSelections(saved);
+        }
 
         /// <summary>
         /// Saves the gear worn in the power loadout being left and puts on the gear saved for the new one.

@@ -5,7 +5,7 @@ using MHServerEmu.Games.GameData;
 namespace MHServerEmu.Games.Entities
 {
     /// <summary>
-    /// Remembers which items each avatar had equipped in each of its power loadouts.
+    /// Remembers the items, Infinity points, synergies and stolen powers each avatar had in each of its power loadouts.
     /// </summary>
     public sealed class GearLoadouts : ISerialize
     {
@@ -29,6 +29,26 @@ namespace MHServerEmu.Games.Entities
             loadouts.Items.AddRange(items);
         }
 
+        /// <summary>
+        /// Returns <see langword="null"/> if the avatar has not left this loadout yet.
+        /// </summary>
+        public LoadoutSelections GetSelections(ulong avatarDbGuid, int specIndex)
+        {
+            return _avatars.TryGetValue(avatarDbGuid, out AvatarGearLoadouts loadouts) ? loadouts.Selections.Find(it => it.SpecIndex == specIndex) : null;
+        }
+
+        public void SetSelections(ulong avatarDbGuid, LoadoutSelections selections)
+        {
+            if (_avatars.TryGetValue(avatarDbGuid, out AvatarGearLoadouts loadouts) == false)
+            {
+                loadouts = new();
+                _avatars.Add(avatarDbGuid, loadouts);
+            }
+
+            loadouts.Selections.RemoveAll(it => it.SpecIndex == selections.SpecIndex);
+            loadouts.Selections.Add(selections);
+        }
+
         public bool Serialize(Archive archive)
         {
             return Serializer.Transfer(archive, ref _avatars);
@@ -38,10 +58,60 @@ namespace MHServerEmu.Games.Entities
     public sealed class AvatarGearLoadouts : ISerialize
     {
         public List<GearLoadoutItem> Items = new();
+        public List<LoadoutSelections> Selections = new();
 
         public bool Serialize(Archive archive)
         {
-            return Serializer.Transfer(archive, ref Items);
+            bool success = true;
+            success &= Serializer.Transfer(archive, ref Items);
+            success &= Serializer.Transfer(archive, ref Selections);
+            return success;
+        }
+    }
+
+    public sealed class LoadoutSelections : ISerialize
+    {
+        public int SpecIndex;
+        public List<LoadoutInfinityBonus> InfinityBonuses = new();
+        public List<PrototypeId> Synergies = new();
+        public List<LoadoutStolenPower> StolenPowers = new();
+
+        public bool Serialize(Archive archive)
+        {
+            bool success = true;
+            success &= Serializer.Transfer(archive, ref SpecIndex);
+            success &= Serializer.Transfer(archive, ref InfinityBonuses);
+            success &= Serializer.Transfer(archive, ref Synergies);
+            success &= Serializer.Transfer(archive, ref StolenPowers);
+            return success;
+        }
+    }
+
+    public sealed class LoadoutInfinityBonus : ISerialize
+    {
+        public PrototypeId BonusRef;
+        public long Points;
+
+        public bool Serialize(Archive archive)
+        {
+            bool success = true;
+            success &= Serializer.Transfer(archive, ref BonusRef);
+            success &= Serializer.Transfer(archive, ref Points);
+            return success;
+        }
+    }
+
+    public sealed class LoadoutStolenPower : ISerialize
+    {
+        public PrototypeId OriginalPowerRef;
+        public PrototypeId StolenPowerRef;
+
+        public bool Serialize(Archive archive)
+        {
+            bool success = true;
+            success &= Serializer.Transfer(archive, ref OriginalPowerRef);
+            success &= Serializer.Transfer(archive, ref StolenPowerRef);
+            return success;
         }
     }
 

@@ -2321,6 +2321,8 @@ namespace MHServerEmu.Games.Entities.Avatars
                 UnequipPowersForCurrentSpec();
 #endif
 
+            GetOwnerOfType<Player>()?.SwitchLoadoutSelections(this, currentSpecIndex, newSpecIndex);
+
             // Change spec
             Properties[PropertyEnum.PowerSpecIndexActive] = newSpecIndex;
 
