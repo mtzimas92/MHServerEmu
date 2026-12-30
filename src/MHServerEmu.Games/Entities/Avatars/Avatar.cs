@@ -2347,6 +2347,8 @@ namespace MHServerEmu.Games.Entities.Avatars
                 EquipPowersForCurrentSpec();
 #endif
 
+            GetOwnerOfType<Player>()?.SwitchGearLoadout(this, currentSpecIndex, newSpecIndex);
+
             return false;
         }
 

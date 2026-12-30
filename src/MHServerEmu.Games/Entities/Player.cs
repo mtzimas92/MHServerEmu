@@ -502,6 +502,9 @@ namespace MHServerEmu.Games.Entities
                     success &= Serializer.Transfer(archive, _mythicRiftProgress);
                     success &= Serializer.Transfer(archive, _omegaContentRewardProgress);
                 }
+
+                if (archive.IsPacking || archive.Version >= ArchiveVersion.AddedGearLoadouts)
+                    success &= Serializer.Transfer(archive, _gearLoadouts);
             }
 
             return success;

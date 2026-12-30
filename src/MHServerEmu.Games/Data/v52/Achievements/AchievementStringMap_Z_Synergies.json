@@ -1,0 +1,14 @@
+{
+  "16460355806261609737": {
+    "en_us": "Level 25:\n+50 Health on any hit (at level 60)"
+  },
+  "7203150000000000001": {
+    "en_us": "Level 50:\n+50 Health on any hit (at level 60)"
+  },
+  "15220831173873960265": {
+    "en_us": "Level 25:\n+175 Health on enemy defeat (at level 60)"
+  },
+  "14705956189488350477": {
+    "en_us": "Level 50:\n+4 $PrimaryManaBehaviorName$ on enemy defeat (at level 60)"
+  }
+}

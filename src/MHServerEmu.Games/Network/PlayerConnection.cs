@@ -1281,6 +1281,13 @@ namespace MHServerEmu.Games.Network
             using var ingredientIdsHandle = ListPool<ulong>.Get(out List<ulong> ingredientIds);
 
             int numIngredientIds = tryCraft.IdIngredientsCount;
+
+            // Our client plugin adds the amount to craft as one more entry after the recipe's ingredients
+            ulong amount = 1;
+            int numRecipeInputs = (recipeItem.Prototype as CraftingRecipePrototype)?.RecipeInputs?.Length ?? 0;
+            if (numRecipeInputs > 0 && numIngredientIds == numRecipeInputs + 1)
+                amount = tryCraft.IdIngredientsList[--numIngredientIds];
+
             for (int i = 0; i < numIngredientIds; i++)
             {
                 ulong ingredientId = tryCraft.IdIngredientsList[i];
@@ -1298,7 +1305,7 @@ namespace MHServerEmu.Games.Network
                 ingredientIds.Add(ingredientId);
             }
 
-            CraftingResult craftingResult = Player.Craft(recipeItemId, tryCraft.IdVendor, ingredientIds, tryCraft.IsRecraft);
+            CraftingResult craftingResult = Player.CraftAmount(recipeItemId, tryCraft.IdVendor, ingredientIds, tryCraft.IsRecraft, amount);
 
             if (craftingResult != CraftingResult.Success)
             {
