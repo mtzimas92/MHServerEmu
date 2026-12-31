@@ -5844,6 +5844,28 @@ namespace MHServerEmu.Games.Entities.Avatars
             // event PlayerActivatedTeamUpGameEvent not used in missions
         }
 
+        /// <summary>
+        /// Leaves this avatar without a team-up. Follows the same rules as picking another one: not in combat, and the current one has to be put away first.
+        /// </summary>
+        public void UnassignTeamUpAgent()
+        {
+            if (Game.GameOptions.TeamUpSystemEnabled == false || IsInWorld == false) return;
+            if (Properties.HasProperty(PropertyEnum.IsInCombat)) return;
+
+            Agent teamUp = CurrentTeamUpAgent;
+            if (teamUp == null || teamUp.IsInWorld) return;
+
+            ResetTeamUpAgentDuration();
+            Properties.RemoveProperty(PropertyEnum.AvatarTeamUpAgent);
+            Properties.RemoveProperty(PropertyEnum.AvatarTeamUpAgentId);
+
+            Player player = GetOwnerOfType<Player>();
+            player.Properties.RemoveProperty(new(PropertyEnum.AvatarLibraryTeamUp, 0, Prototype.DataRef));
+
+            teamUp.AssignTeamUpAgentPowers();
+            teamUp.RemoveTeamUpAffixesFromAvatar(this);
+        }
+
         public void SummonTeamUpAgent(TimeSpan duration)
         {
             if (Game.GameOptions.TeamUpSystemEnabled == false) return;

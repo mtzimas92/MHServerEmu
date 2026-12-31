@@ -2238,7 +2238,12 @@ namespace MHServerEmu.Games.Network
             Avatar avatar = Player.CurrentAvatar;
             if (!Verify.IsNotNull(avatar)) return;
 
-            avatar.SelectTeamUpAgent((PrototypeId)tryTeamUpSelect.TeamUpPrototypeId);
+            // The Unassign button of our roster window sends 1, because the client does not send an empty choice.
+            const ulong UnassignTeamUpId = 1;
+            if (tryTeamUpSelect.TeamUpPrototypeId == UnassignTeamUpId)
+                avatar.UnassignTeamUpAgent();
+            else
+                avatar.SelectTeamUpAgent((PrototypeId)tryTeamUpSelect.TeamUpPrototypeId);
         }
 
         private void OnRequestTeamUpDismiss(in MailboxMessage message)
