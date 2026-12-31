@@ -43,6 +43,11 @@ namespace MHServerEmu.Games.Properties
         public bool TruncatePropertyValueToInt { get; private set; }
         public bool IsCurveProperty { get => DataType == PropertyDataType.Curve; }
 
+        /// <summary>
+        /// Returns <see langword="true"/> if values from extra collections can be added to this property for clients that do not own the entity.
+        /// </summary>
+        public bool SupportsNonOwnerExtras { get; private set; }
+
         public byte PropertyVersion { get => (byte)(Prototype != null ? Prototype.Version : 0); }
 
         // Evals
@@ -276,6 +281,42 @@ namespace MHServerEmu.Games.Properties
             // Curve properties get their default values from the info prototype rather than default mixins
             if (DataType == PropertyDataType.Curve)
                 DefaultValue = (float)Prototype.CurveDefault;
+
+            SupportsNonOwnerExtras = CheckNonOwnerExtrasSupport();
+        }
+
+        private bool CheckNonOwnerExtrasSupport()
+        {
+            // Only plain values that add up
+            if (Prototype.AggMethod != AggregationMethod.Sum)
+                return false;
+
+            if (DataType != PropertyDataType.Integer && DataType != PropertyDataType.Real)
+                return false;
+
+            // These drive behavior rather than describe the entity
+            PropertyEnum propertyEnum = Id.Enum;
+            if (Property.OverTimeProperties.Contains(propertyEnum) || Array.IndexOf(Property.ProcPropertyTypesAll, propertyEnum) >= 0)
+                return false;
+
+            switch (propertyEnum)
+            {
+                case PropertyEnum.BounceCount:
+                case PropertyEnum.BounceCountPayload:
+                case PropertyEnum.NumMissileBounces:
+                case PropertyEnum.CharacterLevel:
+                case PropertyEnum.CombatLevel:
+                case PropertyEnum.ItemLevel:
+                case PropertyEnum.PowerGrantRank:
+                case PropertyEnum.PowerRank:
+                case PropertyEnum.PowerRankBase:
+                case PropertyEnum.ProcPowerItemLevel:
+                case PropertyEnum.ProcPowerRank:
+                case PropertyEnum.Rank:
+                    return false;
+            }
+
+            return true;
         }
 
         /// <summary>

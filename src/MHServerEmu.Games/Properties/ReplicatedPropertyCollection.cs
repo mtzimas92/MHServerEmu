@@ -15,6 +15,11 @@ namespace MHServerEmu.Games.Properties
     {
         private IArchiveMessageDispatcher _messageDispatcher = null;
         private AOINetworkPolicyValues _interestPolicies;
+
+        // Collections whose values are added to what is sent to clients that do not own the entity.
+        // The server already has them as children, and the owner's client calculates them on its own.
+        private List<PropertyCollection> _nonOwnerExtras;
+
         private ulong _replicationId = IArchiveMessageDispatcher.InvalidReplicationId;
 
         public ulong ReplicationId { get => _replicationId; }
@@ -55,6 +60,34 @@ namespace MHServerEmu.Games.Properties
 
             Unbind();
             _interestPolicies = AOINetworkPolicyValues.AOIChannelNone;
+            _nonOwnerExtras?.Clear();
+        }
+
+        /// <summary>
+        /// Adds values from the provided <see cref="PropertyCollection"/> to what is sent to clients that do not own the entity.
+        /// </summary>
+        public bool AddNonOwnerExtra(PropertyCollection collection)
+        {
+            _nonOwnerExtras ??= new();
+
+            if (_nonOwnerExtras.Contains(collection))
+                return false;
+
+            _nonOwnerExtras.Add(collection);
+            SendNonOwnerExtraValues(collection);
+            return true;
+        }
+
+        /// <summary>
+        /// Stops adding values from the provided <see cref="PropertyCollection"/> to what is sent to clients that do not own the entity.
+        /// </summary>
+        public bool RemoveNonOwnerExtra(PropertyCollection collection)
+        {
+            if (_nonOwnerExtras == null || _nonOwnerExtras.Remove(collection) == false)
+                return false;
+
+            SendNonOwnerExtraValues(collection);
+            return true;
         }
 
         public override bool SerializeWithDefault(Archive archive, PropertyCollection defaultCollection)
@@ -65,6 +98,24 @@ namespace MHServerEmu.Games.Properties
                 success &= Serializer.Transfer(archive, ref _replicationId);
             
             success &= base.SerializeWithDefault(archive, defaultCollection);
+            return success;
+        }
+
+        protected override bool SerializeBaseValuesForPacking(ref uint numProperties, Archive archive, PropertyCollection defaultCollection)
+        {
+            bool isForNonOwner = archive.IsReplication && archive.GetReplicationPolicyEnum().HasFlag(AOINetworkPolicyValues.AOIChannelOwner) == false;
+
+            if (isForNonOwner == false || HasNonOwnerExtras == false)
+                return base.SerializeBaseValuesForPacking(ref numProperties, archive, defaultCollection);
+
+            bool success = true;
+
+            using var valuesHandle = DictionaryPool<PropertyId, PropertyValue>.Get(out Dictionary<PropertyId, PropertyValue> values);
+            GetNonOwnerValues(values);
+
+            foreach (var kvp in values)
+                success &= SerializePropertyForPacking(kvp, ref numProperties, archive, defaultCollection);
+
             return success;
         }
 
@@ -83,7 +134,21 @@ namespace MHServerEmu.Games.Properties
 
             PropertyInfoTable propertyInfoTable = GameDatabase.PropertyInfoTable;
 
-            foreach (var kvp in this)
+            // Send base values because the client aggregates values from gear, conditions, and other child collections on its own.
+            // Sending aggregate values here would make the client count child collections twice.
+            using var valuesHandle = DictionaryPool<PropertyId, PropertyValue>.Get(out Dictionary<PropertyId, PropertyValue> values);
+
+            if (HasNonOwnerExtras && newInterestPolicies.HasFlag(AOINetworkPolicyValues.AOIChannelOwner) == false)
+            {
+                GetNonOwnerValues(values);
+            }
+            else
+            {
+                foreach (var kvp in BaseValues)
+                    values[kvp.Key] = kvp.Value;
+            }
+
+            foreach (var kvp in values)
             {
                 PropertyId id = kvp.Key;
                 PropertyValue value = kvp.Value;
@@ -144,6 +209,16 @@ namespace MHServerEmu.Games.Properties
             using var interestedClientListHandle = ListPool<PlayerConnection>.Get(out List<PlayerConnection> interestedClientList);
             if (_messageDispatcher.GetInterestedClients(interestedClientList, interestFilter))
             {
+                // Clients that do not own this entity may need a different value
+                if (HasNonOwnerExtras && propertyInfo.SupportsNonOwnerExtras)
+                {
+                    SendNonOwnerValue(id, propertyInfo, interestFilter);
+                    RemoveNonOwnerClients(interestedClientList);
+
+                    if (interestedClientList.Count == 0)
+                        return;
+                }
+
                 // Send update to interested
                 using var builderHandle = ProtobufBuilderPool<NetMessageSetProperty.Builder>.Get(out var builder);
                 var setPropertyMessage = builder.SetReplicationId(ReplicationId)
@@ -161,13 +236,23 @@ namespace MHServerEmu.Games.Properties
 
             // Get replication policy for this property
             PropertyInfo propertyInfo = GameDatabase.PropertyInfoTable.LookupPropertyInfo(id.Enum);
-            AOINetworkPolicyValues interestFilter = propertyInfo.Prototype.RepNetwork;
+            AOINetworkPolicyValues interestFilter = propertyInfo.Prototype.RepNetwork & _interestPolicies;
             if (interestFilter == AOINetworkPolicyValues.AOIChannelNone) return;
 
             // Check if any there are any interested clients
             using var interestedClientListHandle = ListPool<PlayerConnection>.Get(out List<PlayerConnection> interestedClientList);
             if (_messageDispatcher.GetInterestedClients(interestedClientList, interestFilter))
             {
+                // Clients that do not own this entity may still have a value from extra collections
+                if (HasNonOwnerExtras && propertyInfo.SupportsNonOwnerExtras)
+                {
+                    SendNonOwnerValue(id, propertyInfo, interestFilter);
+                    RemoveNonOwnerClients(interestedClientList);
+
+                    if (interestedClientList.Count == 0)
+                        return;
+                }
+
                 // Send update to interested
                 using var builderHandle = ProtobufBuilderPool<NetMessageRemoveProperty.Builder>.Get(out var builder);
                 var removePropertyMessage = builder.SetReplicationId(ReplicationId)
@@ -175,6 +260,122 @@ namespace MHServerEmu.Games.Properties
                     .Build();
 
                 _messageDispatcher.Game.NetworkManager.SendMessageToMultiple(interestedClientList, removePropertyMessage);
+            }
+        }
+
+        private bool HasNonOwnerExtras { get => _nonOwnerExtras != null && _nonOwnerExtras.Count > 0; }
+
+        /// <summary>
+        /// Returns the value of a property as it should be seen by clients that do not own this entity. Returns <see langword="false"/> if there is no value.
+        /// </summary>
+        private bool GetNonOwnerValue(PropertyId id, PropertyInfo propertyInfo, out PropertyValue value)
+        {
+            bool hasValue = GetBaseValue(id, out value);
+
+            if (propertyInfo.SupportsNonOwnerExtras == false || _nonOwnerExtras == null)
+                return hasValue;
+
+            foreach (PropertyCollection extra in _nonOwnerExtras)
+            {
+                if (extra.HasProperty(id) == false)
+                    continue;
+
+                PropertyValue extraValue = extra[id];
+
+                if (hasValue == false)
+                    value = extraValue;
+                else if (propertyInfo.DataType == PropertyDataType.Integer)
+                    value = value.RawLong + extraValue.RawLong;
+                else
+                    value = value.RawFloat + extraValue.RawFloat;
+
+                hasValue = true;
+            }
+
+            return hasValue;
+        }
+
+        /// <summary>
+        /// Adds all values as they should be seen by clients that do not own this entity to the provided <see cref="Dictionary{TKey, TValue}"/>.
+        /// </summary>
+        private void GetNonOwnerValues(Dictionary<PropertyId, PropertyValue> values)
+        {
+            PropertyInfoTable propertyInfoTable = GameDatabase.PropertyInfoTable;
+
+            foreach (var kvp in BaseValues)
+                values[kvp.Key] = kvp.Value;
+
+            foreach (PropertyCollection extra in _nonOwnerExtras)
+            {
+                foreach (var kvp in extra)
+                {
+                    PropertyInfo propertyInfo = propertyInfoTable.LookupPropertyInfo(kvp.Key.Enum);
+                    if (propertyInfo.SupportsNonOwnerExtras && GetNonOwnerValue(kvp.Key, propertyInfo, out PropertyValue value))
+                        values[kvp.Key] = value;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Sends current values of all properties in the provided extra <see cref="PropertyCollection"/> to clients that do not own this entity.
+        /// </summary>
+        private void SendNonOwnerExtraValues(PropertyCollection extra)
+        {
+            if (_messageDispatcher == null || _messageDispatcher.CanSendArchiveMessages == false) return;
+
+            foreach (var kvp in extra)
+            {
+                PropertyInfo propertyInfo = GameDatabase.PropertyInfoTable.LookupPropertyInfo(kvp.Key.Enum);
+                if (propertyInfo.SupportsNonOwnerExtras == false)
+                    continue;
+
+                SendNonOwnerValue(kvp.Key, propertyInfo, propertyInfo.Prototype.RepNetwork & _interestPolicies);
+            }
+        }
+
+        /// <summary>
+        /// Sends the current value of a property to clients that do not own this entity.
+        /// </summary>
+        private void SendNonOwnerValue(PropertyId id, PropertyInfo propertyInfo, AOINetworkPolicyValues interestFilter)
+        {
+            interestFilter &= ~AOINetworkPolicyValues.AOIChannelOwner;
+            if (interestFilter == AOINetworkPolicyValues.AOIChannelNone || _messageDispatcher is not Entity entity)
+                return;
+
+            using var clientListHandle = ListPool<PlayerConnection>.Get(out List<PlayerConnection> clientList);
+            if (entity.Game.NetworkManager.GetInterestedClients(clientList, entity, interestFilter, true) == false)
+                return;
+
+            if (GetNonOwnerValue(id, propertyInfo, out PropertyValue value))
+            {
+                using var builderHandle = ProtobufBuilderPool<NetMessageSetProperty.Builder>.Get(out var builder);
+                var setPropertyMessage = builder.SetReplicationId(ReplicationId)
+                    .SetPropertyId(id.Raw.ReverseBits())
+                    .SetValueBits(ConvertValueToBits(value, propertyInfo.DataType))
+                    .Build();
+
+                entity.Game.NetworkManager.SendMessageToMultiple(clientList, setPropertyMessage);
+            }
+            else
+            {
+                using var builderHandle = ProtobufBuilderPool<NetMessageRemoveProperty.Builder>.Get(out var builder);
+                var removePropertyMessage = builder.SetReplicationId(ReplicationId)
+                    .SetPropertyId(id.Raw.ReverseBits())
+                    .Build();
+
+                entity.Game.NetworkManager.SendMessageToMultiple(clientList, removePropertyMessage);
+            }
+        }
+
+        private void RemoveNonOwnerClients(List<PlayerConnection> clientList)
+        {
+            if (_messageDispatcher is not Entity entity)
+                return;
+
+            for (int i = clientList.Count - 1; i >= 0; i--)
+            {
+                if (entity.IsOwnedBy(clientList[i].Player.Id) == false)
+                    clientList.RemoveAt(i);
             }
         }
     }

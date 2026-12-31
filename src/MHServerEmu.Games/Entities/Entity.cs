@@ -807,6 +807,7 @@ namespace MHServerEmu.Games.Entities
                 if (Verify.IsNotNull(foundEntry.Properties))
                 {
                     foundEntry.Properties.RemoveFromParent(Properties);
+                    Properties.RemoveNonOwnerExtra(foundEntry.Properties);
                     OnAttachedPropertiesPostRemove(foundEntry.Properties);
                 }
 
@@ -846,6 +847,7 @@ namespace MHServerEmu.Games.Entities
                 StopPropertyTickingMod(foundEntry);
 
                 properties.RemoveFromParent(Properties);
+                Properties.RemoveNonOwnerExtra(properties);
                 OnAttachedPropertiesPostRemove(properties);
 
                 _attachedProperties.Remove(foundEntry);
@@ -867,6 +869,7 @@ namespace MHServerEmu.Games.Entities
                 StopPropertyTickingMod(entry);
 
                 entry.Properties.RemoveFromParent(Properties);
+                Properties.RemoveNonOwnerExtra(entry.Properties);
 
                 _attachedProperties.RemoveAt(i);
                 i--;
@@ -910,7 +913,24 @@ namespace MHServerEmu.Games.Entities
             OnAttachedPropertiesPreAdd(modProperties);
             Properties.AddChildCollection(modProperties);
 
+            // Infinity and Omega ranks are replicated only to the owner, so other clients cannot calculate these bonuses on their own.
+            if (IsOwnerOnlyMod(modProto))
+                Properties.AddNonOwnerExtra(modProperties);
+
             return modProperties;
+        }
+
+        private static bool IsOwnerOnlyMod(ModPrototype modProto)
+        {
+#if GAME_VERSION_1_52 || GAME_VERSION_1_53
+            if (modProto is InfinityGemBonusPrototype)
+                return true;
+#endif
+#if !GAME_VERSION_1_53
+            if (modProto is OmegaBonusPrototype)
+                return true;
+#endif
+            return false;
         }
 
         private class AttachedPropertiesEntry

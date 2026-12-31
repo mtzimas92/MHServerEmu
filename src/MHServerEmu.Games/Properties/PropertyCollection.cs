@@ -37,6 +37,8 @@ namespace MHServerEmu.Games.Properties
         // A collection of registered watchers
         private HashSet<IPropertyChangeWatcher> _watchers;
 
+        protected PropertyList BaseValues { get => _baseList; }
+
         public bool IsEmpty { get => _baseList.Count == 0 && _aggregateList.Count == 0 && _curveList.Count == 0; }
 
         #region Value Indexers
@@ -750,8 +752,7 @@ namespace MHServerEmu.Games.Properties
 
                 uint numProperties = 0;
 
-                foreach (var kvp in _baseList)
-                    success &= SerializePropertyForPacking(kvp, ref numProperties, archive, defaultCollection);
+                success &= SerializeBaseValuesForPacking(ref numProperties, archive, defaultCollection);
 
                 // Write the number of serialized properties to the reserved bytes
                 archive.WriteUnencodedStream(numProperties, numPropertiesOffset);
@@ -936,6 +937,16 @@ namespace MHServerEmu.Games.Properties
             }
 
             return hasChanged || flags.HasFlag(SetPropertyFlags.Refresh);  // Some kind of flag that forces property value update
+        }
+
+        protected virtual bool SerializeBaseValuesForPacking(ref uint numProperties, Archive archive, PropertyCollection defaultCollection)
+        {
+            bool success = true;
+
+            foreach (var kvp in _baseList)
+                success &= SerializePropertyForPacking(kvp, ref numProperties, archive, defaultCollection);
+
+            return success;
         }
 
         protected bool SerializePropertyForPacking(KeyValuePair<PropertyId, PropertyValue> kvp, ref uint numProperties, Archive archive, PropertyCollection defaultCollection)
@@ -1167,7 +1178,7 @@ namespace MHServerEmu.Games.Properties
         /// <summary>
         /// Returns the base value with the specified <see cref="PropertyId"/>.
         /// </summary>
-        private bool GetBaseValue(PropertyId id, out PropertyValue value)
+        protected bool GetBaseValue(PropertyId id, out PropertyValue value)
         {
             return _baseList.GetPropertyValue(id, out value);
         }

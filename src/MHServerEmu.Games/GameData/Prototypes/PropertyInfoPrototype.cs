@@ -39,6 +39,14 @@ namespace MHServerEmu.Games.GameData.Prototypes
         [DoNotCopy]
         public bool ShouldClampValue { get => Min != 0f || Max != 0f; }
 
+        /// <summary>
+        /// Replicates this property on additional channels on top of the ones defined in the prototype.
+        /// </summary>
+        internal void AddRepNetwork(AOINetworkPolicyValues channels)
+        {
+            RepNetwork |= channels;
+        }
+
         public override void PostProcess()
         {
             base.PostProcess();

@@ -6,6 +6,7 @@ using MHServerEmu.Games.GameData;
 using MHServerEmu.Games.GameData.Calligraphy;
 using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot;
+using MHServerEmu.Games.Network;
 using MHServerEmu.Games.Powers;
 using MHServerEmu.Games.Properties.Evals;
 
@@ -36,6 +37,41 @@ namespace MHServerEmu.Games.Properties
 
             // Extra bindings not present in the client here, but scattered across various asset enum lookup instances
             ("RegionBehavior",                  typeof(RegionBehavior)),
+        ];
+
+        // Stats shown in the character panel that are replicated only to the owner by default, which leaves them out when another player inspects the avatar.
+        private static readonly PropertyEnum[] InspectPanelProperties =
+        [
+            PropertyEnum.BlockChancePctAdd,
+            PropertyEnum.BlockDamageReductionPct,
+            PropertyEnum.CritChancePctAdd,
+            PropertyEnum.CritDamageMult,
+            PropertyEnum.SuperCritChancePctAdd,
+            PropertyEnum.SuperCritDamageMult,
+            PropertyEnum.SuperCritRatingBonusMult,
+            PropertyEnum.DamageMult,
+            PropertyEnum.DamagePctBonus,
+            PropertyEnum.DamagePctBonusByType,
+            PropertyEnum.DamageRatingBonusByType,
+            PropertyEnum.DamagePctBonusVsBosses,
+            PropertyEnum.DamagePctBonusVsRank,
+            PropertyEnum.DamageMultVsRank,
+            PropertyEnum.DamagePctBonusDistanceClose,
+            PropertyEnum.DamagePctBonusDistanceFar,
+            PropertyEnum.DamagePctBonusVsAggroed,
+            PropertyEnum.DamagePctBonusVsUnaware,
+            PropertyEnum.DamagePctResist,
+            PropertyEnum.DamagePctResistFromGear,
+            PropertyEnum.DamageReductionPctFromGear,
+            PropertyEnum.DamagePctResistVsRank,
+            PropertyEnum.DodgeChancePct,
+            PropertyEnum.DefensePenetration,
+            PropertyEnum.DefensePenetrationPct,
+            PropertyEnum.KnockbackResist,
+            PropertyEnum.StatusResistByDurationPctAll,
+            PropertyEnum.StatusResistByDurationMSAll,
+            PropertyEnum.ExperienceBonusPct,
+            PropertyEnum.BonusItemFindRating,
         ];
 
         private readonly Dictionary<PrototypeId, PropertyEnum> _prototypeIdToPropertyEnumDict = new();
@@ -130,6 +166,8 @@ namespace MHServerEmu.Games.Properties
 
                 Verify.IsTrue(LoadPropertyInfo(info));
             }
+
+            ReplicateInspectPanelProperties();
 
             // Preload property default prototypes
             foreach (PrototypeId propertyPrototypeRef in dataDirectory.IteratePrototypesInHierarchy<PropertyPrototype>())
@@ -232,6 +270,23 @@ namespace MHServerEmu.Games.Properties
                 return PropertyEnum.Invalid;
 
             return propertyEnum;
+        }
+
+        /// <summary>
+        /// Replicates character panel stats to nearby players and party members.
+        /// </summary>
+        private void ReplicateInspectPanelProperties()
+        {
+            const AOINetworkPolicyValues Channels = AOINetworkPolicyValues.AOIChannelProximity | AOINetworkPolicyValues.AOIChannelParty;
+
+            foreach (PropertyEnum propertyEnum in InspectPanelProperties)
+            {
+                PropertyInfoPrototype infoProto = _propertyInfos[(int)propertyEnum].Prototype;
+                if (!Verify.IsNotNull(infoProto))
+                    continue;
+
+                infoProto.AddRepNetwork(Channels);
+            }
         }
 
         private static bool LoadPropertyInfo(PropertyInfo propertyInfo)

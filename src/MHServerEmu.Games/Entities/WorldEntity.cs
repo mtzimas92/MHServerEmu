@@ -3388,6 +3388,14 @@ namespace MHServerEmu.Games.Entities
         {
             base.OnChangePlayerAOI(player, operation, newInterestPolicies, previousInterestPolicies, archiveInterestPolicies);
 
+            // Conditions have their own replicated properties, which also need to be updated when new channels are added.
+            // Otherwise a client that discovers this entity before it is in proximity never receives them.
+            if (ConditionCollection != null)
+            {
+                foreach (Condition condition in ConditionCollection)
+                    condition.Properties.OnEntityChangePlayerAOI(player, operation, newInterestPolicies, previousInterestPolicies, archiveInterestPolicies);
+            }
+
             AOINetworkPolicyValues lostPolicies = previousInterestPolicies & ~newInterestPolicies;
             AOINetworkPolicyValues gainedPolicies = newInterestPolicies & ~previousInterestPolicies;
 

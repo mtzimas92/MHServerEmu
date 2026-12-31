@@ -309,6 +309,9 @@ namespace MHServerEmu.Games.Entities.Items
                     continue;
                 
                 avatar.Properties.AddChildCollection(copyEntry.Properties);
+
+                // Team-up equipment is visible only to the owner, so other clients cannot add these affixes on their own.
+                avatar.Properties.AddNonOwnerExtra(copyEntry.Properties);
             }
 
             return true;
@@ -329,6 +332,8 @@ namespace MHServerEmu.Games.Entities.Items
 
                 if (avatar.Properties.HasChildCollection(copyEntry.Properties) == false)
                     continue;
+
+                avatar.Properties.RemoveNonOwnerExtra(copyEntry.Properties);
 
                 if (copyEntry.Properties.RemoveFromParent(avatar.Properties))
                     avatar.UpdateProcEffectPowers(copyEntry.Properties, false);
