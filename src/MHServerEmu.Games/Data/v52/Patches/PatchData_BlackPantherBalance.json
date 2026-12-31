@@ -15,7 +15,7 @@
     "Description": "[TAHITI2] Black Panther Patient Hunter: Jungle Snare damage 25% -> 50%. Sets DamageMultForPowerProp[SnareHotspotDamageRanged].",
     "ValueType": "Float",
     "OriginalValue": 0.25,
-    "Value": 0.75
+    "Value": 0.5
   },
   {
     "Enabled": true,
