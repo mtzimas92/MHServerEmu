@@ -27,6 +27,7 @@ namespace MHServerEmu.Games.Missions
     {
         private static readonly Logger Logger = LogManager.CreateLogger();
         public static bool Debug = false;
+        private static HashSet<PrototypeId> _publicEventStoryMissions;
 
         private EventGroup _pendingEvents = new();
         private readonly EventPointer<DailyMissionEvent> _dailyMissionEvent = new();
@@ -1207,6 +1208,31 @@ namespace MHServerEmu.Games.Missions
         }
 
         /// <summary>
+        /// Returns <see langword="true"/> for the ordinary missions of the Civil War story, which are available only while the event is running.
+        /// </summary>
+        private static bool IsPublicEventStoryMission(MissionPrototype missionPrototype)
+        {
+            if (_publicEventStoryMissions == null)
+            {
+                const string Directory = "Missions/Prototypes/PVEEndgame/StaticScenarios/";
+
+                HashSet<PrototypeId> missions = new();
+                foreach (string name in new string[] {
+                    "CivilWarEventProgressionMissionPhase01", "CivilWarEventProgressionMissionPhase02",
+                    "CivilWarEventProgressionMissionPhase04Captain", "CivilWarEventProgressionMissionPhase04IronMan",
+                    "ControllerChecks/CivilWarMissionControllerHubCheckCap", "ControllerChecks/CivilWarMissionControllerHubCheckIronMan",
+                    "ControllerChecks/CivilWarMissionControllerWPRelockCap", "ControllerChecks/CivilWarMissionControllerWPRelockIronMan" })
+                {
+                    missions.Add(GameDatabase.GetPrototypeRefByName($"{Directory}{name}.prototype"));
+                }
+
+                _publicEventStoryMissions = missions;
+            }
+
+            return _publicEventStoryMissions.Contains(missionPrototype.DataRef);
+        }
+
+        /// <summary>
         /// Validates the provided <see cref="MissionPrototype"/>.
         /// </summary>
         private bool IsMissionValidAndApprovedForUse(MissionPrototype missionPrototype)
@@ -1220,7 +1246,8 @@ namespace MHServerEmu.Games.Missions
             if (missionPrototype is OpenMissionPrototype
              || missionPrototype is LegendaryMissionPrototype
              || missionPrototype is DailyMissionPrototype
-             || missionPrototype is AdvancedMissionPrototype)
+             || missionPrototype is AdvancedMissionPrototype
+             || IsPublicEventStoryMission(missionPrototype))
             {
                 if (missionPrototype.IsLiveTuningEnabled() == false)
                     return false;

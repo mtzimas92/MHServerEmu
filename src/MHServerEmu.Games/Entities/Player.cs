@@ -640,12 +640,70 @@ namespace MHServerEmu.Games.Entities
             return Properties[teamProp];
         }
 
+        /// <summary>
+        /// Returns the team this <see cref="Player"/> has joined in the currently active public event, or <see langword="null"/> if there isn't one.
+        /// </summary>
         public PublicEventTeamPrototype GetPublicEventTeamPrototype()
         {
-            // TODO PropertyEnum.PublicEventTeamAssignment
-            // GetPublicEventTeam(ActivePublicEvent).As<PublicEventTeamPrototype>()
-            //return ((PrototypeId)12697619663363773645).As<PublicEventTeamPrototype>();  // Events/PublicEvents/Teams/CivilWarAntiReg.prototype
+            foreach (PublicEventPrototype eventProto in PublicEventPrototype.GetTeamEvents())
+            {
+                if (eventProto.IsActive() == false)
+                    continue;
+
+                PrototypeId teamRef = GetPublicEventTeam(eventProto);
+                if (teamRef != PrototypeId.Invalid)
+                    return teamRef.As<PublicEventTeamPrototype>();
+            }
+
             return null;
+        }
+
+        /// <summary>
+        /// Opens the team selection dialog for the specified public event in the client.
+        /// </summary>
+        public void ShowPublicEventTeamSelectDialog(PublicEventPrototype eventProto)
+        {
+            if (eventProto == null || eventProto.IsActive() == false)
+                return;
+
+            if (GetPublicEventTeam(eventProto) != PrototypeId.Invalid)
+                return;
+
+            SendMessage(NetMessageTeamSelectDialog.CreateBuilder()
+                .SetPublicEventProtoId((ulong)eventProto.DataRef)
+                .Build());
+        }
+
+        /// <summary>
+        /// Assigns this <see cref="Player"/> to the specified public event team. Teams cannot be changed until the next instance of the event.
+        /// </summary>
+        public bool SelectPublicEventTeam(PublicEventTeamPrototype teamProto)
+        {
+            PublicEventPrototype eventProto = teamProto?.PublicEventRef.As<PublicEventPrototype>();
+            if (eventProto == null)
+                return false;
+
+            bool success = eventProto.IsActive() && GetPublicEventTeam(eventProto) == PrototypeId.Invalid;
+            if (success)
+            {
+                // Forget the teams from previous instances of this event
+                Properties.RemovePropertyRange(PropertyEnum.PublicEventTeamAssignment);
+                Properties[new PropertyId(PropertyEnum.PublicEventTeamAssignment, eventProto.DataRef, eventProto.GetEventInstance())] = teamProto.DataRef;
+                Logger.Info($"SelectPublicEventTeam(): [{this}] joined {teamProto} (instance {eventProto.GetEventInstance()})");
+            }
+
+            SendMessage(NetMessagePublicEventTeamAssigned.CreateBuilder()
+                .SetSuccess(success)
+                .SetPublicEventProtoId((ulong)eventProto.DataRef)
+                .Build());
+
+            if (success)
+            {
+                UpdateScoringEventContext();
+                GetRegion()?.PlayerEventTeamChangedEvent.Invoke(new(this, teamProto.DataRef));
+            }
+
+            return success;
         }
 
         #endregion

@@ -230,6 +230,14 @@ namespace MHServerEmu.Games.GameData.LiveTuning
                 }
             }
 
+            if (string.IsNullOrWhiteSpace(activeEvent.PublicEvent) == false)
+            {
+                LiveTuningUpdateValue updateValue = new(activeEvent.PublicEvent, Enum.GetName(PublicEventTuningVar.ePETV_EventInstance), eventInstance);
+                NetStructLiveTuningSettingProtoEnumValue eventInstanceSetting = updateValue.ToProtobuf();
+                if (Verify.IsNotNull(eventInstanceSetting, $"Failed to add ePETV_EventInstance setting for '{activeEvent.PublicEvent}' in event {activeEvent}"))
+                    settings.Add(eventInstanceSetting);
+            }
+
             // Add display name that will be output to players to let them know what events are active.
             if (activeEvent.IsHidden == false)
                 activeNames.Add(activeEvent.DisplayName);

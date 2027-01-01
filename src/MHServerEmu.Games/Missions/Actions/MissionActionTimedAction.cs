@@ -1,3 +1,4 @@
+using MHServerEmu.Core.Extensions;
 using MHServerEmu.Core.Logging;
 using MHServerEmu.Games.Events;
 using MHServerEmu.Games.Events.Templates;
@@ -32,6 +33,12 @@ namespace MHServerEmu.Games.Missions.Actions
             EventPointer<TimedActionsEvent> timedActionsEvent = new();
             Mission.GameEventScheduler.ScheduleEvent(timedActionsEvent, time, _pendingEvents);
             timedActionsEvent.Get().Initialize(this);
+        }
+
+        public override bool RunOnStart()
+        {
+            // Offer the team selection again after every loading screen until the player picks a team
+            return _proto.ActionsToPerform.HasValue() && _proto.ActionsToPerform[0] is MissionActionShowTeamSelectDialogPrototype;
         }
 
         private void OnTimedActions()

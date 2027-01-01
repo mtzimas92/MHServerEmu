@@ -368,7 +368,7 @@ namespace MHServerEmu.Games.Network
                                     continue;
 
                                 Mission mission = player.MissionManager?.MissionByDataRef(tuningProtoRef);
-                                if (!Verify.IsNotNull(mission))
+                                if (mission == null)
                                     continue;
 
                                 mission.RestartMission();
@@ -377,7 +377,7 @@ namespace MHServerEmu.Games.Network
                         break;
 
                     case PublicEventPrototype publicEventProto:
-                        // V48_TODO: ePETV_EventInstance
+                        // Nothing to update here: team assignments are looked up by the current event instance.
                         break;
                 }
             }

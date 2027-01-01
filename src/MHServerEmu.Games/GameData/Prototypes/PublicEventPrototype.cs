@@ -15,8 +15,31 @@ namespace MHServerEmu.Games.GameData.Prototypes
 
         //---
 
+        private static PublicEventPrototype[] _teamEvents;
+
         [DoNotCopy]
         public int PublicEventPrototypeEnumValue { get; private set; }
+
+        /// <summary>
+        /// Returns all public events that have teams.
+        /// </summary>
+        public static PublicEventPrototype[] GetTeamEvents()
+        {
+            if (_teamEvents == null)
+            {
+                List<PublicEventPrototype> teamEvents = new();
+                foreach (PrototypeId eventRef in GameDatabase.DataDirectory.IteratePrototypesInHierarchy<PublicEventPrototype>(PrototypeIterateFlags.NoAbstract))
+                {
+                    PublicEventPrototype eventProto = eventRef.As<PublicEventPrototype>();
+                    if (eventProto != null && eventProto.Teams.HasValue())
+                        teamEvents.Add(eventProto);
+                }
+
+                _teamEvents = teamEvents.ToArray();
+            }
+
+            return _teamEvents;
+        }
 
         public override void PostProcess()
         {
@@ -41,6 +64,11 @@ namespace MHServerEmu.Games.GameData.Prototypes
                     teamProto.PublicEventRef = DataRef;
                 }
             }
+        }
+
+        public bool IsActive()
+        {
+            return LiveTuningManager.GetLivePublicEventTuningVar(this, PublicEventTuningVar.ePETV_Enabled) != 0f;
         }
 
         public int GetEventInstance()

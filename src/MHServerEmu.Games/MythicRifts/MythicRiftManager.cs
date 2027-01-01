@@ -581,12 +581,17 @@ namespace MHServerEmu.Games.MythicRifts
             if (scoringEvent == null)
                 return;
 
-            // Submit directly to the rule. Its Civil War team context can never match,
+            // Submit directly to the rule. LeaderboardManager ignores this leaderboard for scoring events,
             // so ordinary entity deaths cannot accidentally enroll players in the Rift leaderboard.
             onlinePlayer.LeaderboardManager.UpdateEvent(
                 leaderboardProto.ScoringRules[0],
                 leaderboardProgress,
                 Entity.InvalidId);
+        }
+
+        public static bool IsRiftProgressionLeaderboard(LeaderboardPrototype leaderboardProto)
+        {
+            return leaderboardProto.DataRef == GameDatabase.GetPrototypeRefByName(CosmicRiftProgressionLeaderboardName);
         }
 
         public void TryResetStandardRiftProgressForLeaderboard(Player player)

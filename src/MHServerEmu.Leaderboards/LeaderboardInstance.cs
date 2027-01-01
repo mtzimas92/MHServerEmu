@@ -253,6 +253,22 @@ namespace MHServerEmu.Leaderboards
             {
                 var dbManager = LeaderboardDatabase.Instance.DBManager;
                 metaEntry.SubInstanceId = (ulong)dbManager.GetSubInstanceId((long)LeaderboardId, (long)InstanceId, (long)metaEntry.SubLeaderboardId);
+
+                // The link is missing when the leaderboards were enabled in the schedule before the server started
+                if (metaEntry.SubInstanceId == 0)
+                {
+                    metaEntry.SubInstanceId = FindSubInstanceId(metaEntry.SubLeaderboardId, Clock.DateTimeToTimestamp(ActivationTime));
+                    if (metaEntry.SubInstanceId != 0)
+                    {
+                        dbManager.InsertMetaEntries(new List<DBMetaEntry> { new()
+                        {
+                            LeaderboardId = (long)LeaderboardId,
+                            InstanceId = (long)InstanceId,
+                            SubLeaderboardId = (long)metaEntry.SubLeaderboardId,
+                            SubInstanceId = (long)metaEntry.SubInstanceId
+                        }});
+                    }
+                }
             }
 
             if (!Verify.IsTrue(metaEntry.SubInstanceId != 0, $"Failed to retrieve SubInstanceId for SubLeaderboard {metaEntry.SubLeaderboardId}"))
@@ -260,6 +276,21 @@ namespace MHServerEmu.Leaderboards
 
             SetSubInstance(metaEntry.SubLeaderboardId, metaEntry.SubInstanceId);
             return true;
+        }
+
+        /// <summary>
+        /// Returns the id of the current subleaderboard instance that starts at the specified time, or 0 if there isn't one.
+        /// </summary>
+        private static ulong FindSubInstanceId(PrototypeGuid subLeaderboardId, long activationDate)
+        {
+            var dbManager = LeaderboardDatabase.Instance.DBManager;
+            foreach (DBLeaderboardInstance subInstance in dbManager.GetInstances((long)subLeaderboardId, 0))
+            {
+                if (subInstance.ActivationDate == activationDate)
+                    return (ulong)subInstance.InstanceId;
+            }
+
+            return 0;
         }
 
         /// <summary>

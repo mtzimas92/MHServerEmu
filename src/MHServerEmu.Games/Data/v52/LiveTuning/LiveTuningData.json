@@ -458,5 +458,125 @@
     "Prototype": "Events/PublicEvents/Events/CivilWar.prototype",
     "Setting": "ePETV_Enabled",
     "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase01.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase02.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase04Captain.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase04IronMan.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerHubCheckCap.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerHubCheckIronMan.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerWPRelockCap.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerWPRelockIronMan.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyCap01DefeatSpiderman.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyCap02DestroyCrates.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyCap03DefeatThor.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyCap04SaveDumDum.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyCap05HydraZoo.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyCap06TeamUpSHIELD.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyCap07InteractDefeatTurrets.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyIronman01DefeatSpiderman.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyIronman02DefeatThor.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyIronman03SaveJocasta.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyIronman04DestroyCrates.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyIronman05HydraZoo.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyIronman06TeamUpDefeatAIM.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarDailyIronman07InteractDefeatHand.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarWeeklyCap01.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
+  },
+  {
+    "Prototype": "Missions/Prototypes/InfluenceMissions/CivilWar/CivilWarWeeklyIronMan01.prototype",
+    "Setting": "eMTV_Enabled",
+    "Value": 0.0
   }
 ]

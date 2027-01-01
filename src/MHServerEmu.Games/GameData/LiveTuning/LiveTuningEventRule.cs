@@ -125,12 +125,17 @@ namespace MHServerEmu.Games.GameData.LiveTuning
 
                 case LiveTuningEventRuleType.SpecialDate:
                     DateTime start = new(now.Year, StartMonth.Value, StartDay.Value);
+
+                    // Early in the year we may still be in an event that started last year (e.g. December 28 + 14 days).
+                    if (now < start)
+                        start = new(now.Year - 1, StartMonth.Value, StartDay.Value);
+
                     DateTime end = start.AddDays(DurationDays.Value);
 
-                    if (now < start || now >= end)
+                    if (now >= end)
                         return 0;
-                    
-                    eventInstance = now.Year;
+
+                    eventInstance = start.Year;
 
                     break;
 

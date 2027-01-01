@@ -99,5 +99,20 @@
     "DisplayName": "Winter Holiday",
     "FilePath": "Events/LiveTuningDataWinterHoliday.json",
     "DailyGift": "Entity/Items/Consumables/Prototypes/DailyGift/XMasDailyGift.prototype"
+  },
+  "CivilWar": {
+    "DisplayName": "Civil War",
+    "FilePath": "Events/LiveTuningDataCivilWar.json",
+    "InstancedMissions": [
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase01.prototype",
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase02.prototype",
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase04Captain.prototype",
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/CivilWarEventProgressionMissionPhase04IronMan.prototype",
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerHubCheckCap.prototype",
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerHubCheckIronMan.prototype",
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerWPRelockCap.prototype",
+      "Missions/Prototypes/PVEEndgame/StaticScenarios/ControllerChecks/CivilWarMissionControllerWPRelockIronMan.prototype"
+    ],
+    "PublicEvent": "Events/PublicEvents/Events/CivilWar.prototype"
   }
 }

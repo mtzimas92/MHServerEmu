@@ -11,6 +11,7 @@ using MHServerEmu.Games.Events.Templates;
 using MHServerEmu.Games.GameData;
 using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.Loot;
+using MHServerEmu.Games.MythicRifts;
 
 namespace MHServerEmu.Games.Leaderboards
 {
@@ -152,7 +153,7 @@ namespace MHServerEmu.Games.Leaderboards
             using var activeLeaderboardsHandle = ListPool<LeaderboardPrototype>.Get(out List<LeaderboardPrototype> activeLeaderboards);
             LeaderboardInfoCache.Instance.GetActiveLeaderboardPrototypes(activeLeaderboards);
             foreach (var leaderboard in activeLeaderboards)
-                if (leaderboard.ScoringRules.HasValue())
+                if (leaderboard.ScoringRules.HasValue() && MythicRiftManager.IsRiftProgressionLeaderboard(leaderboard) == false)   // scored directly by rifts
                     foreach (var ruleProto in leaderboard.ScoringRules)                    
                     {
                         var eventProto = ruleProto?.Event;

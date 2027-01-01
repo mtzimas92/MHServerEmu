@@ -138,5 +138,16 @@
     "Events": [
       "WinterHoliday"
     ]
+  },
+  {
+    "Name": "Civil War",
+    "IsEnabled": true,
+    "Type": "SpecialDate",
+    "StartMonth": 12,
+    "StartDay": 28,
+    "DurationDays": 14,
+    "Events": [
+      "CivilWar"
+    ]
   }
 ]

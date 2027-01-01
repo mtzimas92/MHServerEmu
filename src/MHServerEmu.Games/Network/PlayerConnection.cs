@@ -581,7 +581,7 @@ namespace MHServerEmu.Games.Network
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53
                 case ClientToGameServerMessage.NetMessageChangeDifficulty:                  OnChangeDifficulty(message); break;
 #endif
-                // case ClientToGameServerMessage.NetMessageSelectPublicEventTeam:          OnSelectPublicEventTeam(message); break;
+                case ClientToGameServerMessage.NetMessageSelectPublicEventTeam:             OnSelectPublicEventTeam(message); break;
 #if GAME_VERSION_1_48
                 case ClientToGameServerMessage.NetMessageAssignHotkey:                      OnAssignHotkey(message); break;
                 case ClientToGameServerMessage.NetMessageUnassignHotkey:                    OnUnassignHotkey(message); break;
@@ -1378,6 +1378,17 @@ namespace MHServerEmu.Games.Network
             if (!Verify.IsNotNull(switchAvatar)) return;
 
             Player.BeginAvatarSwitch((PrototypeId)switchAvatar.AvatarPrototypeId);
+        }
+
+        private void OnSelectPublicEventTeam(in MailboxMessage message)
+        {
+            var selectPublicEventTeam = message.As<NetMessageSelectPublicEventTeam>();
+            if (!Verify.IsNotNull(selectPublicEventTeam)) return;
+
+            var teamProto = GameDatabase.GetPrototype<PublicEventTeamPrototype>((PrototypeId)selectPublicEventTeam.TeamPrototypeId);
+            if (!Verify.IsNotNull(teamProto)) return;
+
+            Player.SelectPublicEventTeam(teamProto);
         }
 
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53

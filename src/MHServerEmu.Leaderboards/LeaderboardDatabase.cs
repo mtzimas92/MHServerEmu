@@ -151,6 +151,23 @@ namespace MHServerEmu.Leaderboards
                 File.WriteAllText(schedulePath, JsonSerializer.Serialize(schedule, LeaderboardScheduler.JsonSerializerOptions));
         }
 
+        /// <summary>
+        /// Creates the database record for a leaderboard that is enabled in the schedule, but was not available when the database was generated.
+        /// </summary>
+        private DBLeaderboard AddMissingDatabaseRecord(PrototypeGuid leaderboardId)
+        {
+            PrototypeId dataRef = GameDatabase.GetDataRefByPrototypeGuid(leaderboardId);
+            long startTime = Clock.DateTimeToTimestamp(new(DateTime.Now.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+            if (dataRef == PrototypeId.Invalid || BuildDatabaseRecord(dataRef, startTime, out DBLeaderboard dbLeaderboard, out DBLeaderboardInstance dbInstance) == false)
+                return null;
+
+            DBManager.InsertLeaderboards(new List<DBLeaderboard> { dbLeaderboard });
+            DBManager.UpdateOrInsertInstances(new List<DBLeaderboardInstance> { dbInstance });
+            Logger.Info($"Added missing leaderboard {dbLeaderboard.PrototypeName}");
+            return dbLeaderboard;
+        }
+
         private class CustomLeaderboardList
         {
             public string[] leaderboards { get; set; }
@@ -183,6 +200,9 @@ namespace MHServerEmu.Leaderboards
             foreach (LeaderboardScheduler scheduler in schedulers)
             {
                 DBLeaderboard oldDbLeaderboard = oldDbLeaderboards.FirstOrDefault(lb => lb.LeaderboardId == (long)scheduler.LeaderboardId);
+                if (oldDbLeaderboard == null && scheduler.IsEnabled)
+                    oldDbLeaderboard = AddMissingDatabaseRecord(scheduler.LeaderboardId);
+
                 if (!Verify.IsNotNull(oldDbLeaderboard, $"Loaded scheduler {scheduler}, but found no record for it in the database"))
                     continue;
 
