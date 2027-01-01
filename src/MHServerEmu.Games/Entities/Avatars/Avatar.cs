@@ -120,9 +120,8 @@ namespace MHServerEmu.Games.Entities.Avatars
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53
         public PrototypeId EquippedCostumeRef { get => Properties[PropertyEnum.CostumeCurrent]; }
 #else
-        public PrototypeId EquippedCostumeRef { get => PrototypeId.Invalid; }   // V48_FIXME
+        public PrototypeId EquippedCostumeRef { get => GetEquippedCostume() is Item equippedCostume ? equippedCostume.PrototypeDataRef : PrototypeId.Invalid; }
 #endif
-        public CostumePrototype EquippedCostume { get => EquippedCostumeRef.As<CostumePrototype>(); }
 
         public bool IsUsingGamepadInput { get; set; } = false;
         public PrototypeId CurrentTransformMode { get; private set; } = PrototypeId.Invalid;
@@ -3668,6 +3667,79 @@ namespace MHServerEmu.Games.Entities.Avatars
             return true;
         }
 
+#if GAME_VERSION_1_48
+        public AbilitySlotOpValidateResult IsAbilityEquippableInHotkeySlot(PrototypeId abilityProtoRef, AbilitySlot hotkeySlot, AbilitySlot destinationAbilitySlot)
+        {
+            if (!Verify.IsTrue(IsHotkeyAbilitySlot(hotkeySlot))) return AbilitySlotOpValidateResult.GenericError;
+
+            return IsAbilityEquippableInSlot(abilityProtoRef, destinationAbilitySlot, false);
+        }
+#endif
+
+#if GAME_VERSION_1_48
+        public bool SlotHotkey(PrototypeId abilityProtoRef, int keyMappingIndex, AbilitySlot hotkeySlot, AbilitySlot destinationAbilitySlot, bool sendToClient)
+        {
+            if (IsAbilityEquippableInHotkeySlot(abilityProtoRef, hotkeySlot, destinationAbilitySlot) != AbilitySlotOpValidateResult.Valid)
+                return false;
+
+            AbilityKeyMapping keyMapping = GetAbilityKeyMappingIgnoreTransient(keyMappingIndex, GetPowerSpecIndexActive());
+            if (!Verify.IsNotNull(keyMapping)) return false;
+
+            keyMapping.SetAbilityInHotkeySlot(abilityProtoRef, hotkeySlot, destinationAbilitySlot);
+
+            // Notify the client if needed
+            if (sendToClient)
+            {
+                Player player = GetOwnerOfType<Player>();
+                if (!Verify.IsNotNull(player)) return false;
+
+                if (player.InterestedInEntity(this, AOINetworkPolicyValues.AOIChannelOwner))
+                {
+                    player.SendMessage(NetMessageAssignHotkeyFromServer.CreateBuilder()
+                        .SetAvatarId(Id)
+                        .SetPrototypeRefId((ulong)abilityProtoRef)
+                        .SetKeyMappingIndex((uint)keyMappingIndex)
+                        .SetSlotNumber((uint)hotkeySlot)
+                        .SetDestinationSlotNumber((uint)destinationAbilitySlot)
+                        .Build());
+                }
+            }
+
+            return true;
+        }
+#endif
+
+#if GAME_VERSION_1_48
+        public bool UnslotHotkey(int keyMappingIndex, AbilitySlot hotkeySlot, bool sendToClient)
+        {
+            AbilityKeyMapping keyMapping = GetAbilityKeyMappingIgnoreTransient(keyMappingIndex, GetPowerSpecIndexActive());
+            if (!Verify.IsNotNull(keyMapping)) return false;
+
+            PrototypeId abilityProtoRef = keyMapping.GetAbilityInHotkeySlot(hotkeySlot);
+            if (!Verify.IsTrue(abilityProtoRef != PrototypeId.Invalid)) return false;
+
+            keyMapping.SetAbilityInHotkeySlot(PrototypeId.Invalid, hotkeySlot, AbilitySlot.Invalid);
+
+            // Notify the client if needed
+            if (sendToClient)
+            {
+                Player player = GetOwnerOfType<Player>();
+                if (!Verify.IsNotNull(player)) return false;
+
+                if (player.InterestedInEntity(this, AOINetworkPolicyValues.AOIChannelOwner))
+                {
+                    player.SendMessage(NetMessageUnassignHotkeyFromServer.CreateBuilder()
+                        .SetAvatarId(Id)
+                        .SetKeyMappingIndex((uint)keyMappingIndex)
+                        .SetSlotNumber((uint)hotkeySlot)
+                        .Build());
+                }
+            }
+
+            return true;
+        }
+#endif
+
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53
         public bool RefreshAbilityKeyMapping(bool sendToClient)
         {
@@ -4003,11 +4075,11 @@ namespace MHServerEmu.Games.Entities.Avatars
         }
 
         /// <summary>
-        /// Checks if an <see cref="AbilitySlot"/> is valid.
+        /// Checks if an <see cref="AbilitySlot"/> is valid and not a hotkey.
         /// </summary>
         public static bool IsActiveAbilitySlot(AbilitySlot slot)
         {
-            return slot > AbilitySlot.Invalid && slot < AbilitySlot.NumSlotsTotal;
+            return (slot >= AbilitySlot.ActiveFirst && slot <= AbilitySlot.ActiveLast) || IsDedicatedAbilitySlot(slot);
         }
 
         /// <summary>
@@ -4015,15 +4087,25 @@ namespace MHServerEmu.Games.Entities.Avatars
         /// </summary>
         public static bool IsActionKeyAbilitySlot(AbilitySlot slot)
         {
-            return slot >= AbilitySlot.ActionKey0 && slot <= AbilitySlot.ActionKey5;
+            return slot >= AbilitySlot.ActionKeyFirst && slot <= AbilitySlot.ActionKeyLast;
         }
+
+#if GAME_VERSION_1_48
+        /// <summary>
+        /// Checks if an <see cref="AbilitySlot"/> is a hotkey slot (F1-F6 bindings).
+        /// </summary>
+        public static bool IsHotkeyAbilitySlot(AbilitySlot abilitySlot)
+        {
+            return abilitySlot >= AbilitySlot.HotkeyFirst && abilitySlot <= AbilitySlot.HotkeyLast;
+        }
+#endif
 
         /// <summary>
         /// Checks if an <see cref="AbilitySlot"/> is a dedicated ability slot (ultimate, travel, etc.).
         /// </summary>
         public static bool IsDedicatedAbilitySlot(AbilitySlot slot)
         {
-            return slot > AbilitySlot.NumActions && slot < AbilitySlot.NumSlotsTotal;
+            return slot >= AbilitySlot.DedicatedFirst && slot <= AbilitySlot.DedicatedLast;
         }
 
         public static AbilitySlotOpValidateResult CheckAbilitySlotRestrictions(PrototypeId abilityProtoRef, AbilitySlot slot)
@@ -4756,26 +4838,60 @@ namespace MHServerEmu.Games.Entities.Avatars
             return iteractionStatus != InteractionMethod.None;
         }
 
-        public override bool InInteractRange(WorldEntity interactee, InteractionMethod interaction, bool interactFallbackRange = false)
+#if GAME_VERSION_1_52 || GAME_VERSION_1_53
+        public override int GetInteractRange()
         {
             if (IsUsingGamepadInput)
             {
-                if (IsSingleInteraction(interaction) == false && interaction.HasFlag(InteractionMethod.Throw)) return false;
-                if (IsInWorld == false && interactee.IsInWorld == false) return false;
-                return InGamepadInteractRange(interactee);
-            }
-            return base.InInteractRange(interactee, interaction, interactFallbackRange);
-        }
+                GamepadGlobalsPrototype gamepadGlobals = GameDatabase.GamepadGlobalsPrototype;
+                if (!Verify.IsNotNull(gamepadGlobals)) return 0;
 
-        public bool InGamepadInteractRange(WorldEntity interactee)
+                return gamepadGlobals.GamepadInteractRange;
+            }
+
+            return base.GetInteractRange();
+        }
+#else
+        public override int GetInteractFallbackRange()
+        {
+            if (IsUsingGamepadInput)
+            {
+                ControllerGlobalsPrototype controllerGlobals = GameDatabase.ControllerGlobalsPrototype;
+                if (!Verify.IsNotNull(controllerGlobals)) return 0;
+
+                return controllerGlobals.ControllerInteractFallbackRange;
+            }
+
+            return base.GetInteractFallbackRange();
+        }
+#endif
+
+        public override bool InInteractRange(WorldEntity interactee, InteractionMethod interaction, bool interactFallbackRange = false)
         {
 #if GAME_VERSION_1_52 || GAME_VERSION_1_53
+            if (IsUsingGamepadInput)
+            {
+                if (!Verify.IsTrue(IsSingleInteraction(interaction) || interaction.HasFlag(InteractionMethod.Throw) == false)) return false;
+
+                if (IsInWorld == false || interactee.IsInWorld == false)
+                    return false;
+
+                return InGamepadInteractRange(interactee);
+            }
+
+            return base.InInteractRange(interactee, interaction, interactFallbackRange);
+#else
+            if (!Verify.IsNotNull(interactee)) return false;
+
+            return base.InInteractRange(interactee, interaction, interactFallbackRange || IsUsingGamepadInput);
+#endif
+        }
+
+#if GAME_VERSION_1_52 || GAME_VERSION_1_53
+        public bool InGamepadInteractRange(WorldEntity interactee)
+        {
             GamepadGlobalsPrototype gamepadGlobals = GameDatabase.GamepadGlobalsPrototype;
             if (!Verify.IsNotNull(gamepadGlobals)) return false;
-#else
-            ControllerGlobalsPrototype controllerGlobals = GameDatabase.ControllerGlobalsPrototype;
-            if (!Verify.IsNotNull(controllerGlobals)) return false;
-#endif
 
             if (RegionLocation.Region == null)
                 return false;
@@ -4788,7 +4904,6 @@ namespace MHServerEmu.Games.Entities.Avatars
             float minAngle = Math.Abs(MathHelper.ToDegrees(Vector3.Angle2D(direction, velocity)));
             float distance = Vector3.Distance2D(interacteePosition, avatarPosition);
 
-#if GAME_VERSION_1_52 || GAME_VERSION_1_53
             if (distance < Bounds.Radius + gamepadGlobals.GamepadInteractBoundsIncrease)
                 return true;
 
@@ -4803,12 +4918,10 @@ namespace MHServerEmu.Games.Entities.Avatars
                 Vector3? resultNormal = null;
                 return capsuleBound.Sweep(ref interactee.Bounds, Vector3.Zero, velocity, ref timeOfIntersection, ref resultNormal);
             }
-#else
-            // V48_FIXME
-#endif
 
             return false;
         }
+#endif
 
         #endregion
 
@@ -5147,6 +5260,32 @@ namespace MHServerEmu.Games.Entities.Avatars
             return result;
         }
 
+#if GAME_VERSION_1_52 || GAME_VERSION_1_53
+        public CostumePrototype GetEquippedCostume()
+        {
+            return EquippedCostumeRef.As<CostumePrototype>();
+        }
+#else
+        public Item GetEquippedCostume()
+        {
+            Game game = Game;
+            if (!Verify.IsNotNull(game)) return null;
+
+            Inventory equippedCostumes = GetInventory(InventoryConvenienceLabel.Costume);
+            if (!Verify.IsNotNull(equippedCostumes)) return null;
+
+            // NOTE: The client uses Inventory::Iterator here
+            ulong equippedCostumeId = equippedCostumes.GetAnyEntity();
+            if (equippedCostumeId == InvalidId)
+                return null;
+
+            Item equippedCostume = game.EntityManager.GetEntity<Item>(equippedCostumeId);
+            if (!Verify.IsNotNull(equippedCostume)) return null;
+
+            return equippedCostume;
+        }
+#endif
+
         public PrototypeId GetCurrentCostumePrototypeRef()
         {
             PrototypeId equippedCostumeRef = EquippedCostumeRef;
@@ -5158,10 +5297,20 @@ namespace MHServerEmu.Games.Entities.Avatars
 
         public AssetId GetCurrentCostumeAssetRef()
         {
+#if GAME_VERSION_1_52 || GAME_VERSION_1_53
             // HACK: Return starting costume for Entity/Items/Costumes/Costume.defaults to avoid spam when forcing pre-VU costumes
-            CostumePrototype equippedCostume = EquippedCostume;
+            CostumePrototype equippedCostume = GetEquippedCostume();
             if (equippedCostume != null && equippedCostume.DataRef != (PrototypeId)10774581141289766864)
                 return equippedCostume.CostumeUnrealClass;
+#else
+            Item equippedCostume = GetEquippedCostume();
+            if (equippedCostume != null)
+            {
+                CostumePrototype costumeProto = equippedCostume.Prototype as CostumePrototype;
+                if (Verify.IsNotNull(costumeProto))
+                    return costumeProto.CostumeUnrealClass;
+            }
+#endif
 
             return GetStartingCostumeAssetRef();
         }
@@ -7312,7 +7461,7 @@ namespace MHServerEmu.Games.Entities.Avatars
                         PrototypeId mappedPowerRef = GetMappedPowerFromOriginalPower(originalPowerRef);
                         SetTravelPowerOverride(mappedPowerRef);
 
-                        _currentAbilityKeyMapping?.SetAbilityInAbilitySlot(GetTravelPowerRef(), AbilitySlot.TravelPower);
+                        _currentAbilityKeyMapping?.SetAbilityInAbilitySlot(GetTravelPowerRef(), AbilitySlot.DedicatedTravelPower);
                     }
 #endif
 
