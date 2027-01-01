@@ -45,7 +45,7 @@
     "en_us": "powerReference6.actionsTriggeredOnPowerEvent0"
   },
   "18000000000000094016": {
-    "en_us": "#powername#$PowerReference0.Powername$#/powername# and #powername#$PowerReference1.Powername$#/powername# no longer break #powermechanic#Stealth#/powermechanic#\n#powername#$PowerReference0.Powername$#/powername# always deals a Critical Hit\n#powername#$PowerReference1.Powername$#/powername# applies a powerful #powermechanic#Slow#/powermechanic#"
+    "en_us": "#powername#$PowerReference0.Powername$#/powername# and #powername#$PowerReference1.Powername$#/powername# no longer break #powermechanic#Stealth#/powermechanic#\n#powername#$PowerReference0.Powername$#/powername# and #powername#$PowerReference1.Powername$#/powername# deal 25% more damage if used while #powermechanic#Stealthed#/powermechanic# or #powermechanic#Invisible#/powermechanic#\n#powername#$PowerReference0.Powername$#/powername# always deals a Critical Hit\n#powername#$PowerReference1.Powername$#/powername# applies a powerful #powermechanic#Slow#/powermechanic#"
   },
   "18000000000000094017": {
     "en_us": "#emphasis#$powername$#/emphasis# now stays on for 8 seconds while dealing 25% less damage, and other powers can be used while it is active"
