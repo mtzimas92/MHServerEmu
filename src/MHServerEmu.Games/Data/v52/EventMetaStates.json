@@ -1,0 +1,4 @@
+{
+  "Metagame/PatrolMidtown/States/MidtownAmbientPopBossesMysticMayhem.prototype": "Missions/Prototypes/BonusMissions/WeeklyEventMissions/MysticMayhemSelectorParentNew.prototype",
+  "Metagame/Custom/PatrolMidtown/MoleManBoss.prototype": "Entity/Characters/Bosses/PatrolMidtown/SideBosses/MidtownEventMoleMan.prototype"
+}

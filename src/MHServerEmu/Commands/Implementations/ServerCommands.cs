@@ -53,12 +53,13 @@ namespace MHServerEmu.Commands.Implementations
         }
 
         [Command("reloadlivetuning")]
-        [CommandDescription("Reloads live tuning settings.")]
+        [CommandDescription("Reloads live tuning settings and the event schedule.")]
         [CommandUsage("server reloadlivetuning")]
         [CommandUserLevel(AccountUserLevel.Admin)]
         [CommandInvokerType(CommandInvokerType.ServerConsole)]
         public string ReloadLiveTuning(string[] @params, NetClient client)
         {
+            LiveTuningEventScheduler.Instance.ReloadEvents();
             LiveTuningManager.Instance.LoadLiveTuningData(true);
             return string.Empty;
         }

@@ -1,9 +1,9 @@
 ﻿[
   {
-    "Enabled": true,
+    "Enabled": false,
     "Prototype": "Metagame/PatrolMidtown/PatrolMidtownMode.prototype",
     "Path": "ApplyStates[0]",
-    "Description": "[Mystic Mayhem (Weekly)] Enable Mystic Mayhem bosses in Midtown Patrol",
+    "Description": "[Mystic Mayhem (Weekly)] No longer needed: the Mystic Mayhem live tuning event switches these bosses (EventMetaStates.json)",
     "ValueType": "PrototypeId",
     "Value": 714436682102808322
   }

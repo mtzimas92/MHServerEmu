@@ -20,8 +20,8 @@ namespace MHServerEmu.Games.GameData.LiveTuning
         private static readonly string EventScheduleFilePath = Path.Combine(LiveTuningManager.LiveTuningDataDirectory, "EventSchedule.json");
         private static readonly string EventScheduleOverrideFilePath = Path.Combine(LiveTuningManager.LiveTuningDataDirectory, "EventScheduleOverride.json");
 
-        private readonly Dictionary<string, LiveTuningEvent> _events = new();
-        private readonly List<LiveTuningEventRule> _rules = new();
+        private Dictionary<string, LiveTuningEvent> _events = new();
+        private List<LiveTuningEventRule> _rules = new();
 
         private readonly List<PrototypeId> _currentDailyGifts = new();
 
@@ -46,6 +46,15 @@ namespace MHServerEmu.Games.GameData.LiveTuning
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Reads the event list, the schedule and the event files again. The previous ones stay if a file is missing or broken.
+        /// </summary>
+        public void ReloadEvents()
+        {
+            if (ConfigManager.Instance.GetConfig<GameDataConfig>().EnableLiveTuningEvents)
+                InitializeEvents();
         }
 
         public LiveTuningEvent GetEvent(string eventName)
@@ -110,9 +119,6 @@ namespace MHServerEmu.Games.GameData.LiveTuning
 
         private void InitializeEvents()
         {
-            _events.Clear();
-            _rules.Clear();
-
             // Live Tuning events are not critical, so allow server initialization to proceed if any of the configuration files are missing or borked.
             string eventListFilePath = GetBaseFileOrOverride(EventListFilePath, EventListOverrideFilePath);
             if (!Verify.IsNotNull(eventListFilePath, "Live Tuning event list file not found"))
@@ -133,8 +139,11 @@ namespace MHServerEmu.Games.GameData.LiveTuning
             foreach (var kvp in events)
             {
                 Logger.Trace($"InitializeEvents(): Registered Live Tuning event {kvp.Value}");
-                _events.Add(kvp.Key, kvp.Value);
             }
+
+            // Replace the old ones only when both files loaded, and never edit collections that may be in use. Rules look their events up in _events.
+            _events = events;
+            List<LiveTuningEventRule> rules = new();
 
             foreach (LiveTuningEventRule rule in eventSchedule)
             {
@@ -145,8 +154,10 @@ namespace MHServerEmu.Games.GameData.LiveTuning
                     continue;
 
                 Logger.Trace($"InitializeEvents(): Registered Live Tuning event rule {rule}");
-                _rules.Add(rule);
+                rules.Add(rule);
             }
+
+            _rules = rules;
 
             Logger.Info("Finished initializing Live Tuning events");
         }

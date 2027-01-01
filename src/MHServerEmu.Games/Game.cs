@@ -417,6 +417,12 @@ namespace MHServerEmu.Games
             {
                 NetworkManager.BroadcastMessage(liveTuningData.GetLiveTuningUpdate());
                 _liveTuningChangeNum = liveTuningData.ChangeNum;
+
+                foreach (Region region in RegionManager)
+                {
+                    foreach (ulong metaGameId in region.MetaGames)
+                        EntityManager.GetEntity<MetaGame>(metaGameId)?.RefreshEventStates();
+                }
             }
         }
 

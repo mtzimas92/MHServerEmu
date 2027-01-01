@@ -12,6 +12,7 @@ using MHServerEmu.Games.Entities.Avatars;
 using MHServerEmu.Games.Events;
 using MHServerEmu.Games.Events.Templates;
 using MHServerEmu.Games.GameData;
+using MHServerEmu.Games.GameData.LiveTuning;
 using MHServerEmu.Games.GameData.Prototypes;
 using MHServerEmu.Games.MetaGames.GameModes;
 using MHServerEmu.Games.MetaGames.MetaStates;
@@ -309,11 +310,31 @@ namespace MHServerEmu.Games.MetaGames
                 ApplyMetaState(stateRef);
         }
 
+        /// <summary>
+        /// Starts or stops the current mode's event states after a live tuning change.
+        /// </summary>
+        public void RefreshEventStates()
+        {
+            PrototypeId[] modeStates = CurrentMode?.Prototype.ApplyStates;
+
+            foreach (PrototypeId stateRef in EventMetaStates.States)
+            {
+                bool isAllowed = EventMetaStates.IsAllowed(stateRef);
+                if (isAllowed == HasState(stateRef)) continue;
+
+                if (isAllowed == false)
+                    RemoveState(stateRef);
+                else if (modeStates != null && modeStates.Contains(stateRef))
+                    ApplyMetaState(stateRef, true);
+            }
+        }
+
         private bool CanApplyState(PrototypeId stateRef, bool skipCooldown = false)
         {
             if (stateRef == PrototypeId.Invalid) return false;
             var stateProto = GameDatabase.GetPrototype<MetaStatePrototype>(stateRef);
             if (stateProto == null || stateProto.CanApplyState() == false) return false;
+            if (EventMetaStates.IsAllowed(stateRef) == false) return false;
 
             if (skipCooldown == false && stateProto.CooldownMS > 0)
             {

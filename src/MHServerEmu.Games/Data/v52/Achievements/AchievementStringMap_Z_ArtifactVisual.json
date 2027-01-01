@@ -1,0 +1,11 @@
+{
+  "18000000000000098100": {
+    "en_us": "Transfer Artifact Visual"
+  },
+  "18000000000000098101": {
+    "en_us": "Requires two artifacts. The second one must have a visual effect."
+  },
+  "18000000000000098102": {
+    "en_us": "Moves the visual effect of the second artifact to the first. Both artifacts are returned, the second one without its visual effect."
+  }
+}
