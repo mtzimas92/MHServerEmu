@@ -112,6 +112,10 @@ namespace MHServerEmu.Games.MythicRifts
         private const ulong RiftRewardRoomTravelButtonLocale = 18000000000000040015UL;
         private const ulong OmegaTrainingRewardRoomTitleLocale = 18000000000000040016UL;
         private const ulong InfiniteRiftRewardRoomTitleLocale = 18000000000000040017UL;
+        private const ulong NextStageDialogLocale = 18000000000000040018UL;
+        private const ulong NextStageButtonLocale = 18000000000000040019UL;
+        private const ulong NextStageLeaveButtonLocale = 18000000000000040020UL;
+        private const int OmegaTrainingLastStage = 30;
         private const ulong RiftDangerRoomLevelLocaleStringBase = 18000000000000010000UL;
         private const int RiftDangerRoomLevelLocalizedLevelLimit = 10000;
         private static readonly PrototypeId RiftDangerRoomLevelWidgetPrototypeRef = (PrototypeId)7164846210465729875UL;
@@ -6733,6 +6737,57 @@ namespace MHServerEmu.Games.MythicRifts
             TryTeleportPartyToRewardRoom(runState, player);
         }
 
+        private static bool CanStartNextStage(MythicRiftRunState runState)
+        {
+            return runState?.Config?.Mode == MythicRiftMode.Endless &&
+                runState.Status == MythicRiftRunStatus.Success &&
+                runState.Config.WaveNumber < OmegaTrainingLastStage;
+        }
+
+        /// <summary>
+        /// Asks at the reward room's exit portal whether to start the next Omega Training stage or to go back to the hub.
+        /// </summary>
+        private void ShowNextStageDialog(MythicRiftRunState runState, Player player)
+        {
+            (ulong RunId, ulong PlayerDbId) key = (runState.Config.RunId, player.DatabaseUniqueId);
+            if (_rewardRoomDialogs.TryGetValue(key, out GameDialogInstance existingDialog))
+                Game.GameDialogManager.RemoveDialogFromClient(existingDialog);
+
+            GameDialogInstance dialog = Game.GameDialogManager.CreateInstance(player.DatabaseUniqueId);
+            dialog.Message.LocaleString = (LocaleStringId)NextStageDialogLocale;
+            dialog.Options = DialogOptionEnum.WorldClick;
+            dialog.OnResponse = (responsePlayerDbId, response) => OnNextStageDialogResponse(key.RunId, responsePlayerDbId, response);
+            dialog.AddButton(GameDialogResultEnum.eGDR_Option1, (LocaleStringId)NextStageButtonLocale, ButtonStyle.SecondaryPositive, false);
+            dialog.AddButton(GameDialogResultEnum.eGDR_Option2, (LocaleStringId)NextStageLeaveButtonLocale, ButtonStyle.SecondaryPositive, false);
+
+            _rewardRoomDialogs[key] = dialog;
+            Game.GameDialogManager.PostDialogToClient(dialog);
+        }
+
+        private void OnNextStageDialogResponse(ulong runId, ulong playerDbId, DialogResponse response)
+        {
+            MythicRiftRunState runState = GetRun(runId);
+            ClearRewardRoomDialogs(runState);
+
+            Player player = Game.EntityManager.GetEntityByDbGuid<Player>(playerDbId);
+            if (runState == null || runState.RewardRoomRegionId == 0 || player?.CurrentAvatar?.IsInWorld != true ||
+                player.PlayerConnection?.HasPendingRegionTransfer == true || player.GetRegion()?.Id != runState.RewardRoomRegionId)
+                return;
+
+            switch (response.ButtonIndex)
+            {
+                case GameDialogResultEnum.eGDR_Option1:
+                    if (CanStartNextStage(runState))
+                        Game.MythicRiftLauncherService.LaunchWithoutItem(player, MythicRiftLauncherService.EndlessRiftBeaconPrototypeName);
+                    break;
+
+                case GameDialogResultEnum.eGDR_Option2:
+                    if (TryResolveDangerRoomHubStartTarget(out PrototypeId dangerRoomHubStartTarget))
+                        ReturnRewardRoomPlayersToDangerRoomHub(runState, dangerRoomHubStartTarget, "reward-room-exit");
+                    break;
+            }
+        }
+
         private void ClearRewardRoomDialogs(MythicRiftRunState runState)
         {
             if (runState?.Config == null)
@@ -8887,6 +8942,12 @@ namespace MHServerEmu.Games.MythicRifts
                         player,
                         "[Mythic Rift] The party leader must use the exit portal. The party will leave the reward room together.",
                         showSender: false);
+                    return true;
+                }
+
+                if (CanStartNextStage(runState))
+                {
+                    ShowNextStageDialog(runState, player);
                     return true;
                 }
 
